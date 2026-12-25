@@ -13,11 +13,11 @@ The folder where the **Author** runs the **Installer** and keeps their stories.
 _Avoid_: Workspace, target repo
 
 **Installer**:
-The program an **Author** runs with `npx` to add **Novel Skills**, **Novel Commands**, templates and the **Story Lookup** to their **Author Project**.
+The program an **Author** runs with `npx` to add **Novel Skills**, **Novel Commands**, templates and optionally **Story Lookup** to their **Author Project**.
 _Avoid_: Builder, setup script
 
 **AI Tool**:
-A coding agent the **Installer** can set up, such as Claude Code, Codex, OpenCode, Antigravity or Gemini CLI.
+A coding agent the **Installer** can set up, such as Claude Code, Codex CLI, OpenCode, Antigravity or Gemini CLI.
 _Avoid_: Platform, agent, client
 
 **Novel Skill**:
@@ -25,7 +25,7 @@ Writing knowledge we ship to **Authors**, which an **AI Tool** loads by itself w
 _Avoid_: Skill (on its own), product skill
 
 **Novel Command**:
-A workflow step we ship that an **Author** starts by typing its name, such as `/novel-planner`.
+A workflow step we ship that an **Author** starts by typing its name, such as `/novel-planner` (`$novel-planner` in Codex CLI).
 _Avoid_: Prompt, workflow skill, utility
 
 **Dev Skill**:

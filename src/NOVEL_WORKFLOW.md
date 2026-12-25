@@ -1,6 +1,6 @@
 # Novel Workflow
 
-Type `/novel-planner plan next 5 chapters` to pass instructions to the planner. In Codex CLI, use `$novel-planner plan next 5 chapters`. The same `$` prefix works for every Novel Command in Codex.
+Type `/novel-planner plan next 5 chapters` to pass instructions to the planner. In Codex CLI, use `$novel-planner plan next 5 chapters`. The same `$` prefix works for every Novel Command in Codex CLI.
 
 ## Core Workflow
 
@@ -60,11 +60,11 @@ Tools are read-only. Use `list_chapters` for current, existing, written, latest,
 
 If you enable Story Lookup, restart your AI tool to load the project settings. It starts `novel-writer` automatically. If you move or rename the project, rerun the Installer and select Story Lookup to update the project path and rebuild its npm cache.
 
-Check automatic connection with agent MCP screen or command:
+Look for `novel-writer` in your AI tool’s MCP settings. You can also check the connection with these commands.
 
 - Claude Code: `/mcp`
 - Gemini CLI: `/mcp` or `gemini mcp list`
-- OpenCode: MCP status or `opencode2 mcp list`
+- OpenCode: MCP status or `opencode mcp list`
 - Codex CLI: `/mcp` or `codex mcp list`
 
 Manual diagnostic only:

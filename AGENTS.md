@@ -13,3 +13,11 @@ The five default roles, recorded as a `Status:` line. See `docs/agents/triage-la
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
+
+## Working rules
+
+- Run `npm run check` before calling work done.
+- Ship Novel Skills from `src/skills/`. Never ship Dev Skills from `.claude/skills/` or `.agents/skills/`.
+- Keep one source for each Novel Skill and Novel Command. Let the Installer generate each AI Tool’s format.
+- Start every Novel Command name with `novel-`.
+- Protect the Author’s files. If a change could lose their work, stop before writing.

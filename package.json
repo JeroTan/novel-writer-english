@@ -1,7 +1,7 @@
 {
   "name": "novel-writer-english",
-  "version": "1.5.1",
-  "description": "AI-assisted novel writing workflow for Claude Code, Gemini CLI, OpenCode, and Codex CLI",
+  "version": "1.6.0",
+  "description": "AI-assisted novel writing workflow for Claude Code, Codex CLI, Antigravity, OpenCode, and Gemini CLI",
   "type": "module",
   "main": "dist/bin/install.js",
   "bin": {
@@ -12,7 +12,12 @@
     "start": "node dist/bin/install.js",
     "mcp": "node dist/bin/install.js mcp --project-root .",
     "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "lint": "eslint bin src test eslint.config.js",
+    "typecheck": "tsc --noEmit",
+    "test:package": "node --test dist/test/packaged-install.js",
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:package",
+    "prepublishOnly": "npm run check"
   },
   "keywords": [
     "novel",
@@ -25,7 +30,8 @@
     "agent",
     "mcp",
     "skills",
-    "workflow"
+    "workflow",
+    "antigravity"
   ],
   "author": "JeroTan",
   "license": "MIT",
@@ -58,6 +64,13 @@
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^22.20.8",
-    "typescript": "^7.1.2"
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  },
+  "overrides": {
+    "@typescript-eslint/visitor-keys": {
+      "eslint-visitor-keys": "4.2.1"
+    }
   }
 }

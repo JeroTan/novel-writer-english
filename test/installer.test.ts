@@ -84,7 +84,7 @@ function customise(root: string, files: string[]) {
 }
 
 // Give Inquirer a real terminal via the Python standard library.
-const interactive = { skip: !['darwin', 'linux'].includes(process.platform) };
+const interactive = { skip: !['darwin', 'linux'].includes(process.platform) && 'Requires Python’s Unix pty module' };
 type Answer = [prompt: string, keys: string, beforeAnswer?: (output: string) => void];
 
 async function answerPrompts(root: string, tools: string | undefined, answers: Answer[], expectedCode = 0) {
@@ -290,6 +290,17 @@ command = "old#command" # another note
   assert.doesNotMatch(updated, /#command/);
 });
 
+function fileLink(t: TestContext, target: string, link: string) {
+  try {
+    fs.symlinkSync(target, link, 'file');
+    return true;
+  } catch (error) {
+    if (process.platform !== 'win32' || !(error instanceof Error && 'code' in error && error.code === 'EPERM')) throw error;
+    t.skip('Windows requires Developer Mode or symbolic link privileges for file links');
+    return false;
+  }
+}
+
 for (const link of ['hard link', 'symbolic link']) {
   test(`Overwrite replaces each workflow ${link} without changing its target`, t => {
     const root = makeProject(t);
@@ -299,7 +310,7 @@ for (const link of ['hard link', 'symbolic link']) {
       const dest = path.join(root, file);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       if (link === 'hard link') fs.linkSync(book, dest);
-      else fs.symlinkSync(book, dest, 'file');
+      else if (!fileLink(t, book, dest)) return;
     }
 
     install(root, 'claude,codex', 'overwrite');
@@ -346,7 +357,7 @@ test('a symbolic link at a settings path stops the Installer before it writes', 
   const original = path.join(root, 'author-settings.json');
   const link = path.join(root, '.mcp.json');
   fs.writeFileSync(original, '{}');
-  fs.symlinkSync(original, link, 'file');
+  if (!fileLink(t, original, link)) return;
 
   assert.throws(() => install(root, 'codex,claude'), error => {
     const output = failureOutput(error);
@@ -453,7 +464,7 @@ test('Skip keeps a symbolic link even when its target is missing', t => {
   const root = makeProject(t);
   const guide = path.join(root, 'NOVEL_WORKFLOW.md');
   const target = path.join(root, 'unavailable.md');
-  fs.symlinkSync(target, guide, 'file');
+  if (!fileLink(t, target, guide)) return;
   install(root, 'claude', 'skip');
   assert.ok(fs.lstatSync(guide).isSymbolicLink());
   assert.equal(fs.readlinkSync(guide), target);
@@ -542,7 +553,7 @@ for (const [problem, name, setup] of [
   });
 }
 
-const unixModes = { skip: process.platform === 'win32' };
+const unixModes = { skip: process.platform === 'win32' && 'Requires POSIX permission bits' };
 for (const [name, choice, mode] of [
   ['.codex', 'overwrite', 0o555],
   ['.codex/config.toml', 'skip', 0o400],
@@ -606,7 +617,9 @@ test('replacement preserves file modes even under a restrictive umask', unixMode
   assert.match(fs.readFileSync(config, 'utf8'), /novel-writer/);
 });
 
-test('directory links resolve parent segments after following nested links', unixModes, t => {
+test('directory links resolve parent segments after following nested links', {
+  skip: process.platform === 'win32' && 'Tests POSIX relative symlink resolution with ..',
+}, t => {
   const root = makeProject(t);
   const outside = makeProject(t);
   const child = path.join(outside, 'child');
@@ -900,7 +913,7 @@ test('NOVEL_WRITER_MCP validates before writing and No ignores settings and pres
   customise(root, Object.values(settings));
   const link = path.join(root, settings.codex);
   fs.unlinkSync(link);
-  fs.symlinkSync(path.join(root, 'missing'), link, 'file');
+  fs.symlinkSync(path.join(root, 'missing'), link, process.platform === 'win32' ? 'junction' : 'file');
 
   const output = install(root, tools, 'overwrite', ' No ');
   assert.doesNotMatch(output, /MCP configured/);
@@ -1119,7 +1132,9 @@ test('cleanup ignores links at old paths and includes shared Codex files for Ant
   const outside = makeProject(t);
   seedUpgrade(root, [oldFiles[0], oldFiles[3]]);
   customise(outside, ['planner.md', 'romance/SKILL.md']);
-  fs.symlinkSync(path.join(outside, 'planner.md'), path.join(root, '.claude/commands/planner.md'), 'file');
+  const planner = path.join(root, '.claude/commands/planner.md');
+  if (process.platform === 'win32') fs.symlinkSync(outside, planner, 'junction');
+  else fs.symlinkSync(path.join(outside, 'planner.md'), planner, 'file');
   fs.mkdirSync(path.join(root, '.claude/skills'));
   fs.symlinkSync(outside, path.join(root, '.claude/skills/genre-knowledge'), 'junction');
   const output = install(root, 'claude,antigravity', undefined, 'no', 'yes');
@@ -1263,7 +1278,7 @@ for (const [tool, dest, source] of [
 test('cleanup also protects a skipped guide linked directly to an old file', t => {
   const root = makeProject(t);
   seedUpgrade(root, [oldFiles[0]]);
-  fs.symlinkSync(path.join(root, oldFiles[0]), path.join(root, 'NOVEL_WORKFLOW.md'), 'file');
+  if (!fileLink(t, path.join(root, oldFiles[0]), path.join(root, 'NOVEL_WORKFLOW.md'))) return;
   assert.throws(() => install(root, 'claude', 'skip', 'no', 'yes'), error => {
     const output = failureOutput(error);
     assert.match(output, /cleanup.*NOVEL_WORKFLOW.md.*link/i);
@@ -1475,7 +1490,7 @@ for (const code of ['EBUSY', 'ENOENT']) {
 }
 
 test('an unreadable Gemini folder blocks only installs that select it', {
-  skip: process.platform === 'win32' || process.getuid?.() === 0,
+  skip: unixModes.skip || (process.getuid?.() === 0 && 'Root can read mode 000 folders'),
 }, t => {
   const root = makeProject(t);
   seedUpgrade(root, [oldFiles[2]]);

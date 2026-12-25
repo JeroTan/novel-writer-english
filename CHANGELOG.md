@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+### Changed
+- **Node.js 22.12.0 or newer is required.** Run `node --version` before updating. Older versions now show the requirement at startup.
+- All 29 Novel Commands now start with `novel-` and drop the old `utility-` prefix. Use `$novel-planner` in Codex CLI and `/novel-planner` everywhere else. See the [full list of renamed commands](README.md#command-names) to update saved prompts.
+- The Installer asks whether to add Story Lookup. Choose No to leave existing lookup settings and the cache alone. The workflow can read your story files directly.
+- Novel Skills now sit directly inside each tool’s skills folder. Claude Code, Codex CLI and Antigravity also receive Novel Commands as skills. OpenCode and Gemini CLI receive command files.
+
+### Added
+- Antigravity is selected by default. It shares workflow files with Codex CLI. Gemini CLI remains available by selecting it in the list.
+- When you update, you can review older files and move them to a dated folder under `.novel-writer-backup/` with their original paths and edits intact.
+- Unattended installs can now choose how to handle Story Lookup, file conflicts and older files.
+
+### Fixed
+- Claude Code can find all 26 Novel Skills, and Gemini CLI can read the planner command.
+- Skip and Skip all remaining now protect customized templates and the workflow guide as well as skills and commands.
+- Updating Story Lookup preserves unrelated settings, including Codex profiles and comments. The Installer stops if it cannot safely update a settings file.
+- Story Lookup opens the exact folder you name, even if another name differs only in punctuation, such as `A-B` and `A_B`.
+
+## [1.5.1] - 2026-08-09
+### Changed
+- Story Lookup now uses a separate npm cache for each project. Reinstalling rebuilds that project’s cache. The installation instructions now request the latest package from npm.
+
 ## [1.5.0] - 2026-08-09
 ### Added
 - Added recursive `list_chapters` MCP inventory with chapter totals, titles, hierarchy paths, latest number, gaps, and duplicate detection.

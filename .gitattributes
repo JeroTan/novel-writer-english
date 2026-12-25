@@ -1,0 +1,4 @@
+# Keep launchers, bundled files and test fixtures identical across checkouts.
+bin/** text=auto eol=lf
+src/** text=auto eol=lf
+test/** text=auto eol=lf
