@@ -5,8 +5,10 @@ import chalk from 'chalk';
 import fs from 'fs-extra';
 import path from 'path';
 import matter from 'gray-matter';
+import { stringify as stringifyToml } from 'smol-toml';
 import { fileURLToPath } from 'url';
-import { decodeProjectRoot, installMcpConfig, resetMcpCache } from '../src/installer/mcp-config.js';
+import { checkDestination, replaceFile } from '../src/installer/write-file.js';
+import { decodeProjectRoot, installMcpConfig, prepareMcpConfig, resetMcpCache } from '../src/installer/mcp-config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,20 +78,12 @@ function header(msg) {
 
 // ─── TOML Conversion ─────────────────────────────────────────────────────────
 
-function escapeTomlString(str) {
-  if (str.includes('\n') || str.includes('"') || str.includes('\\')) {
-    return '"""\n' + str.replace(/"""/g, '\\"\\"\\"') + '\n"""';
-  }
-  return '"' + str.replace(/"/g, '\\"') + '"';
-}
-
 function mdToToml(mdContent, filename) {
   const parsed = matter(mdContent);
   const description = parsed.data.description || `Novel writer: ${filename.replace('.md', '')}`;
   const prompt = parsed.content.trim();
 
-  const toml = `description = ${escapeTomlString(description)}\nprompt = ${escapeTomlString(prompt)}\n`;
-  return toml;
+  return stringifyToml({ description, prompt });
 }
 
 function mdCommandToSkill(mdContent, filename) {
@@ -113,229 +107,81 @@ ${prompt}
 
 // ─── Conflict Resolution ────────────────────────────────────────────────────
 
-async function resolveConflict(destPath) {
-  if (!fs.existsSync(destPath)) return 'copy';
+function createConflictPolicy(choice) {
+  let kept = 0;
 
-  const action = await select({
-    message: `Conflict: ${path.basename(destPath)} already exists. What should I do?`,
-    choices: [
-      { name: 'Overwrite', value: 'overwrite' },
-      { name: 'Skip', value: 'skip' },
-      { name: 'Overwrite all remaining', value: 'overwrite-all' },
-      { name: 'Skip all remaining', value: 'skip-all' },
-    ],
+  async function shouldWrite(destPath) {
+    if (!fs.lstatSync(destPath, { throwIfNoEntry: false })) return true;
+    const action = choice ?? await select({
+      message: `Conflict: ${path.relative(process.cwd(), destPath)} already exists. What should I do?`,
+      choices: [
+        { name: 'Overwrite', value: 'overwrite' },
+        { name: 'Skip', value: 'skip' },
+        { name: 'Overwrite all remaining', value: 'overwrite-all' },
+        { name: 'Skip all remaining', value: 'skip-all' },
+      ],
+    });
+
+    if (action === 'skip-all' || action === 'overwrite-all') choice = action;
+    if (action === 'skip' || action === 'skip-all') {
+      kept++;
+      return false;
+    }
+    return true;
+  }
+
+  return { shouldWrite, get kept() { return kept; } };
+}
+
+// ─── Installation plan ──────────────────────────────────────────────────────
+
+function treeFiles(source, destination) {
+  if (!fs.existsSync(source)) return [];
+  return fs.readdirSync(source, { withFileTypes: true }).flatMap(entry => {
+    const src = path.join(source, entry.name);
+    const filePath = path.join(destination, entry.name);
+    return entry.isDirectory() ? treeFiles(src, filePath) : [{ filePath, content: fs.readFileSync(src) }];
+  });
+}
+
+function commandFiles(toolKey, tool) {
+  const source = path.join(SRC_DIR, 'commands');
+  if (!fs.existsSync(source)) return [];
+  return fs.readdirSync(source).filter(file => file.endsWith('.md')).map(file => {
+    const name = path.basename(file, '.md');
+    const markdown = fs.readFileSync(path.join(source, file), 'utf8');
+    if (toolKey === 'codex') {
+      return {
+        filePath: path.join(tool.dir, tool.skillsDir, 'commands', name, 'SKILL.md'),
+        content: mdCommandToSkill(markdown, file),
+      };
+    }
+    const dir = path.join(tool.dir, tool.commandsDir);
+    if (tool.commandsFormat === 'toml') {
+      return { filePath: path.join(dir, `${name}.toml`), content: mdToToml(markdown, file) };
+    }
+    // OpenCode's command search is obstructed by the frontmatter name.
+    const content = toolKey === 'opencode' ? markdown.replace(/^name: .*\n/m, '') : markdown;
+    return { filePath: path.join(dir, file), content };
+  });
+}
+
+function installationPlan(selectedTools) {
+  const plan = selectedTools.map(toolKey => {
+    const tool = TOOLS[toolKey];
+    const commands = commandFiles(toolKey, tool);
+    const skills = treeFiles(path.join(SRC_DIR, 'skills'), path.join(tool.dir, tool.skillsDir));
+    const templates = treeFiles(path.join(SRC_DIR, 'templates'), path.join(tool.dir, tool.templatesDir));
+    const files = toolKey === 'codex' ? [...skills, ...commands] : [...commands, ...skills];
+    return { toolKey, files: [...files, ...templates] };
   });
 
-  return action;
-}
-
-// ─── Copy Functions ──────────────────────────────────────────────────────────
-
-async function copyCommands(toolKey, toolConfig, overwriteAll, skipAll) {
-  const srcCommands = path.join(SRC_DIR, 'commands');
-
-  if (!toolConfig.commandsDir || !fs.existsSync(srcCommands)) {
-    log(`  ${toolConfig.name}: No commands to install`);
-    return { overwriteAll, skipAll, copied: 0, skipped: 0 };
+  const guide = path.join(SRC_DIR, 'NOVEL_WORKFLOW.md');
+  if (fs.existsSync(guide)) {
+    const content = fs.readFileSync(guide, 'utf8').replaceAll('__PACKAGE_VERSION__', PACKAGE_JSON.version);
+    plan.push({ files: [{ filePath: 'NOVEL_WORKFLOW.md', content }] });
   }
-
-  const destDir = path.join(toolConfig.dir, toolConfig.commandsDir);
-
-  fs.ensureDirSync(destDir);
-
-  const files = fs.readdirSync(srcCommands).filter(f => f.endsWith('.md'));
-  let copied = 0;
-  let skipped = 0;
-  let newOverwriteAll = overwriteAll;
-  let newSkipAll = skipAll;
-
-  for (const file of files) {
-    const srcFile = path.join(srcCommands, file);
-    let destFile;
-
-    if (toolConfig.commandsFormat === 'toml') {
-      const baseName = file.replace('.md', '');
-      destFile = path.join(destDir, `${baseName}.toml`);
-    } else {
-      destFile = path.join(destDir, file);
-    }
-
-    if (newSkipAll) {
-      skipped++;
-      continue;
-    }
-
-    if (fs.existsSync(destFile) && !newOverwriteAll) {
-      const action = await resolveConflict(destFile);
-      if (action === 'skip') {
-        skipped++;
-        continue;
-      } else if (action === 'skip-all') {
-        newSkipAll = true;
-        skipped++;
-        continue;
-      } else if (action === 'overwrite-all') {
-        newOverwriteAll = true;
-      }
-    }
-
-    let content = fs.readFileSync(srcFile, 'utf-8');
-    if (toolConfig.commandsFormat === 'toml') {
-      content = mdToToml(content, file);
-    }
-
-    // OpenCode: strip 'name:' from frontmatter — it obstructs command search
-    if (toolKey === 'opencode') {
-      content = content.replace(/^name: .*\n/m, '');
-    }
-
-    fs.writeFileSync(destFile, content, 'utf-8');
-    copied++;
-  }
-
-  const format = toolConfig.commandsFormat === 'toml' ? 'TOML' : 'Markdown';
-  success(`${toolConfig.name}: ${copied} commands copied (${format})${skipped > 0 ? `, ${skipped} skipped` : ''}`);
-  return { overwriteAll: newOverwriteAll, skipAll: newSkipAll, copied, skipped };
-}
-
-async function copySkills(toolConfig, overwriteAll, skipAll) {
-  const srcSkills = path.join(SRC_DIR, 'skills');
-  const destDir = path.join(toolConfig.dir, toolConfig.skillsDir);
-
-  if (!fs.existsSync(srcSkills)) {
-    log(`  ${toolConfig.name}: No skills to install`);
-    return { overwriteAll, skipAll, copied: 0, skipped: 0 };
-  }
-
-  fs.ensureDirSync(destDir);
-
-  const skillDirs = fs.readdirSync(srcSkills).filter(f =>
-    fs.statSync(path.join(srcSkills, f)).isDirectory()
-  );
-
-  let copied = 0;
-  let skipped = 0;
-  let newOverwriteAll = overwriteAll;
-  let newSkipAll = skipAll;
-
-  for (const skillDir of skillDirs) {
-    const srcSkillPath = path.join(srcSkills, skillDir);
-    const destSkillPath = path.join(destDir, skillDir);
-
-    if (newSkipAll) {
-      skipped++;
-      continue;
-    }
-
-    if (fs.existsSync(destSkillPath) && !newOverwriteAll) {
-      const action = await resolveConflict(destSkillPath);
-      if (action === 'skip') {
-        skipped++;
-        continue;
-      } else if (action === 'skip-all') {
-        newSkipAll = true;
-        skipped++;
-        continue;
-      } else if (action === 'overwrite-all') {
-        newOverwriteAll = true;
-      }
-    }
-
-    fs.copySync(srcSkillPath, destSkillPath, { overwrite: true });
-    copied++;
-  }
-
-  success(`${toolConfig.name}: ${copied} skills copied${skipped > 0 ? `, ${skipped} skipped` : ''}`);
-  return { overwriteAll: newOverwriteAll, skipAll: newSkipAll, copied, skipped };
-}
-
-async function copyCommandSkillsForCodex(toolConfig, overwriteAll, skipAll) {
-  const srcCommands = path.join(SRC_DIR, 'commands');
-  const destDir = path.join(toolConfig.dir, toolConfig.skillsDir, 'commands');
-
-  if (!fs.existsSync(srcCommands)) {
-    log(`  ${toolConfig.name}: No commands to convert`);
-    return { overwriteAll, skipAll, copied: 0, skipped: 0 };
-  }
-
-  fs.ensureDirSync(destDir);
-
-  const files = fs.readdirSync(srcCommands).filter(f => f.endsWith('.md'));
-  let copied = 0;
-  let skipped = 0;
-  let newOverwriteAll = overwriteAll;
-  let newSkipAll = skipAll;
-
-  for (const file of files) {
-    const srcFile = path.join(srcCommands, file);
-    const baseName = file.replace('.md', '');
-    const destSkillDir = path.join(destDir, baseName);
-    const destFile = path.join(destSkillDir, 'SKILL.md');
-
-    if (newSkipAll) {
-      skipped++;
-      continue;
-    }
-
-    if (fs.existsSync(destSkillDir) && !newOverwriteAll) {
-      const action = await resolveConflict(destSkillDir);
-      if (action === 'skip') {
-        skipped++;
-        continue;
-      } else if (action === 'skip-all') {
-        newSkipAll = true;
-        skipped++;
-        continue;
-      } else if (action === 'overwrite-all') {
-        newOverwriteAll = true;
-      }
-    }
-
-    const content = mdCommandToSkill(fs.readFileSync(srcFile, 'utf-8'), file);
-    fs.ensureDirSync(destSkillDir);
-    fs.writeFileSync(destFile, content, 'utf-8');
-    copied++;
-  }
-
-  success(`${toolConfig.name}: ${copied} commands converted to skills${skipped > 0 ? `, ${skipped} skipped` : ''}`);
-  return { overwriteAll: newOverwriteAll, skipAll: newSkipAll, copied, skipped };
-}
-
-async function copyTemplates(toolConfig) {
-  const srcTemplates = path.join(SRC_DIR, 'templates');
-  const destDir = path.join(toolConfig.dir, toolConfig.templatesDir);
-
-  if (!fs.existsSync(srcTemplates)) {
-    log(`  ${toolConfig.name}: No templates to install`);
-    return;
-  }
-
-  fs.ensureDirSync(destDir);
-  fs.copySync(srcTemplates, destDir, { overwrite: true });
-
-  success(`${toolConfig.name}: templates copied`);
-}
-
-async function copyProjectGuide(overwriteAll, skipAll) {
-  const srcFile = path.join(SRC_DIR, 'NOVEL_WORKFLOW.md');
-  const destFile = path.join(process.cwd(), 'NOVEL_WORKFLOW.md');
-
-  if (!fs.existsSync(srcFile)) return { overwriteAll, skipAll, copied: false };
-  if (skipAll) return { overwriteAll, skipAll, copied: false };
-
-  let newOverwriteAll = overwriteAll;
-  let newSkipAll = skipAll;
-  if (fs.existsSync(destFile) && !newOverwriteAll) {
-    const action = await resolveConflict(destFile);
-    if (action === 'skip') return { overwriteAll: newOverwriteAll, skipAll: newSkipAll, copied: false };
-    if (action === 'skip-all') return { overwriteAll: newOverwriteAll, skipAll: true, copied: false };
-    if (action === 'overwrite-all') newOverwriteAll = true;
-  }
-
-  const content = fs.readFileSync(srcFile, 'utf8').replaceAll('__PACKAGE_VERSION__', PACKAGE_JSON.version);
-  fs.writeFileSync(destFile, content, 'utf8');
-  success('NOVEL_WORKFLOW.md copied');
-  return { overwriteAll: newOverwriteAll, skipAll: newSkipAll, copied: true };
+  return plan;
 }
 
 // ─── Main Installer ──────────────────────────────────────────────────────────
@@ -347,12 +193,24 @@ async function main() {
   log('Select which AI tools you want to configure:');
   log('');
 
+  const choice = process.env.NOVEL_WRITER_CONFLICTS?.trim().toLowerCase() || undefined;
+  if (choice !== undefined && !['skip', 'overwrite'].includes(choice)) {
+    throw new Error('NOVEL_WRITER_CONFLICTS must be skip or overwrite.');
+  }
+  const interactive = process.stdin.isTTY && process.stdout.isTTY;
+  const policy = choice ?? (interactive ? undefined : 'skip');
+  const conflicts = createConflictPolicy(policy);
+
   const requestedTools = process.env.NOVEL_WRITER_TOOLS
     ?.split(',')
     .map(value => value.trim().toLowerCase())
     .filter(Boolean);
   const invalidTools = requestedTools?.filter(tool => !TOOLS[tool]) || [];
   if (invalidTools.length > 0) throw new Error(`Unknown NOVEL_WRITER_TOOLS value(s): ${invalidTools.join(', ')}`);
+
+  if (!requestedTools?.length && !interactive) {
+    throw new Error('Set NOVEL_WRITER_TOOLS to select tools when running without a terminal.');
+  }
 
   const selectedTools = requestedTools?.length
     ? [...new Set(requestedTools)]
@@ -382,9 +240,6 @@ async function main() {
     fs.existsSync(TOOLS[tool].dir)
   );
 
-  let overwriteAll = false;
-  let skipAll = false;
-
   if (existingTools.length > 0) {
     const names = existingTools.map(t => TOOLS[t].name).join(', ');
     warn(`Existing directories found for: ${names}`);
@@ -393,41 +248,39 @@ async function main() {
 
   header('📦 Installing workflow...');
 
-  resetMcpCache(process.cwd());
+  const root = process.cwd();
+  const plan = installationPlan(selectedTools);
+  for (const { toolKey, files } of plan) {
+    for (const { filePath } of files) checkDestination(root, filePath, policy === 'overwrite');
+    if (toolKey) prepareMcpConfig(toolKey, root, PACKAGE_JSON.version);
+  }
+  resetMcpCache(root);
 
-  for (const toolKey of selectedTools) {
+  for (const { toolKey, files } of plan) {
     const tool = TOOLS[toolKey];
-    header(`Installing for ${tool.name}...`);
-
-    if (tool.commandsDir) {
-      const cmdResult = await copyCommands(toolKey, tool, overwriteAll, skipAll);
-      overwriteAll = cmdResult.overwriteAll;
-      skipAll = cmdResult.skipAll;
+    if (tool) header(`Installing for ${tool.name}...`);
+    let copied = 0;
+    for (const { filePath, content } of files) {
+      if (await conflicts.shouldWrite(filePath)) {
+        replaceFile(root, filePath, content);
+        copied++;
+      }
     }
-
-    const skillResult = await copySkills(tool, overwriteAll, skipAll);
-    overwriteAll = skillResult.overwriteAll;
-    skipAll = skillResult.skipAll;
-
-    if (toolKey === 'codex') {
-      const commandSkillResult = await copyCommandSkillsForCodex(tool, overwriteAll, skipAll);
-      overwriteAll = commandSkillResult.overwriteAll;
-      skipAll = commandSkillResult.skipAll;
+    if (tool) {
+      success(`${tool.name}: ${copied} files copied, ${files.length - copied} skipped`);
+      // An Author may have saved settings while a conflict prompt was open.
+      const mcpConfigPath = installMcpConfig(toolKey, root, PACKAGE_JSON.version);
+      success(`${tool.name}: novel-writer MCP configured in ${path.relative(root, mcpConfigPath)}`);
+      log('');
+    } else if (copied) {
+      success('NOVEL_WORKFLOW.md copied');
     }
-
-    await copyTemplates(tool);
-
-    const mcpConfigPath = installMcpConfig(toolKey, process.cwd(), PACKAGE_JSON.version);
-    success(`${tool.name}: novel-writer MCP configured in ${path.relative(process.cwd(), mcpConfigPath)}`);
-
-    log('');
   }
 
-  const guideResult = await copyProjectGuide(overwriteAll, skipAll);
-  overwriteAll = guideResult.overwriteAll;
-  skipAll = guideResult.skipAll;
-
   header('✅ Installation complete!');
+  if (!interactive || conflicts.kept) {
+    log(`Kept ${conflicts.kept} existing file${conflicts.kept === 1 ? '' : 's'}.`);
+  }
   log('');
   log('Installed for:');
   for (const toolKey of selectedTools) {

@@ -429,7 +429,7 @@ test('installer resets only the project-bound MCP cache', t => {
   assert.equal(fs.readFileSync(path.join(siblingCache, 'keep.txt'), 'utf8'), 'keep');
 });
 
-test('MCP server exposes and executes story lookup tools', async t => {
+async function connectStoryLookup(t) {
   const root = makeProject();
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const server = createNovelWorkflowServer(root, 'test');
@@ -441,6 +441,11 @@ test('MCP server exposes and executes story lookup tools', async t => {
   });
 
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  return { root, client };
+}
+
+test('MCP server exposes and executes story lookup tools', async t => {
+  const { root, client } = await connectStoryLookup(t);
   const tools = await client.listTools();
   assert.deepEqual(tools.tools.map(tool => tool.name).sort(), [
     'character_states',
@@ -487,4 +492,67 @@ test('MCP server exposes and executes story lookup tools', async t => {
   assert.equal(malformed.isError, true);
   assert.match(malformed.content[0].text, /FORMAT_ERROR/);
   assert.match(malformed.content[0].text, /utility-command-cross-check specify/);
+});
+
+test('Story Lookup opens exact folder names first and still accepts unique forgiving matches', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  for (const [folder, number] of [['A-B', 4], ['A_B', 5]]) {
+    const content = path.join(root, 'stories', folder, 'content');
+    fs.mkdirSync(content, { recursive: true });
+    fs.writeFileSync(path.join(content, `chapter_0000${number}.md`), `# Chapter ${number}: ${folder}\n`);
+  }
+
+  for (const [novel, folder, numbers] of [
+    ['A-B', 'A-B', [4]],
+    ['A_B', 'A_B', [5]],
+    ['Clockwork City', 'clockwork-city', [1, 2, 10]],
+  ]) {
+    const result = await client.callTool({ name: 'list_chapters', arguments: { novel } });
+    assert.equal(result.isError, undefined, result.content[0].text);
+    assert.equal(result.structuredContent.novel, folder);
+    assert.deepEqual(result.structuredContent.chapters.map(chapter => chapter.number), numbers);
+  }
+});
+
+test('Story Lookup reports ambiguous names and lists only the matching folders', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  for (const folder of ['A-B', 'A_B']) {
+    fs.mkdirSync(path.join(root, 'stories', folder));
+  }
+
+  const result = await client.callTool({ name: 'list_chapters', arguments: { novel: 'A B' } });
+  assert.equal(result.isError, true);
+  const error = JSON.parse(result.content[0].text);
+  assert.match(error.message, /ambiguous/i);
+  assert.equal(error.error, 'INPUT_ERROR');
+  assert.deepEqual(error.details.availableNovels.sort(), ['A-B', 'A_B']);
+});
+
+test('Story Lookup opens each folder returned by list_novels without altering its name', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const names = [' A-B', 'A-B', 'z'.repeat(121)];
+  for (const [index, folder] of names.entries()) {
+    const content = path.join(root, 'stories', folder, 'content');
+    fs.mkdirSync(content, { recursive: true });
+    fs.writeFileSync(path.join(content, `chapter_0000${index + 1}.md`), '# Test chapter\n');
+  }
+  const { structuredContent } = await client.callTool({ name: 'list_novels', arguments: {} });
+  assert.deepEqual(structuredContent.novels.slice().sort(), [...names, 'clockwork-city'].sort());
+  for (const novel of structuredContent.novels) {
+    const result = await client.callTool({ name: 'list_chapters', arguments: { novel } });
+    assert.equal(result.isError, undefined, result.content[0].text);
+    assert.equal(result.structuredContent.novel, novel);
+    assert.equal(result.structuredContent.contentRoot, `stories/${novel}/content`);
+  }
+});
+
+test('punctuation-only novel names require an exact match', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  fs.mkdirSync(path.join(root, 'stories', '---'));
+  const chapters = novel => client.callTool({ name: 'list_chapters', arguments: { novel } });
+  const missing = await chapters('!!!');
+  assert.equal(missing.isError, true, missing.content[0].text);
+  assert.equal(JSON.parse(missing.content[0].text).error, 'NOT_FOUND');
+  const exact = await chapters('---');
+  assert.equal(exact.structuredContent.novel, '---');
 });

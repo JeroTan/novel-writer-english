@@ -7,7 +7,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { StoryLibrary, WorkflowDataError } from '../src/mcp/story-library.js';
 
-const NOVEL = z.string().trim().min(1).max(120).optional().describe('Novel folder name under stories/. Omit when project has one novel.');
+const NOVEL = z.string().min(1).optional().describe('Novel folder name under stories/. Omit when project has one novel.');
 const QUERY = z.string().trim().min(1).max(200).describe('Name, alias, phrase, keyword, or partial spelling to find.');
 const LIMIT = z.number().int().min(1).max(50).optional().describe('Maximum results. Default 20; maximum 50.');
 const OFFSET = z.number().int().min(0).optional().describe('Chapter-record offset for pagination. Default 0.');

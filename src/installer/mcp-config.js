@@ -1,4 +1,5 @@
 import fs from 'fs-extra';
+import { checkDestination, replaceFile } from './write-file.js';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
@@ -74,38 +75,43 @@ export function buildMcpCommand(version, platform = process.platform, projectRoo
   return { command: 'npx', args, cwd: boundProjectRoot };
 }
 
-function updateJsoncFile(filePath, propertyPath, value) {
-  const source = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : '{}\n';
+function parseJsonc(source) {
   const errors = [];
-  parse(source, errors, { allowTrailingComma: true, disallowComments: false });
-  if (errors.length > 0) {
-    throw new Error(`Cannot configure MCP because ${filePath} is not valid JSON/JSONC.`);
+  const config = parse(source, errors, { allowTrailingComma: true });
+  if (errors.length || !config || typeof config !== 'object' || Array.isArray(config)) {
+    throw new Error('Expected a valid JSON/JSONC settings object.');
   }
+  return config;
+}
 
+function editJsonc(source, propertyPath, value) {
   const edits = modify(source, propertyPath, value, {
     formattingOptions: { insertSpaces: true, tabSize: 2, eol: '\n' },
   });
-  fs.ensureDirSync(path.dirname(filePath));
-  fs.writeFileSync(filePath, applyEdits(source, edits), 'utf8');
+  return applyEdits(source, edits);
 }
 
-function updateOpenCodeConfig(filePath, command) {
-  const source = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : '{}\n';
-  const errors = [];
-  const config = parse(source, errors, { allowTrailingComma: true, disallowComments: false });
-  if (errors.length > 0) {
-    throw new Error(`Cannot configure MCP because ${filePath} is not valid JSON/JSONC.`);
+function mergeJsonc(toolKey, source, command) {
+  const config = parseJsonc(source);
+  if (toolKey === 'claude') {
+    return editJsonc(source, ['mcpServers', SERVER_NAME], {
+      command: command.command,
+      args: command.args,
+    });
+  }
+  if (toolKey === 'gemini') {
+    return editJsonc(source, ['mcpServers', SERVER_NAME], { ...command, timeout: 30000, trust: false });
   }
 
-  const legacyServers = config?.mcp?.servers;
+  const legacyServers = config.mcp?.servers;
   if (legacyServers && Object.hasOwn(legacyServers, SERVER_NAME)) {
     const legacyPath = Object.keys(legacyServers).length === 1
       ? ['mcp', 'servers']
       : ['mcp', 'servers', SERVER_NAME];
-    updateJsoncFile(filePath, legacyPath, undefined);
+    source = editJsonc(source, legacyPath, undefined);
   }
 
-  updateJsoncFile(filePath, ['mcp', SERVER_NAME], {
+  return editJsonc(source, ['mcp', SERVER_NAME], {
     type: 'local',
     command: [command.command, ...command.args],
     cwd: command.cwd,
@@ -128,74 +134,96 @@ enabled = true
 ${TOML_END}`;
 }
 
+function trailingComment(statement) {
+  for (const { index } of statement.matchAll(/#/g)) {
+    try {
+      parseToml(statement.slice(0, index));
+      return statement.slice(index);
+    } catch {
+      // A hash inside a string or multiline value does not end the declaration.
+    }
+  }
+  return '';
+}
+
 function removeExistingCodexEntry(source) {
-  const lines = source.split(/\r?\n/);
-  const targetPattern = /^\s*\[mcp_servers\.(?:novel-writer|"novel-writer"|'novel-writer')(?:\.[^\]]+)?\]\s*(?:#.*)?$/;
-  const tablePattern = /^\s*\[[^\]]+\]\s*(?:#.*)?$/;
   const kept = [];
   let skipTable = false;
 
-  for (const line of lines) {
-    if (tablePattern.test(line)) skipTable = targetPattern.test(line);
-    if (!skipTable) kept.push(line);
-  }
+  // The input already parses. Accumulate whole declarations so lines inside
+  // multiline strings and arrays cannot be mistaken for headers or markers.
+  let statement = '';
+  for (const line of source.split(/(?<=\n)/)) {
+    statement += line;
+    let parsed;
+    try {
+      parsed = parseToml(statement);
+    } catch {
+      continue;
+    }
 
-  return kept.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd();
+    const trimmed = statement.trim();
+    if (trimmed.startsWith('[')) {
+      skipTable = Object.hasOwn(parsed.mcp_servers ?? {}, SERVER_NAME);
+    }
+    if (trimmed !== TOML_START && trimmed !== TOML_END) {
+      const replace = skipTable && trimmed && !trimmed.startsWith('#');
+      kept.push(replace ? trailingComment(statement) : statement);
+    }
+    statement = '';
+  }
+  if (statement) throw new Error('Cannot safely separate Codex settings.');
+
+  return kept.join('');
 }
 
-function updateCodexConfig(filePath, command) {
-  let source = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : '';
-  if (source.trim()) {
-    try {
-      parseToml(source);
-    } catch (error) {
-      throw new Error(`Cannot configure MCP because ${filePath} is not valid TOML: ${error.message}`);
-    }
+function mergeCodex(source, command) {
+  parseToml(source);
+  const kept = removeExistingCodexEntry(source);
+  const separator = !kept || kept.endsWith('\n') ? '' : '\n';
+  const updated = `${kept}${separator}${buildCodexBlock(command)}\n`;
+  try {
+    parseToml(updated);
+  } catch {
+    throw new Error(
+      `Cannot add [mcp_servers.${SERVER_NAME}] to this TOML. Remove any existing ${SERVER_NAME} entry, `
+      + 'convert other mcp_servers entries to separate [mcp_servers.name] tables, then run the Installer again.'
+    );
+  }
+  return updated;
+}
+
+const CONFIG_PATHS = {
+  claude: '.mcp.json',
+  gemini: '.gemini/settings.json',
+  opencode: 'opencode.json',
+  codex: '.codex/config.toml',
+};
+
+export function prepareMcpConfig(toolKey, projectRoot, version, platform = process.platform) {
+  if (!Object.hasOwn(CONFIG_PATHS, toolKey)) throw new Error(`Unsupported MCP configuration target: ${toolKey}`);
+  const filePath = path.resolve(projectRoot, CONFIG_PATHS[toolKey]);
+  const command = buildMcpCommand(version, platform, projectRoot);
+  const existing = checkDestination(projectRoot, filePath);
+  if (existing?.isSymbolicLink()) {
+    throw new Error(`${filePath} is a symbolic link. Replace it with a regular settings file and run the Installer again.`);
   }
 
-  const managedPattern = new RegExp(`${TOML_START.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?${TOML_END.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'm');
-  const block = buildCodexBlock(command);
-  if (managedPattern.test(source)) {
-    source = source.replace(managedPattern, block);
-  } else {
-    source = removeExistingCodexEntry(source);
-    source = `${source.trimEnd()}${source.trim() ? '\n\n' : ''}${block}\n`;
+  try {
+    const initial = toolKey === 'codex' ? '' : '{}\n';
+    const raw = existing ? fs.readFileSync(filePath, 'utf8') : initial;
+    const bom = raw.startsWith('\uFEFF') ? '\uFEFF' : '';
+    const source = raw.slice(bom.length);
+    const content = toolKey === 'codex' ? mergeCodex(source, command) : mergeJsonc(toolKey, source, command);
+    if (toolKey !== 'codex') parseJsonc(content);
+    return { filePath, content: bom + content };
+  } catch (error) {
+    throw new Error(`Cannot configure MCP in ${filePath} safely: ${error.message}`);
   }
-
-  fs.ensureDirSync(path.dirname(filePath));
-  fs.writeFileSync(filePath, source, 'utf8');
 }
 
 export function installMcpConfig(toolKey, projectRoot, version, platform = process.platform) {
-  const boundProjectRoot = path.resolve(projectRoot);
-  const command = buildMcpCommand(version, platform, boundProjectRoot);
-
-  if (toolKey === 'claude') {
-    const filePath = path.join(boundProjectRoot, '.mcp.json');
-    updateJsoncFile(filePath, ['mcpServers', SERVER_NAME], {
-      command: command.command,
-      args: command.args,
-    });
-    return filePath;
-  }
-
-  if (toolKey === 'gemini') {
-    const filePath = path.join(boundProjectRoot, '.gemini', 'settings.json');
-    updateJsoncFile(filePath, ['mcpServers', SERVER_NAME], { ...command, timeout: 30000, trust: false });
-    return filePath;
-  }
-
-  if (toolKey === 'opencode') {
-    const filePath = path.join(boundProjectRoot, 'opencode.json');
-    updateOpenCodeConfig(filePath, command);
-    return filePath;
-  }
-
-  if (toolKey === 'codex') {
-    const filePath = path.join(boundProjectRoot, '.codex', 'config.toml');
-    updateCodexConfig(filePath, command);
-    return filePath;
-  }
-
-  throw new Error(`Unsupported MCP configuration target: ${toolKey}`);
+  const { filePath, content } = prepareMcpConfig(toolKey, projectRoot, version, platform);
+  replaceFile(projectRoot, filePath, content);
+  return filePath;
 }

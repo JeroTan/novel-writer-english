@@ -586,10 +586,19 @@ export function resolveStory(projectRoot, requestedNovel) {
   }
 
   let novel;
-  if (requestedNovel) {
+  if (novels.includes(requestedNovel)) {
+    novel = requestedNovel;
+  } else if (requestedNovel) {
     const normalized = normalizeText(requestedNovel);
-    const matches = novels.filter(candidate => normalizeText(candidate) === normalized);
-    if (matches.length !== 1) {
+    const matches = normalized && /[\p{L}\p{N}]/u.test(requestedNovel)
+      ? novels.filter(candidate => normalizeText(candidate) === normalized)
+      : [];
+    if (matches.length > 1) {
+      throw new WorkflowDataError('INPUT_ERROR', `Novel "${requestedNovel}" is ambiguous. Pass an exact folder name.`, {
+        availableNovels: matches,
+      });
+    }
+    if (matches.length === 0) {
       throw new WorkflowDataError('NOT_FOUND', `Novel "${requestedNovel}" not found.`, {
         inspectedProject: path.basename(resolvedRoot),
         availableNovels: novels,
