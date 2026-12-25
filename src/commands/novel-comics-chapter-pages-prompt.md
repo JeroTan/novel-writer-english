@@ -1,5 +1,5 @@
 ---
-name: comics-chapter-pages-prompt
+name: novel-comics-chapter-pages-prompt
 description: "Bonus comics workflow: generates clean AI image prompt files for comic chapter pages from comics-plan.md."
 tools:
   - "*"
@@ -35,7 +35,7 @@ Read:
 - relevant sheet prompt files in `./stories/[novel-name]/sheets/object/`
 - relevant sheet prompt files in `./stories/[novel-name]/sheets/npc/`
 
-Load `[user_agent]/skills/writing-techniques/comics-prompting/SKILL.md` when available.
+Load `[user_agent]/skills/comics-prompting/SKILL.md` when available.
 
 Use this public guide as layout reference: https://www.clipstudio.net/how-to-draw/archives/157055
 Use this dialogue advice reference: https://www.reddit.com/r/WebtoonCanvas/comments/1k8r83q/can_anyone_give_me_some_advice_on_writing/
@@ -106,4 +106,4 @@ After creating each page file, update matching page in `./stories/[novel-name]/c
 
 ### 6. Handoff
 
-If user has generated art and wants changes, suggest `/comics-revise-prompt [target prompt file]`.
+If user has generated art and wants changes, suggest `/novel-comics-revise-prompt [target prompt file]`.

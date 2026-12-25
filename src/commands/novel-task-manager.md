@@ -1,5 +1,5 @@
 ---
-name: task-manager
+name: novel-task-manager
 description: "Step 5: Breaks the creative plan into prioritized, dependency-tracked writing tasks. Supports full, per-arc, or incremental task generation."
 tools:
   - "*"
@@ -153,7 +153,7 @@ Add this log section at the bottom of `tasks.md`:
 No editor/reviewer entries yet.
 ```
 
-The log starts empty. `/editor` and `/reviewer` append dated entries when they edit or review chapters.
+The log starts empty. `/novel-editor` and `/novel-reviewer` append dated entries when they edit or review chapters.
 
 ### 5b. Anti-God-File Split Mode
 
@@ -202,7 +202,7 @@ Split-mode rules:
 - `_main.md` should act as progress summary and shard map, not a second full task ledger.
 - Keep shard files focused; prefer one saga, one arc, one batch, or one chapter range per shard.
 - When updating task status, edit only `_main.md` plus the shard containing that chapter.
-- `/writer`, `/editor`, and `/reviewer` must update the relevant task shard, not only `tasks.md`.
+- `/novel-writer`, `/novel-editor`, and `/novel-reviewer` must update the relevant task shard, not only `tasks.md`.
 - If a shard exceeds about 500 lines, split it again and update `_main.md`.
 
 ### 6. Output and Save
@@ -211,7 +211,7 @@ Save the task list to `./stories/[novel-name]/tasks.md` for compact lists. In sp
 
 If appending to an existing task list, **preserve all existing entries** and their statuses. Only add new tasks below the existing ones under a new section header. Preserve `## Review & Editing Log`; create it if missing.
 
-Suggest the user run the `/writer` command next to begin execution.
+Suggest the user run the `/novel-writer` command next to begin execution.
 
 ## Supplement Skills
 
@@ -219,7 +219,7 @@ These skills enhance this command's output quality. Check if they are available 
 
 | Skill | File | Purpose |
 |-------|------|---------|
-| `pacing-rhythm` | `[user_agent]/skills/writing-techniques/pacing-rhythm/SKILL.md` | Reference pacing concepts when ordering chapter work; do not add pacing tags to tasks. |
+| `pacing-rhythm` | `[user_agent]/skills/pacing-rhythm/SKILL.md` | Reference pacing concepts when ordering chapter work; do not add pacing tags to tasks. |
 
 If any skill file is not found, inform the user:
 > "Supplement skills are available to enhance this command. Download them from:

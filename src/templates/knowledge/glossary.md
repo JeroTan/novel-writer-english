@@ -62,4 +62,4 @@
 
 ---
 
-> **Tip**: Keep this document updated as you write. The `/writer` command references this glossary to ensure consistent terminology. If you use a term in a chapter that isn't defined here, add it afterward.
+> **Tip**: Keep this document updated as you write. The `/novel-writer` command references this glossary to ensure consistent terminology. If you use a term in a chapter that isn't defined here, add it afterward.

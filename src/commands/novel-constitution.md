@@ -1,5 +1,5 @@
 ---
-name: constitution
+name: novel-constitution
 description: "Step 1: Creates or updates the novel's creative constitution using the standard template — defining core values, quality baseline, style/content principles, pacing strategy, and character depth approach."
 tools:
   - "*"
@@ -36,7 +36,7 @@ Ask structured questions to fill in the template. Save pacing preference under `
 Use the template structure and populate all placeholder sections with the user's answers.
 Save to `./memory/constitution.md` (create the `./memory/` directory if needed).
 
-Tell the user: "Your constitution is saved. Continue to Step 2 with `/specify`."
+Tell the user: "Your constitution is saved. Continue to Step 2 with `/novel-specify`."
 
 ## Supplement Skills
 
@@ -44,8 +44,8 @@ These skills enhance this command's output quality. Check if they are available 
 
 | Skill | File | Purpose |
 |-------|------|---------|
-| `pacing-rhythm` | `[user_agent]/skills/writing-techniques/pacing-rhythm/SKILL.md` | Ask the user about their preferred pacing archetype. |
-| `character-depth` | `[user_agent]/skills/writing-techniques/character-depth/SKILL.md` | Ask the user about their preferred approach to character psychology. |
+| `pacing-rhythm` | `[user_agent]/skills/pacing-rhythm/SKILL.md` | Ask the user about their preferred pacing archetype. |
+| `character-depth` | `[user_agent]/skills/character-depth/SKILL.md` | Ask the user about their preferred approach to character psychology. |
 
 If any skill file is not found, inform the user:
 > "Supplement skills are available to enhance this command. Download them from:

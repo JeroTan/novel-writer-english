@@ -1,5 +1,5 @@
 ---
-name: utility-scene-maker
+name: novel-scene-maker
 description: "Utility command for making focused scene drafts from user ideas, chapter needs, arc needs, or impromptu scenario requests."
 tools:
   - "*"
@@ -131,7 +131,7 @@ Please choose number(s):
 ### 7. Handoff
 
 After scene draft is created:
-- Suggest `/utility-drafter` if user wants broader chapter/arc draft material.
-- Suggest `/planner` if scene changes arc/chapter structure.
-- Suggest `/writer` if user wants formal chapter prose using this scene.
-- Suggest `/editor` only after the scene becomes finished chapter content.
+- Suggest `/novel-drafter` if user wants broader chapter/arc draft material.
+- Suggest `/novel-planner` if scene changes arc/chapter structure.
+- Suggest `/novel-writer` if user wants formal chapter prose using this scene.
+- Suggest `/novel-editor` only after the scene becomes finished chapter content.

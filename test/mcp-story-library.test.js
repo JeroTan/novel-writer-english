@@ -485,13 +485,37 @@ test('MCP server exposes and executes story lookup tools', async t => {
   assert.equal(missing.isError, true);
   assert.match(missing.content[0].text, /NOT_FOUND/);
   assert.match(missing.content[0].text, /partial spelling/);
+});
 
-  const profilePath = path.join(root, 'stories', 'clockwork-city', 'knowledge', 'character-profiles.md');
-  fs.writeFileSync(profilePath, '# Old Character File\n\nMara Voss\n');
-  const malformed = await client.callTool({ name: 'list_of_characters', arguments: {} });
-  assert.equal(malformed.isError, true);
-  assert.match(malformed.content[0].text, /FORMAT_ERROR/);
-  assert.match(malformed.content[0].text, /utility-command-cross-check specify/);
+test('Story Lookup commands in instructions, format errors and recovery text exist', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const files = fs.readdirSync(new URL('../src/commands/', import.meta.url));
+  const crossCheck = 'novel-command-cross-check';
+  assert.ok(files.includes(crossCheck + '.md'));
+  assert.ok(client.getInstructions().includes('/' + crossCheck));
+
+  for (const [file, tool, target] of [
+    ['knowledge/character-profiles.md', 'list_of_characters', 'novel-specify'],
+    ['knowledge/locations.md', 'list_of_settings', 'novel-specify'],
+    ['knowledge/glossary.md', 'list_of_glossary', 'novel-specify'],
+    ['tracking/character-state.json', 'character_states', 'novel-track'],
+  ]) {
+    const source = path.join(root, 'stories', 'clockwork-city', file);
+    const args = tool === 'character_states' ? { query: 'Mara' } : {};
+    const fixtures = [null, 'invalid'];
+    if (tool === 'list_of_glossary') fixtures.push('# Glossary\n### No category');
+    for (const invalid of fixtures) {
+      if (invalid === null) fs.unlinkSync(source);
+      else fs.writeFileSync(source, invalid);
+      const response = await client.callTool({ name: tool, arguments: args });
+      assert.equal(response.isError, true, file);
+      const error = JSON.parse(response.content[0].text);
+      assert.equal(error.error, 'FORMAT_ERROR', file);
+      assert.equal(error.details.command, target, file);
+      assert.ok(files.includes(error.details.command + '.md'), file);
+      assert.ok(error.recovery.includes(`/${crossCheck} ${target}`), error.recovery);
+    }
+  }
 });
 
 test('Story Lookup opens exact folder names first and still accepts unique forgiving matches', async t => {

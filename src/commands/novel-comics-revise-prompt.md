@@ -1,5 +1,5 @@
 ---
-name: comics-revise-prompt
+name: novel-comics-revise-prompt
 description: "Bonus comics workflow: revises comic page or sheet prompt files based on user feedback or generated image results."
 tools:
   - "*"
@@ -38,7 +38,7 @@ Read only relevant supporting files:
 - matching sheet files
 - relevant knowledge/tracking entries
 
-Load `[user_agent]/skills/writing-techniques/comics-prompting/SKILL.md` when available.
+Load `[user_agent]/skills/comics-prompting/SKILL.md` when available.
 
 ### 3. Revise Prompt
 

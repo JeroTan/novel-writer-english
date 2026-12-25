@@ -1,5 +1,5 @@
 ---
-name: utility-expert
+name: novel-expert
 description: "Activate expert mode for deep, specialized analysis (e.g., editor, sensitivity reader, logic checker)."
 tools:
   - "*"

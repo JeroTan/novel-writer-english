@@ -61,37 +61,39 @@ Pass `novel` when a project contains multiple story folders. Use `list_chapters`
 
 ## AI Novel Writing Workflow
 
+Type `/novel-planner plan next 5 chapters` to pass instructions to the planner. In Codex CLI, use `$novel-planner plan next 5 chapters`. The same `$` prefix works for every Novel Command in Codex.
+
 ```mermaid
 flowchart TD
-    subgraph GUIDE["/guide-me — Main Orchestrator"]
+    subgraph GUIDE["/novel-guide-me — Main Orchestrator"]
         direction LR
         GLEFT[" "] ~~~ GTEXT["Detects project state, guides you through every step"] ~~~ GRIGHT[" "]
     end
 
-    B["/constitution"] --> C["/specify"]
-    C --> D["/clarify"]
-    D --> E["/planner"]
-    E --> F["/task-manager"]
+    B["/novel-constitution"] --> C["/novel-specify"]
+    C --> D["/novel-clarify"]
+    D --> E["/novel-planner"]
+    E --> F["/novel-task-manager"]
     F --> WC
 
     subgraph WC["Writing Cycle"]
         direction TB
-        W1["/writer"] --> E1{"/editor"}
-        E1 -->|"approved edits applied"| R1{"/reviewer"}
+        W1["/novel-writer"] --> E1{"/novel-editor"}
+        E1 -->|"approved edits applied"| R1{"/novel-reviewer"}
         R1 -->|"needs chapter fixes"| E1
-        R1 -->|"approved"| W2["/writer"]
-        W2 --> E2{"/editor"}
-        E2 -->|"approved edits applied"| R2{"/reviewer"}
+        R1 -->|"approved"| W2["/novel-writer"]
+        W2 --> E2{"/novel-editor"}
+        E2 -->|"approved edits applied"| R2{"/novel-reviewer"}
         R2 -->|"needs chapter fixes"| E2
     end
 
     R2 -->|"approved"| DONE(("🎉 Done!"))
 
     WC -.->|"add new chapters?"| E
-    DONE -.->|"comic adaptation bonus"| CP["/comics-planner"]
-    CP --> CT["/comics-task"]
-    CT --> CPP["/comics-chapter-pages-prompt"]
-    CPP --> CRP["/comics-revise-prompt"]
+    DONE -.->|"comic adaptation bonus"| CP["/novel-comics-planner"]
+    CP --> CT["/novel-comics-task"]
+    CT --> CPP["/novel-comics-chapter-pages-prompt"]
+    CPP --> CRP["/novel-comics-revise-prompt"]
 
     style GUIDE fill:#4f46e5,color:#fff,stroke-width:2px
     style GLEFT fill:#4f46e5,stroke:#4f46e5,color:#4f46e5
@@ -111,19 +113,19 @@ flowchart TD
 
 | # | Command | Purpose |
 |---|---------|---------|
-| 0 | `/guide-me` | **Main orchestrator** — start here. Detects your project state and guides you through every step. |
-| 1 | `/constitution` | Define core creative principles, pacing strategy, and character depth approach. |
-| 2 | `/specify` | Build a lean story specification and map details into knowledge files. |
-| 3 | `/clarify` | Resolve ambiguities in the spec with targeted questions. |
-| 4 | `/planner` | Create chapter structure, pacing, foreshadowing plan, and character arc mapping. |
-| 5 | `/task-manager` | Break the plan into prioritized, dependency-tracked writing tasks. |
-| 6 | `/writer` | Write chapters with a 13-item pre-write checklist to maintain consistency. |
-| 7 | `/editor` | Check one chapter, propose line-level fixes, track approvals, and apply approved edits only after confirmation. |
-| 8 | `/reviewer` | Run broad QA for project health, cross-chapter consistency, tracking accuracy, and final readiness. |
+| 0 | `/novel-guide-me` | **Main orchestrator** — start here. Detects your project state and guides you through every step. |
+| 1 | `/novel-constitution` | Define core creative principles, pacing strategy, and character depth approach. |
+| 2 | `/novel-specify` | Build a lean story specification and map details into knowledge files. |
+| 3 | `/novel-clarify` | Resolve ambiguities in the spec with targeted questions. |
+| 4 | `/novel-planner` | Create chapter structure, pacing, foreshadowing plan, and character arc mapping. |
+| 5 | `/novel-task-manager` | Break the plan into prioritized, dependency-tracked writing tasks. |
+| 6 | `/novel-writer` | Write chapters with a 13-item pre-write checklist to maintain consistency. |
+| 7 | `/novel-editor` | Check one chapter, propose line-level fixes, track approvals, and apply approved edits only after confirmation. |
+| 8 | `/novel-reviewer` | Run broad QA for project health, cross-chapter consistency, tracking accuracy, and final readiness. |
 
-The writing cycle, steps 6–8, repeats for each chapter or chapter batch. You can loop back to `/planner` or `/task-manager` at any time to add new chapters or restructure your novel.
+The writing cycle, steps 6–8, repeats for each chapter or chapter batch. You can loop back to `/novel-planner` or `/novel-task-manager` at any time to add new chapters or restructure your novel.
 
-For long projects, `/specify`, `/planner`, and `/task-manager` can switch large files into split mode: the root `.md` becomes a short index, `_main.md` maps read order, and saga/arc/batch/chapter details live in focused shard files.
+For long projects, `/novel-specify`, `/novel-planner`, and `/novel-task-manager` can switch large files into split mode: the root `.md` becomes a short index, `_main.md` maps read order, and saga/arc/batch/chapter details live in focused shard files.
 
 ## All AI Novel Writing Commands
 
@@ -131,45 +133,45 @@ For long projects, `/specify`, `/planner`, and `/task-manager` can switch large 
 
 | Command | Description |
 |---------|-------------|
-| `/guide-me` | Main orchestrator. Walks you through the eight-step AI novel writing methodology from concept to completed manuscript. |
-| `/constitution` | Step 1 — Creates or updates the creative constitution, including core values, quality baseline, style principles, pacing, and character depth. |
-| `/specify` | Step 2 — Builds a lean story specification and initializes detailed knowledge files. |
-| `/clarify` | Step 3 — Reviews the spec, identifies up to five ambiguities, and asks targeted questions. |
-| `/planner` | Step 4 — Creates chapter structure, pacing, foreshadowing plan, and character arc mapping. |
-| `/task-manager` | Step 5 — Breaks the creative plan into prioritized, dependency-tracked writing tasks. |
-| `/writer` | Step 6 — Provides AI-assisted writing with Write Mode, Draft Detection, and a 13-item pre-write checklist. |
-| `/editor` | Step 7 — Reviews one chapter, proposes line-specific edits, tracks approval status, and applies approved changes only after confirmation. |
-| `/reviewer` | Step 8 — Performs broad QA for framework consistency, cross-chapter continuity, tracking accuracy, and final readiness. |
+| `/novel-guide-me` | Main orchestrator. Walks you through the eight-step AI novel writing methodology from concept to completed manuscript. |
+| `/novel-constitution` | Step 1 — Creates or updates the creative constitution, including core values, quality baseline, style principles, pacing, and character depth. |
+| `/novel-specify` | Step 2 — Builds a lean story specification and initializes detailed knowledge files. |
+| `/novel-clarify` | Step 3 — Reviews the spec, identifies up to five ambiguities, and asks targeted questions. |
+| `/novel-planner` | Step 4 — Creates chapter structure, pacing, foreshadowing plan, and character arc mapping. |
+| `/novel-task-manager` | Step 5 — Breaks the creative plan into prioritized, dependency-tracked writing tasks. |
+| `/novel-writer` | Step 6 — Provides AI-assisted writing with Write Mode, Draft Detection, and a 13-item pre-write checklist. |
+| `/novel-editor` | Step 7 — Reviews one chapter, proposes line-specific edits, tracks approval status, and applies approved changes only after confirmation. |
+| `/novel-reviewer` | Step 8 — Performs broad QA for framework consistency, cross-chapter continuity, tracking accuracy, and final readiness. |
 
 ### Bonus Comics Prompt Workflow
 
 | Command | Description |
 |---------|-------------|
-| `/comics-planner` | Adapts written novel chapters into manga, manhwa, manhua, or webtoon chapter/page plans saved to `comics-plan.md`. |
-| `/comics-task` | Converts `comics-plan.md` into short page and sheet checklist tasks saved to `comics-task.md`. |
-| `/comics-chapter-pages-prompt` | Generates clean AI image prompt files for comic pages under `comic/chapter_0001/`. |
-| `/comics-revise-prompt` | Revises comic page or sheet prompt files after feedback or generated image review. |
-| `/utility-character-sheets-prompt` | Generates character model sheet prompts under `sheets/characters/`. |
-| `/utility-settings-sheets-prompt` | Generates setting/place reference sheet prompts under `sheets/place/`. |
-| `/utility-object-sheets-prompt` | Generates object, prop, weapon, artifact, tool, or vehicle sheet prompts under `sheets/object/`. |
-| `/utility-npc-sheets-prompt` | Generates NPC, race, monster, bestiary, crowd, guard, or general archetype sheet prompts under `sheets/npc/`. |
+| `/novel-comics-planner` | Adapts written novel chapters into manga, manhwa, manhua, or webtoon chapter/page plans saved to `comics-plan.md`. |
+| `/novel-comics-task` | Converts `comics-plan.md` into short page and sheet checklist tasks saved to `comics-task.md`. |
+| `/novel-comics-chapter-pages-prompt` | Generates clean AI image prompt files for comic pages under `comic/chapter_0001/`. |
+| `/novel-comics-revise-prompt` | Revises comic page or sheet prompt files after feedback or generated image review. |
+| `/novel-character-sheets-prompt` | Generates character model sheet prompts under `sheets/characters/`. |
+| `/novel-settings-sheets-prompt` | Generates setting/place reference sheet prompts under `sheets/place/`. |
+| `/novel-object-sheets-prompt` | Generates object, prop, weapon, artifact, tool, or vehicle sheet prompts under `sheets/object/`. |
+| `/novel-npc-sheets-prompt` | Generates NPC, race, monster, bestiary, crowd, guard, or general archetype sheet prompts under `sheets/npc/`. |
 
 ### Utilities
 
 | Command | Description |
 |---------|-------------|
-| `/utility-drafter` | Creates, extends, redoes, or lightly revises loose draft files from user ideas. |
-| `/utility-scene-maker` | Creates focused scene drafts under `draft/` for chapter, arc, or impromptu scene ideas. |
-| `/meta` | Records novel metadata, including title, author, genre, Royal Road-style tags, work type, status, and publication dates, to `meta.json`. |
-| `/checklist` | Runs a quality checklist against the current context or chapter. |
-| `/expert` | Activates expert mode for deep, specialized analysis, such as editor, sensitivity reader, or logic checker. |
-| `/track-init` | Initializes the JSON tracking system for a new novel. |
-| `/track` | Updates or queries the comprehensive tracking system. |
-| `/timeline` | Manages the story timeline and verifies chronological consistency. |
-| `/relations` | Manages and analyzes character relationships. |
-| `/authenticity-audit` | Audits text for AI-generated stylistic patterns and clichés. |
-| `/authentic-voice` | Rewrites a passage to remove AI clichés and enforce authentic human voice. |
-| `/utility-command-cross-check` | Compares a project file created by a command against the current workflow format and suggests revision when stale. |
+| `/novel-drafter` | Creates, extends, redoes, or lightly revises loose draft files from user ideas. |
+| `/novel-scene-maker` | Creates focused scene drafts under `draft/` for chapter, arc, or impromptu scene ideas. |
+| `/novel-meta` | Records novel metadata, including title, author, genre, Royal Road-style tags, work type, status, and publication dates, to `meta.json`. |
+| `/novel-checklist` | Runs a quality checklist against the current context or chapter. |
+| `/novel-expert` | Activates expert mode for deep, specialized analysis, such as editor, sensitivity reader, or logic checker. |
+| `/novel-track-init` | Initializes the JSON tracking system for a new novel. |
+| `/novel-track` | Updates or queries the comprehensive tracking system. |
+| `/novel-timeline` | Manages the story timeline and verifies chronological consistency. |
+| `/novel-relations` | Manages and analyzes character relationships. |
+| `/novel-authenticity-audit` | Audits text for AI-generated stylistic patterns and clichés. |
+| `/novel-authentic-voice` | Rewrites a passage to remove AI clichés and enforce authentic human voice. |
+| `/novel-command-cross-check` | Compares a project file created by a command against the current workflow format and suggests revision when stale. |
 
 ## Auto-Activating AI Writing Skills
 
@@ -206,12 +208,12 @@ Skills are passive knowledge files that the AI loads automatically when your pro
 
 | Skill | Description |
 |-------|-------------|
-| `genre-knowledge/fantasy` | Fantasy tropes, magic systems, worldbuilding, and narrative structures. |
-| `genre-knowledge/horror` | Dread, atmosphere, psychological tension, fear escalation, and horror pacing. |
-| `genre-knowledge/mystery` | Mystery plotting, clue dropping, red herrings, reveal timing, and tension escalation. |
-| `genre-knowledge/romance` | Romance arcs, emotional intimacy, romantic tension, and genre-standard tropes. |
-| `genre-knowledge/scifi` | Science fiction worldbuilding, technology, speculative themes, and future societies. |
-| `genre-knowledge/thriller` | High-stakes pacing, suspense, ticking clocks, escalation, and tension. |
+| `genre-knowledge-fantasy` | Fantasy tropes, magic systems, worldbuilding, and narrative structures. |
+| `genre-knowledge-horror` | Dread, atmosphere, psychological tension, fear escalation, and horror pacing. |
+| `genre-knowledge-mystery` | Mystery plotting, clue dropping, red herrings, reveal timing, and tension escalation. |
+| `genre-knowledge-romance` | Romance arcs, emotional intimacy, romantic tension, and genre-standard tropes. |
+| `genre-knowledge-scifi` | Science fiction worldbuilding, technology, speculative themes, and future societies. |
+| `genre-knowledge-thriller` | High-stakes pacing, suspense, ticking clocks, escalation, and tension. |
 
 ### Specialized Skills
 
@@ -266,21 +268,20 @@ my-novel/
 ├── opencode.json               # OpenCode MCP config, if selected
 ├── NOVEL_WORKFLOW.md           # Concise command and MCP guide
 ├── .claude/                    # Claude Code commands and skills, if selected
-│   ├── commands/
 │   └── skills/
 ├── .gemini/                    # Gemini CLI commands and skills, if selected
 │   ├── settings.json           # Gemini MCP config
-│   ├── commands/novel/
+│   ├── commands/
 │   └── skills/
 ├── .opencode/                  # OpenCode commands and skills, if selected
-│   ├── commands/novel/
+│   ├── commands/
 │   └── skills/
 ├── .agents/                    # Codex CLI skills, if selected
 │   └── skills/
-├── memory/                     # Created by /constitution
+├── memory/                     # Created by /novel-constitution
 │   ├── constitution.md
 │   └── personal-voice.md
-├── stories/                    # Created by /specify
+├── stories/                    # Created by /novel-specify
 │   └── [your-novel-name]/
 │       ├── specification.md
 │       ├── creative-plan.md
@@ -288,14 +289,14 @@ my-novel/
 │       ├── comics-plan.md
 │       ├── comics-task.md
 │       ├── meta.json
-│       ├── knowledge/          # Created by /specify
+│       ├── knowledge/          # Created by /novel-specify
 │       │   ├── character-profiles.md
 │       │   ├── character-voices.md
 │       │   ├── glossary.md
 │       │   ├── locations.md
 │       │   ├── strategic-reversals.md
 │       │   └── world-setting.md
-│       ├── tracking/           # Created by /planner or /track-init
+│       ├── tracking/           # Created by /novel-planner or /novel-track-init
 │       │   ├── character-state.json
 │       │   ├── plot-tracker.json
 │       │   ├── relationships.json
@@ -335,10 +336,10 @@ Root `.md` files become index/dashboard files in split mode. Read `_main.md` fir
 
 | Platform | Commands | Skills | Project MCP Config |
 |----------|----------|--------|--------------------|
-| **Claude Code** | `.claude/commands/*.md` | `.claude/skills/` | `.mcp.json` |
-| **Gemini CLI** | `.gemini/commands/novel/*.toml` | `.gemini/skills/` | `.gemini/settings.json` |
-| **OpenCode** | `.opencode/commands/novel/*.md` | `.opencode/skills/` | `opencode.json` |
-| **Codex CLI** | `.agents/skills/commands/*/SKILL.md` | `.agents/skills/` | `.codex/config.toml` |
+| **Claude Code** | `.claude/skills/novel-*/SKILL.md` | `.claude/skills/` | `.mcp.json` |
+| **Gemini CLI** | `.gemini/commands/novel-*.toml` | `.gemini/skills/` | `.gemini/settings.json` |
+| **OpenCode** | `.opencode/commands/novel-*.md` | `.opencode/skills/` | `opencode.json` |
+| **Codex CLI** | `.agents/skills/novel-*/SKILL.md` | `.agents/skills/` | `.codex/config.toml` |
 | **Any AI Assistant** | Copy-paste from `src/commands/` | — | Manual MCP setup |
 
 ## Who Is This For?

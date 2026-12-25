@@ -1,5 +1,5 @@
 ---
-name: writer
+name: novel-writer
 description: "Step 6: AI-assisted writing command. Implements Write Mode, Draft Detection, and a 13-item pre-write checklist to maintain consistency and context. Supports full-novel, per-arc, or batch writing."
 tools:
   - "*"
@@ -105,13 +105,13 @@ Do not rush the pacing; let the scene breathe. Show, don't tell.
 - After every significant event, include the POV character's internal reaction before moving to the next action.
 - Show emotions through physical sensations and behavior, not by naming them directly.
 
-Use punctuation for emotional effect deliberately. If available, load `[user_agent]/skills/writing-techniques/punctuation-emotional-effect/SKILL.md` and follow its rules for shouting, hesitation, interruption, silence, emphasis, and dialogue punctuation.
+Use punctuation for emotional effect deliberately. If available, load `[user_agent]/skills/punctuation-emotional-effect/SKILL.md` and follow its rules for shouting, hesitation, interruption, silence, emphasis, and dialogue punctuation.
 
-If the chapter depends on witty banter, comedic escalation, teasing, straight-man/chaos-speaker dynamics, or exposition through argument, load `[user_agent]/skills/writing-techniques/comedic-banter-rhythm/SKILL.md` when available. Make humor reveal character, shift status, or increase pressure.
+If the chapter depends on witty banter, comedic escalation, teasing, straight-man/chaos-speaker dynamics, or exposition through argument, load `[user_agent]/skills/comedic-banter-rhythm/SKILL.md` when available. Make humor reveal character, shift status, or increase pressure.
 
-If the chapter must introduce a proper noun that is still `[TBD]`, `[TENTATIVE]`, unnamed, or generic, load `[user_agent]/skills/writing-techniques/namecraft/SKILL.md` when available. For major characters, factions, systems, artifacts, and locations, propose options and ask before locking the name. For minor throwaway characters, choose a genre-fit name and record it in the relevant knowledge file.
+If the chapter must introduce a proper noun that is still `[TBD]`, `[TENTATIVE]`, unnamed, or generic, load `[user_agent]/skills/namecraft/SKILL.md` when available. For major characters, factions, systems, artifacts, and locations, propose options and ask before locking the name. For minor throwaway characters, choose a genre-fit name and record it in the relevant knowledge file.
 
-If the chapter uses a Strategic Reversal / Contest Design note, load `[user_agent]/skills/writing-techniques/strategic-reversal/SKILL.md` when available. Make the visible rules clear, seed the hidden lever before payoff, let the opponent have a believable plan, and make the win change the story state with a cost or consequence.
+If the chapter uses a Strategic Reversal / Contest Design note, load `[user_agent]/skills/strategic-reversal/SKILL.md` when available. Make the visible rules clear, seed the hidden lever before payoff, let the opponent have a believable plan, and make the win change the story state with a cost or consequence.
 
 ### 7. Chapter Output Format
 
@@ -134,7 +134,7 @@ After writing a chapter, update its status from `[ ]` to `[FOR_REVIEW]` in `./st
 
 ### 9. Handoff to Editor
 
-After writing a chapter, suggest the user run `/editor Chapter [N]` to check that chapter, approve or skip suggested fixes, and apply approved edits. Periodically (e.g., every 3-5 chapters) or when requested, suggest `/reviewer` for broad QA, knowledge updates, and `[DONE]` approval.
+After writing a chapter, suggest the user run `/novel-editor Chapter [N]` to check that chapter, approve or skip suggested fixes, and apply approved edits. Periodically (e.g., every 3-5 chapters) or when requested, suggest `/novel-reviewer` for broad QA, knowledge updates, and `[DONE]` approval.
 
 ## Supplement Skills
 
@@ -142,16 +142,16 @@ These skills enhance this command's output quality. Check if they are available 
 
 | Skill | File | Purpose |
 |-------|------|---------|
-| `pre-write-checklist` | `[user_agent]/skills/quality-assurance/pre-write-checklist/SKILL.md` | MANDATORY pre-flight check before writing. |
-| `emotional-interiority` | `[user_agent]/skills/writing-techniques/emotional-interiority/SKILL.md` | Ensure internal reactions. |
-| `dialogue-techniques` | `[user_agent]/skills/writing-techniques/dialogue-techniques/SKILL.md` | Ensure subtext in dialogue. |
-| `comedic-banter-rhythm` | `[user_agent]/skills/writing-techniques/comedic-banter-rhythm/SKILL.md` | Use when drafting witty banter, comedic escalation, or exposition through argument. |
-| `namecraft` | `[user_agent]/skills/writing-techniques/namecraft/SKILL.md` | Suggest or validate names for characters, factions, places, titles, systems, abilities, artifacts, and concepts. |
-| `pacing-rhythm` | `[user_agent]/skills/writing-techniques/pacing-rhythm/SKILL.md` | Verify chapter matches its pacing tag. |
-| `punctuation-emotional-effect` | `[user_agent]/skills/writing-techniques/punctuation-emotional-effect/SKILL.md` | Use punctuation deliberately for emotion, rhythm, silence, and intensity. |
-| `strategic-reversal` | `[user_agent]/skills/writing-techniques/strategic-reversal/SKILL.md` | Write contest, tactic, mind-game, bluff, hidden-rule, or clever reversal scenes that feel surprising and fair. |
-| `character-depth` | `[user_agent]/skills/writing-techniques/character-depth/SKILL.md` | Verify character voice matches their psychology. |
-| `genre-knowledge` | `[user_agent]/skills/genre-knowledge/[genre]/SKILL.md` | Load the genre-specific skill matching the novel's genre. Ensure prose, pacing, and scene construction match genre expectations. |
+| `pre-write-checklist` | `[user_agent]/skills/pre-write-checklist/SKILL.md` | MANDATORY pre-flight check before writing. |
+| `emotional-interiority` | `[user_agent]/skills/emotional-interiority/SKILL.md` | Ensure internal reactions. |
+| `dialogue-techniques` | `[user_agent]/skills/dialogue-techniques/SKILL.md` | Ensure subtext in dialogue. |
+| `comedic-banter-rhythm` | `[user_agent]/skills/comedic-banter-rhythm/SKILL.md` | Use when drafting witty banter, comedic escalation, or exposition through argument. |
+| `namecraft` | `[user_agent]/skills/namecraft/SKILL.md` | Suggest or validate names for characters, factions, places, titles, systems, abilities, artifacts, and concepts. |
+| `pacing-rhythm` | `[user_agent]/skills/pacing-rhythm/SKILL.md` | Verify chapter matches its pacing tag. |
+| `punctuation-emotional-effect` | `[user_agent]/skills/punctuation-emotional-effect/SKILL.md` | Use punctuation deliberately for emotion, rhythm, silence, and intensity. |
+| `strategic-reversal` | `[user_agent]/skills/strategic-reversal/SKILL.md` | Write contest, tactic, mind-game, bluff, hidden-rule, or clever reversal scenes that feel surprising and fair. |
+| `character-depth` | `[user_agent]/skills/character-depth/SKILL.md` | Verify character voice matches their psychology. |
+| `genre-knowledge` | `[user_agent]/skills/genre-knowledge-[genre]/SKILL.md` | Load the genre-specific skill matching the novel's genre. Ensure prose, pacing, and scene construction match genre expectations. |
 
 If any skill file is not found, inform the user:
 > "Supplement skills are available to enhance this command. Download them from:

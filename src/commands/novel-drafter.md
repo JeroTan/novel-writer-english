@@ -1,5 +1,5 @@
 ---
-name: utility-drafter
+name: novel-drafter
 description: "Utility command for quick loose drafts from a user's idea. Creates, extends, redoes, or lightly revises draft files without treating them as canon."
 tools:
   - "*"
@@ -11,7 +11,7 @@ argument-hint: "[idea, chapter/arc target, draft file, redo/update/more request]
 
 ## Objective
 
-Jumpstart the user's intention by drafting loose material from their idea. This is not `/writer` and not final prose. The draft is an editable idea dump that helps the user shape scenes, arcs, chapters, fragments, beats, or raw wording before the formal workflow uses it.
+Jumpstart the user's intention by drafting loose material from their idea. This is not `/novel-writer` and not final prose. The draft is an editable idea dump that helps the user shape scenes, arcs, chapters, fragments, beats, or raw wording before the formal workflow uses it.
 
 ## Execution Steps
 
@@ -50,7 +50,7 @@ Read only context related to the user's drafting prompt:
 - relevant existing chapters in `./stories/[novel-name]/content/` only when the draft continues or references them
 - relevant `specification.md`, `creative-plan.md`, or split `_main.md` only when needed to avoid obvious mismatch
 
-Do not load every chapter, every knowledge file, or full tracking unless the user asks. Drafts may be loose and exploratory. Canon can be cleaned later by `/planner`, `/task-manager`, `/writer`, `/editor`, and `/reviewer`.
+Do not load every chapter, every knowledge file, or full tracking unless the user asks. Drafts may be loose and exploratory. Canon can be cleaned later by `/novel-planner`, `/novel-task-manager`, `/novel-writer`, `/novel-editor`, and `/novel-reviewer`.
 
 ### 3. Choose Mode
 
@@ -132,7 +132,7 @@ If only brainstorming suggestions:
 ### 8. Handoff
 
 After draft is useful, suggest the next relevant command:
-- `/planner` when draft changes arc/chapter structure
-- `/task-manager` when draft should become tasks
-- `/writer` when user wants formal chapter prose from the draft
-- `/editor` only after `/writer` creates finished chapter content
+- `/novel-planner` when draft changes arc/chapter structure
+- `/novel-task-manager` when draft should become tasks
+- `/novel-writer` when user wants formal chapter prose from the draft
+- `/novel-editor` only after `/novel-writer` creates finished chapter content

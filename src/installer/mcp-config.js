@@ -1,4 +1,5 @@
 import fs from 'fs-extra';
+import { TOOLS } from './tools.js';
 import { checkDestination, replaceFile } from './write-file.js';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
@@ -193,16 +194,9 @@ function mergeCodex(source, command) {
   return updated;
 }
 
-const CONFIG_PATHS = {
-  claude: '.mcp.json',
-  gemini: '.gemini/settings.json',
-  opencode: 'opencode.json',
-  codex: '.codex/config.toml',
-};
-
 export function prepareMcpConfig(toolKey, projectRoot, version, platform = process.platform) {
-  if (!Object.hasOwn(CONFIG_PATHS, toolKey)) throw new Error(`Unsupported MCP configuration target: ${toolKey}`);
-  const filePath = path.resolve(projectRoot, CONFIG_PATHS[toolKey]);
+  if (!Object.hasOwn(TOOLS, toolKey)) throw new Error(`Unsupported MCP configuration target: ${toolKey}`);
+  const filePath = path.resolve(projectRoot, TOOLS[toolKey].settings);
   const command = buildMcpCommand(version, platform, projectRoot);
   const existing = checkDestination(projectRoot, filePath);
   if (existing?.isSymbolicLink()) {

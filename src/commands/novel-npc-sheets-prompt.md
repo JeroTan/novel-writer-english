@@ -1,5 +1,5 @@
 ---
-name: utility-npc-sheets-prompt
+name: novel-npc-sheets-prompt
 description: "Bonus comics utility: creates AI prompt files for NPC, race, monster, bestiary, crowd, guard, civilian, or general archetype reference sheets used by comic page prompts."
 tools:
   - "*"
@@ -30,7 +30,7 @@ Read only relevant context:
 
 If `./stories/[novel-name]/specification/` exists, read `specification/_main.md` plus only the NPC/world/cast-relevant shard(s) instead of every spec shard.
 
-Load `[user_agent]/skills/writing-techniques/comics-prompting/SKILL.md` when available.
+Load `[user_agent]/skills/comics-prompting/SKILL.md` when available.
 
 If subject is ambiguous, ask which NPC, race, monster, bestiary entry, crowd role, guard type, civilian type, or archetype.
 

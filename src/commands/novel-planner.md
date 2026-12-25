@@ -1,5 +1,5 @@
 ---
-name: planner
+name: novel-planner
 description: "Step 4: Creates chapter structure, pacing, foreshadowing plan, and character arc mapping. Supports full-novel, per-arc, or batch planning (plan next N chapters)."
 tools:
   - "*"
@@ -34,7 +34,7 @@ Read `./memory/constitution.md` and `./stories/[novel-name]/specification.md`. I
 Also read relevant files in `./stories/[novel-name]/knowledge/`. If `strategic-reversals.md` exists and the story uses contests, tactics, mind games, negotiations, clever wins, hidden rules, or bluffs, use it while planning.
 
 When `novel-writer` MCP tools are available, use `search_character`, `search_settings`, `list_of_glossary`, and `character_states` to retrieve focused canonical context. Read source files directly when broader context or edits are required.
-If important arcs, factions, locations, titles, systems, abilities, artifacts, or concepts are unnamed and the missing name blocks clarity, load `[user_agent]/skills/writing-techniques/namecraft/SKILL.md` when available. Suggest options, but allow `[TBD]` or `[TENTATIVE]` when the user is not ready.
+If important arcs, factions, locations, titles, systems, abilities, artifacts, or concepts are unnamed and the missing name blocks clarity, load `[user_agent]/skills/namecraft/SKILL.md` when available. Suggest options, but allow `[TBD]` or `[TENTATIVE]` when the user is not ready.
 
 ### 2b. Check for Drafts
 
@@ -176,7 +176,7 @@ Use this format:
 **Strategic Reversal / Contest Design**
 - Include this section for each active arc.
 - If the arc has no contest, tactical puzzle, mind game, negotiation trap, clever win, hidden rule, bluff, or strategic reversal, write `[N/A] — no strategic contest or reversal focus in this arc`.
-- If the arc uses strategic reversals, load `[user_agent]/skills/writing-techniques/strategic-reversal/SKILL.md` when available and summarize:
+- If the arc uses strategic reversals, load `[user_agent]/skills/strategic-reversal/SKILL.md` when available and summarize:
   - Scene Game / Contest
   - Visible Rules
   - Stakes
@@ -357,7 +357,7 @@ After saving the creative plan, immediately do the following:
 5. In `validation-rules.json`: populate the protagonist's name, aliases, and any known forbidden terms for that character.
 6. Tell the user: "Tracking folder initialized at `./stories/[novel-name]/tracking/`. These JSON files will be updated as chapters are written and cross-checked by the Reviewer command."
 
-Suggest the user run the `/task-manager` command next.
+Suggest the user run the `/novel-task-manager` command next.
 
 ## Supplement Skills
 
@@ -365,11 +365,11 @@ These skills enhance this command's output quality. Check if they are available 
 
 | Skill | File | Purpose |
 |-------|------|---------|
-| `pacing-rhythm` | `[user_agent]/skills/writing-techniques/pacing-rhythm/SKILL.md` | Reference the chosen pacing archetype, assign pacing tags to chapters. |
-| `scene-structure` | `[user_agent]/skills/writing-techniques/scene-structure/SKILL.md` | Ensure Scene/Sequel rhythm. |
-| `namecraft` | `[user_agent]/skills/writing-techniques/namecraft/SKILL.md` | Suggest names for unnamed arcs, factions, places, titles, abilities, systems, artifacts, and concepts. |
-| `strategic-reversal` | `[user_agent]/skills/writing-techniques/strategic-reversal/SKILL.md` | Design contest, tactic, mind-game, bluff, hidden-rule, or clever reversal scenes. |
-| `genre-knowledge` | `[user_agent]/skills/genre-knowledge/[genre]/SKILL.md` | Load the genre-specific skill matching the novel's genre. Apply genre-specific pacing patterns, structural conventions, and trope placement. |
+| `pacing-rhythm` | `[user_agent]/skills/pacing-rhythm/SKILL.md` | Reference the chosen pacing archetype, assign pacing tags to chapters. |
+| `scene-structure` | `[user_agent]/skills/scene-structure/SKILL.md` | Ensure Scene/Sequel rhythm. |
+| `namecraft` | `[user_agent]/skills/namecraft/SKILL.md` | Suggest names for unnamed arcs, factions, places, titles, abilities, systems, artifacts, and concepts. |
+| `strategic-reversal` | `[user_agent]/skills/strategic-reversal/SKILL.md` | Design contest, tactic, mind-game, bluff, hidden-rule, or clever reversal scenes. |
+| `genre-knowledge` | `[user_agent]/skills/genre-knowledge-[genre]/SKILL.md` | Load the genre-specific skill matching the novel's genre. Apply genre-specific pacing patterns, structural conventions, and trope placement. |
 
 If any skill file is not found, inform the user:
 > "Supplement skills are available to enhance this command. Download them from:

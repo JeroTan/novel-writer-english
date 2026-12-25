@@ -1,5 +1,5 @@
 ---
-name: comics-planner
+name: novel-comics-planner
 description: "Bonus comics workflow: adapts written novel chapters into manga, manhwa, manhua, or webtoon chapter/page plans."
 tools:
   - "*"
@@ -32,7 +32,7 @@ If `specification/`, `creative-plan/`, or `tasks/` split folders exist, read `_m
 
 If `$ARGUMENTS` names chapter(s), use those. Otherwise, ask which chapter(s) to adapt.
 
-Load `[user_agent]/skills/writing-techniques/comics-prompting/SKILL.md` when available.
+Load `[user_agent]/skills/comics-prompting/SKILL.md` when available.
 Read `./stories/[novel-name]/knowledge/character-voices.md` for every speaking character.
 
 Use this public guide as layout reference: https://www.clipstudio.net/how-to-draw/archives/157055
@@ -132,4 +132,4 @@ Use this structure:
 
 ### 5. Handoff
 
-After saving, suggest `/comics-task` to create page checklist, then `/comics-chapter-pages-prompt Chapter [N]` to generate page prompt files.
+After saving, suggest `/novel-comics-task` to create page checklist, then `/novel-comics-chapter-pages-prompt Chapter [N]` to generate page prompt files.

@@ -1,5 +1,5 @@
 ---
-name: utility-track-init
+name: novel-track-init
 description: "Initialize the JSON tracking system for a new novel."
 tools:
   - "*"
@@ -34,4 +34,4 @@ Keep each template's keys and nesting unchanged. `character-state.json` must ret
 
 ### 3. Output
 
-Confirm that the tracking system has been initialized. Explain briefly that these files will be used by the `/utility-track` command to maintain consistency as the story grows.
+Confirm that the tracking system has been initialized. Explain briefly that these files will be used by the `/novel-track` command to maintain consistency as the story grows.

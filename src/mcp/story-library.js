@@ -117,7 +117,7 @@ export function parseCharacterProfiles(projectRoot, storyRoot) {
     path.join(storyRoot, 'knowledge', 'character-profiles.md'),
     'Character Profiles',
     ['Role'],
-    'specify'
+    'novel-specify'
   );
 }
 
@@ -127,13 +127,13 @@ export function parseSettings(projectRoot, storyRoot) {
     path.join(storyRoot, 'knowledge', 'locations.md'),
     'Location Database',
     ['Type', 'Significance'],
-    'specify'
+    'novel-specify'
   );
 }
 
 export function parseGlossary(projectRoot, storyRoot) {
   const filePath = path.join(storyRoot, 'knowledge', 'glossary.md');
-  const source = readRequiredFile(projectRoot, filePath, 'specify');
+  const source = readRequiredFile(projectRoot, filePath, 'novel-specify');
   const lines = source.split(/\r?\n/);
   const titleIndex = lines.findIndex(line => line.trim().startsWith('# '));
 
@@ -141,7 +141,7 @@ export function parseGlossary(projectRoot, storyRoot) {
     throw new WorkflowDataError(
       'FORMAT_ERROR',
       `${toPortablePath(projectRoot, filePath)} must start with "# Glossary".`,
-      { command: 'specify', path: toPortablePath(projectRoot, filePath) }
+      { command: 'novel-specify', path: toPortablePath(projectRoot, filePath) }
     );
   }
 
@@ -172,7 +172,7 @@ export function parseGlossary(projectRoot, storyRoot) {
       throw new WorkflowDataError(
         'FORMAT_ERROR',
         `Glossary term "${heading.name}" must be nested under a level-2 category.`,
-        { command: 'specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
+        { command: 'novel-specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
       );
     }
 
@@ -181,7 +181,7 @@ export function parseGlossary(projectRoot, storyRoot) {
       throw new WorkflowDataError(
         'FORMAT_ERROR',
         `Duplicate glossary term "${heading.name}" in category "${heading.category}".`,
-        { command: 'specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
+        { command: 'novel-specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
       );
     }
     seen.add(identity);
@@ -194,7 +194,7 @@ export function parseGlossary(projectRoot, storyRoot) {
       throw new WorkflowDataError(
         'FORMAT_ERROR',
         `Glossary term "${heading.name}" needs **Definition**, **Meaning**, **Description**, or **Full Name**.`,
-        { command: 'specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
+        { command: 'novel-specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
       );
     }
 
@@ -216,7 +216,7 @@ export function parseGlossary(projectRoot, storyRoot) {
 
 export function parseCharacterStates(projectRoot, storyRoot) {
   const filePath = path.join(storyRoot, 'tracking', 'character-state.json');
-  const source = readRequiredFile(projectRoot, filePath, 'utility-track');
+  const source = readRequiredFile(projectRoot, filePath, 'novel-track');
   let data;
 
   try {
@@ -225,43 +225,43 @@ export function parseCharacterStates(projectRoot, storyRoot) {
     throw new WorkflowDataError(
       'FORMAT_ERROR',
       `${toPortablePath(projectRoot, filePath)} is not valid JSON: ${error.message}`,
-      { command: 'utility-track', path: toPortablePath(projectRoot, filePath) }
+      { command: 'novel-track', path: toPortablePath(projectRoot, filePath) }
     );
   }
 
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json root must be an object.', {
-      command: 'utility-track',
+      command: 'novel-track',
       path: toPortablePath(projectRoot, filePath),
     });
   }
   if (data.schemaVersion !== '1.0') {
     throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires schemaVersion "1.0".', {
-      command: 'utility-track',
+      command: 'novel-track',
       path: toPortablePath(projectRoot, filePath),
     });
   }
   if (typeof data.novel !== 'string' || typeof data.lastUpdated !== 'string') {
     throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires string novel and lastUpdated fields.', {
-      command: 'utility-track',
+      command: 'novel-track',
       path: toPortablePath(projectRoot, filePath),
     });
   }
   if (!data.protagonist || typeof data.protagonist !== 'object' || typeof data.protagonist.name !== 'string') {
     throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires protagonist.name.', {
-      command: 'utility-track',
+      command: 'novel-track',
       path: toPortablePath(projectRoot, filePath),
     });
   }
   if (!data.protagonist.currentStatus || typeof data.protagonist.currentStatus !== 'object') {
     throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires protagonist.currentStatus.', {
-      command: 'utility-track',
+      command: 'novel-track',
       path: toPortablePath(projectRoot, filePath),
     });
   }
   if (!data.supportingCharacters || typeof data.supportingCharacters !== 'object' || Array.isArray(data.supportingCharacters)) {
     throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires supportingCharacters object.', {
-      command: 'utility-track',
+      command: 'novel-track',
       path: toPortablePath(projectRoot, filePath),
     });
   }
@@ -283,7 +283,7 @@ export function parseCharacterStates(projectRoot, storyRoot) {
     if (isPlaceholder(name)) continue;
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new WorkflowDataError('FORMAT_ERROR', `State for supporting character "${name}" must be an object.`, {
-        command: 'utility-track',
+        command: 'novel-track',
         path: sourceInfo.path,
       });
     }

@@ -22,7 +22,7 @@ You generate `assets/chapters/chapter-XX.illustration-prompt.md` files. Before g
 | `stories/[novel]/specification.md` | Character descriptions, world details, setting facts                    |
 | `stories/[novel]/creative-plan.md` | Chapter intent, mood targets, foreshadowing goals                       |
 | `assets/characters/`               | Character design sheets (skin tone, clothing, build)                    |
-| `.gemini/skills/genre-knowledge/`  | Genre-specific visual conventions (manhwa, anime, etc.)                 |
+| `[user_agent]/skills/genre-knowledge-[genre]/SKILL.md`  | Genre-specific visual conventions (manhwa, anime, etc.)                 |
 | `knowledge/`                       | Any project-specific visual references, world-building notes, lore docs |
 | `knowledge-base/`                  | Same — alternative folder name                                          |
 | `references/`                      | Same — alternative folder name                                          |

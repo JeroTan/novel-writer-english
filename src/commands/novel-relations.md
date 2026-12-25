@@ -1,5 +1,5 @@
 ---
-name: utility-relations
+name: novel-relations
 description: "Manage and analyze character relationships."
 tools:
   - "*"

@@ -1,5 +1,5 @@
 ---
-name: specify
+name: novel-specify
 description: "Step 2: Creates a lean story specification and initializes knowledge files for detailed characters, worldbuilding, locations, voices, and glossary."
 tools:
   - "*"
@@ -27,7 +27,7 @@ Ask the user for:
 - **Subgenres or tags** — e.g., "urban fantasy", "space opera", "enemies to lovers".
 
 If the user is unsure of the genre, use the `setting-detector` skill to auto-detect it from their description.
-If the user does not have a novel title, character name, faction name, place name, system name, or important concept name yet, load `[user_agent]/skills/writing-techniques/namecraft/SKILL.md` when available and offer 3-6 options based on genre, sector, faction, tone, symbolism, humor role, and sound profile. Do not force a final choice; `[TBD]` is acceptable.
+If the user does not have a novel title, character name, faction name, place name, system name, or important concept name yet, load `[user_agent]/skills/namecraft/SKILL.md` when available and offer 3-6 options based on genre, sector, faction, tone, symbolism, humor role, and sound profile. Do not force a final choice; `[TBD]` is acceptable.
 
 ### 2. Information Gathering
 
@@ -197,7 +197,7 @@ Save compact specifications to `./stories/[novel-name]/specification.md`. In spl
 6. If the user says "maybe later" or skips a field, leave the placeholder and move on. Do NOT block the workflow.
 7. Tell the user: "Knowledge folder created at `./stories/[novel-name]/knowledge/`. The specification stays lean; detailed canon lives in these knowledge files. They will be used by Clarify, Plan, Write, Edit, and Review."
 
-Inform the user that the specification is ready and suggest they run the `/clarify` command next.
+Inform the user that the specification is ready and suggest they run the `/novel-clarify` command next.
 
 ## Supplement Skills
 
@@ -205,11 +205,11 @@ These skills enhance this command's output quality. Check if they are available 
 
 | Skill | File | Purpose |
 |-------|------|---------|
-| `character-depth` | `[user_agent]/skills/writing-techniques/character-depth/SKILL.md` | Require Wound/Ghost and Origin of Motivation for every major character. |
-| `namecraft` | `[user_agent]/skills/writing-techniques/namecraft/SKILL.md` | Suggest names for unnamed characters, factions, places, titles, systems, abilities, artifacts, arcs, and concepts. |
-| `setting-detector` | `[user_agent]/skills/quality-assurance/setting-detector/SKILL.md` | Auto-detect genre and setting elements. |
-| `strategic-reversal` | `[user_agent]/skills/writing-techniques/strategic-reversal/SKILL.md` | Use when the novel relies on contests, tactics, clever wins, hidden rules, bluffs, or strategic reversals. |
-| `genre-knowledge` | `[user_agent]/skills/genre-knowledge/[genre]/SKILL.md` | Load the genre-specific skill matching the user's chosen genre (fantasy, scifi, romance, mystery, thriller, horror). Suggest genre-appropriate tropes, structures, and conventions. |
+| `character-depth` | `[user_agent]/skills/character-depth/SKILL.md` | Require Wound/Ghost and Origin of Motivation for every major character. |
+| `namecraft` | `[user_agent]/skills/namecraft/SKILL.md` | Suggest names for unnamed characters, factions, places, titles, systems, abilities, artifacts, arcs, and concepts. |
+| `setting-detector` | `[user_agent]/skills/setting-detector/SKILL.md` | Auto-detect genre and setting elements. |
+| `strategic-reversal` | `[user_agent]/skills/strategic-reversal/SKILL.md` | Use when the novel relies on contests, tactics, clever wins, hidden rules, bluffs, or strategic reversals. |
+| `genre-knowledge` | `[user_agent]/skills/genre-knowledge-[genre]/SKILL.md` | Load the genre-specific skill matching the user's chosen genre (fantasy, scifi, romance, mystery, thriller, horror). Suggest genre-appropriate tropes, structures, and conventions. |
 
 If any skill file is not found, inform the user:
 > "Supplement skills are available to enhance this command. Download them from:

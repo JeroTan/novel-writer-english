@@ -1,5 +1,5 @@
 ---
-name: clarify
+name: novel-clarify
 description: "Step 3: Reviews the specification, identifies up to 5 ambiguities, and asks targeted questions to resolve them."
 tools:
   - "*"
@@ -20,7 +20,7 @@ Eliminate vagueness from the story specification by identifying and resolving am
 1. Read `./memory/constitution.md` and `./stories/[novel-name]/specification.md`. If `./stories/[novel-name]/specification/` exists, read `specification/_main.md` first, then only the shard(s) relevant to `$ARGUMENTS` or the ambiguity area.
 2. Check if `./stories/[novel-name]/knowledge/` exists and contains files.
    - If it exists: read the contents of `character-profiles.md`, `character-voices.md`, `locations.md`, `world-setting.md`, `glossary.md`, and `strategic-reversals.md` when present.
-   - If it does NOT exist: inform the user — "The knowledge folder hasn't been created yet. This folder improves the accuracy of clarification. You can either re-run the `/specify` step to create it, or create `./stories/[novel-name]/knowledge/` manually and continue."
+   - If it does NOT exist: inform the user — "The knowledge folder hasn't been created yet. This folder improves the accuracy of clarification. You can either re-run the `/novel-specify` step to create it, or create `./stories/[novel-name]/knowledge/` manually and continue."
 
 ### 2. Identify Ambiguities
 
@@ -46,7 +46,7 @@ Once the user answers:
 
 ### 5. Next Steps
 
-Tell the user: "Specification clarified. Continue to Step 4 with `/planner`."
+Tell the user: "Specification clarified. Continue to Step 4 with `/novel-planner`."
 
 ## Supplement Skills
 
@@ -54,8 +54,8 @@ These skills enhance this command's output quality. Check if they are available 
 
 | Skill | File | Purpose |
 |-------|------|---------|
-| `character-depth` | `[user_agent]/skills/writing-techniques/character-depth/SKILL.md` | Flag if any major character lacks psychological backstory. |
-| `requirement-detector` | `[user_agent]/skills/quality-assurance/requirement-detector/SKILL.md` | Identify missing core requirements. |
+| `character-depth` | `[user_agent]/skills/character-depth/SKILL.md` | Flag if any major character lacks psychological backstory. |
+| `requirement-detector` | `[user_agent]/skills/requirement-detector/SKILL.md` | Identify missing core requirements. |
 
 If any skill file is not found, inform the user:
 > "Supplement skills are available to enhance this command. Download them from:

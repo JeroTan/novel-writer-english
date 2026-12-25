@@ -1,5 +1,5 @@
 ---
-name: utility-checklist
+name: novel-checklist
 description: "Run a quick quality checklist against the current context or chapter."
 tools:
   - "*"

@@ -11,6 +11,8 @@ function requireWritable(target, directory = false) {
   const access = fs.constants.W_OK | (directory ? fs.constants.X_OK : 0);
   try {
     fs.accessSync(target, access);
+    // Windows reports read-only folders as 0444 even when creation is allowed.
+    if (directory && process.platform === 'win32') return;
     if (fs.statSync(target).mode & 0o222) return;
   } catch (error) {
     if (!['EACCES', 'EPERM', 'EROFS'].includes(error.code)) throw error;

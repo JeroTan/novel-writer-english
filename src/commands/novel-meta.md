@@ -1,5 +1,5 @@
 ---
-name: utility-meta
+name: novel-meta
 description: "Records novel metadata — title, author, genre, tags, work type, status, and publication dates — to meta.json. Useful for uploading to buckets, databases, Royal Road-style listings, or web novel platforms."
 tools:
   - "*"

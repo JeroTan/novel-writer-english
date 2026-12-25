@@ -1,5 +1,5 @@
 ---
-name: comics-task
+name: novel-comics-task
 description: "Bonus comics workflow: converts comics-plan.md into a simple comic chapter/page checklist."
 tools:
   - "*"
@@ -29,7 +29,7 @@ Read:
 
 When reading `comics-plan.md`, capture each page's Continuity In, Transition Indicator, and Continuity Out.
 
-If `comics-plan.md` does not exist, tell user to run `/comics-planner` first.
+If `comics-plan.md` does not exist, tell user to run `/novel-comics-planner` first.
 
 ### 2. Preserve Existing Status
 
@@ -97,4 +97,4 @@ Continuity text stays brief. Use:
 
 ### 4. Handoff
 
-Suggest `/comics-chapter-pages-prompt Chapter [N]` for page prompts and sheet utility commands for missing references.
+Suggest `/novel-comics-chapter-pages-prompt Chapter [N]` for page prompts and sheet utility commands for missing references.

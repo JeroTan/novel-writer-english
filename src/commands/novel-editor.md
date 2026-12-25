@@ -1,5 +1,5 @@
 ---
-name: editor
+name: novel-editor
 description: "Step 7: Chapter-level editing command. Reviews one chapter, proposes line-specific fixes, tracks approval status, then applies approved changes only after final confirmation."
 tools:
   - "*"
@@ -11,7 +11,7 @@ argument-hint: "[Chapter number or chapter file]"
 
 ## Objective
 
-Edit one finished chapter after `/writer` and before `/reviewer`. The editor is a middle pass: precise chapter improvement, not whole-project review. It finds line-level issues, proposes fixes, tracks user decisions, and edits the chapter only after every suggestion is resolved and the user confirms.
+Edit one finished chapter after `/novel-writer` and before `/novel-reviewer`. The editor is a middle pass: precise chapter improvement, not whole-project review. It finds line-level issues, proposes fixes, tracks user decisions, and edits the chapter only after every suggestion is resolved and the user confirms.
 
 ## Execution Steps
 
@@ -68,19 +68,19 @@ Optional unchecked references:
 
 | Checked | Reference | Purpose |
 |---------|-----------|---------|
-| `[ ]` | `[user_agent]/skills/writing-techniques/emotional-interiority/SKILL.md` | Deepen internal reactions and sensory-emotional response |
-| `[ ]` | `[user_agent]/skills/writing-techniques/dialogue-techniques/SKILL.md` | Improve subtext, voice distinction, action beats |
-| `[ ]` | `[user_agent]/skills/writing-techniques/comedic-banter-rhythm/SKILL.md` | Check witty banter, comedic escalation, and argument-driven exposition |
-| `[ ]` | `[user_agent]/skills/writing-techniques/namecraft/SKILL.md` | Check names for genre, faction, symbolism, pronunciation, and canon fit |
-| `[ ]` | `[user_agent]/skills/writing-techniques/pacing-rhythm/SKILL.md` | Check pacing tag, rhythm, fragment overuse |
-| `[ ]` | `[user_agent]/skills/writing-techniques/punctuation-emotional-effect/SKILL.md` | Check punctuation for emotion, rhythm, silence, and intensity |
-| `[ ]` | `[user_agent]/skills/writing-techniques/strategic-reversal/SKILL.md` | Check contests, tactics, bluffs, hidden rules, and clever reversals |
-| `[ ]` | `[user_agent]/skills/writing-techniques/character-depth/SKILL.md` | Check motivation, contradiction, defense mechanisms |
-| `[ ]` | `[user_agent]/skills/quality-assurance/consistency-checker/SKILL.md` | Check contradictions, logic, continuity |
-| `[ ]` | `[user_agent]/skills/genre-knowledge/[detected-genre]/SKILL.md` | Apply detected genre expectations |
-| `[ ]` | `[user_agent]/skills/genre-knowledge/*/SKILL.md` | Manually chosen genre references |
+| `[ ]` | `[user_agent]/skills/emotional-interiority/SKILL.md` | Deepen internal reactions and sensory-emotional response |
+| `[ ]` | `[user_agent]/skills/dialogue-techniques/SKILL.md` | Improve subtext, voice distinction, action beats |
+| `[ ]` | `[user_agent]/skills/comedic-banter-rhythm/SKILL.md` | Check witty banter, comedic escalation, and argument-driven exposition |
+| `[ ]` | `[user_agent]/skills/namecraft/SKILL.md` | Check names for genre, faction, symbolism, pronunciation, and canon fit |
+| `[ ]` | `[user_agent]/skills/pacing-rhythm/SKILL.md` | Check pacing tag, rhythm, fragment overuse |
+| `[ ]` | `[user_agent]/skills/punctuation-emotional-effect/SKILL.md` | Check punctuation for emotion, rhythm, silence, and intensity |
+| `[ ]` | `[user_agent]/skills/strategic-reversal/SKILL.md` | Check contests, tactics, bluffs, hidden rules, and clever reversals |
+| `[ ]` | `[user_agent]/skills/character-depth/SKILL.md` | Check motivation, contradiction, defense mechanisms |
+| `[ ]` | `[user_agent]/skills/consistency-checker/SKILL.md` | Check contradictions, logic, continuity |
+| `[ ]` | `[user_agent]/skills/genre-knowledge-[detected-genre]/SKILL.md` | Apply detected genre expectations |
+| `[ ]` | `[user_agent]/skills/genre-knowledge-*/SKILL.md` | Manually chosen genre references |
 
-Detect the likely genre from `specification.md` or `specification/_main.md`, `creative-plan.md` or `creative-plan/_main.md`, and metadata if available. Pre-fill `[detected-genre]` only when one matching folder exists under `[user_agent]/skills/genre-knowledge/`.
+Detect the likely genre from `specification.md` or `specification/_main.md`, `creative-plan.md` or `creative-plan/_main.md`, and metadata if available. Pre-fill `[detected-genre]` only when exactly one `genre-knowledge-*` folder under `[user_agent]/skills/` matches.
 
 ### 3. Load Selected References
 
@@ -225,7 +225,7 @@ After applying edits:
 4. Use this format:
 
 ```markdown
-- [YYYY-MM-DD] `/editor` Chapter [N] — applied [X] approved edit(s); skipped [Y]; unresolved [Z].
+- [YYYY-MM-DD] `/novel-editor` Chapter [N] — applied [X] approved edit(s); skipped [Y]; unresolved [Z].
 ```
 
 Then report:
@@ -234,4 +234,4 @@ Then report:
 - Skipped items ignored
 - Any items that could not be applied exactly
 
-Suggest `/reviewer` when the user wants broad project QA or final approval.
+Suggest `/novel-reviewer` when the user wants broad project QA or final approval.

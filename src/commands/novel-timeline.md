@@ -1,5 +1,5 @@
 ---
-name: utility-timeline
+name: novel-timeline
 description: "Manage the story timeline and verify chronological consistency."
 tools:
   - "*"

@@ -1,5 +1,5 @@
 ---
-name: utility-object-sheets-prompt
+name: novel-object-sheets-prompt
 description: "Bonus comics utility: creates AI prompt files for object, prop, weapon, artifact, tool, or vehicle reference sheets used by comic page prompts."
 tools:
   - "*"
@@ -29,7 +29,7 @@ Read only relevant context:
 
 If `./stories/[novel-name]/specification/` exists, read `specification/_main.md` plus only the object/world-relevant shard(s) instead of every spec shard.
 
-Load `[user_agent]/skills/writing-techniques/comics-prompting/SKILL.md` when available.
+Load `[user_agent]/skills/comics-prompting/SKILL.md` when available.
 
 If object is ambiguous, ask which object.
 

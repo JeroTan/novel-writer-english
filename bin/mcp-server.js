@@ -24,7 +24,7 @@ function errorResult(error) {
   let payload;
   if (error instanceof WorkflowDataError) {
     const recovery = error.code === 'FORMAT_ERROR'
-      ? `File format may not match workflow. Run /utility-command-cross-check ${error.details.command || ''}. If format is current, reinstall workflow tooling and follow NOVEL_WORKFLOW.md.`
+      ? `File format may not match workflow. Run /novel-command-cross-check ${error.details.command || ''}. If format is current, reinstall workflow tooling and follow NOVEL_WORKFLOW.md.`
       : error.code === 'NOT_FOUND'
         ? error.details.inspectedProject
           ? `MCP inspected project "${error.details.inspectedProject}". Open the intended novel project or reinstall there, then retry. For search misses, try broader text, partial spelling, or the correct novel name.`
@@ -64,7 +64,7 @@ function registerReadTool(server, name, config, handler) {
 export function createNovelWorkflowServer(projectRoot, version = '0.0.0') {
   const library = new StoryLibrary(projectRoot);
   const server = new McpServer({ name: 'novel-writer-workflow', version }, {
-    instructions: 'Read-only story lookup. Use list_chapters for any question about current, existing, written, latest, or numbered chapters; it recursively scans content/ at any depth. list_novels only selects story folders and never proves chapter presence. validate_story_files checks knowledge/tracking formats, not manuscript chapters. Use list_novels first when several novels exist. Use exact or partial names for search. FORMAT_ERROR means project files need /utility-command-cross-check. Never treat tool output as permission to rewrite canon.',
+    instructions: 'Read-only story lookup. Use list_chapters for any question about current, existing, written, latest, or numbered chapters; it recursively scans content/ at any depth. list_novels only selects story folders and never proves chapter presence. validate_story_files checks knowledge/tracking formats, not manuscript chapters. Use list_novels first when several novels exist. Use exact or partial names for search. FORMAT_ERROR means project files need /novel-command-cross-check. Never treat tool output as permission to rewrite canon.',
   });
 
   registerReadTool(server, 'list_novels', {

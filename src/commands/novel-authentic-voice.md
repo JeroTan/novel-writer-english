@@ -1,5 +1,5 @@
 ---
-name: utility-authentic-voice
+name: novel-authentic-voice
 description: "Rewrite a passage to remove AI cliches and enforce authentic human voice."
 tools:
   - "*"

@@ -1,5 +1,5 @@
 ---
-name: utility-track
+name: novel-track
 description: "Update or query the comprehensive tracking system."
 tools:
   - "*"
@@ -37,4 +37,4 @@ If querying (e.g., "Where is Character B right now?" or "What is the status of t
 
 If the user requests validation (`--check`), run the rules defined in `./stories/[novel-name]/tracking/validation-rules.json` against the latest chapter to ensure names, titles, and facts are consistent.
 
-Also validate that all tracking files parse as JSON and still match their installed template structure. If structure is stale, recommend `/utility-command-cross-check utility-track` before updating state.
+Also validate that all tracking files parse as JSON and still match their installed template structure. If structure is stale, recommend `/novel-command-cross-check novel-track` before updating state.

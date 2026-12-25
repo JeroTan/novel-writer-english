@@ -1,10 +1,10 @@
 ---
-name: utility-command-cross-check
+name: novel-command-cross-check
 description: "Cross-check a project file created by a workflow command against the current command instructions and suggest revisions when the file format is stale."
 tools:
   - "*"
 kind: local
-argument-hint: "[command name, e.g. planner | writer | utility-meta]"
+argument-hint: "[command name, e.g. novel-planner | novel-writer | novel-meta]"
 ---
 
 # User Input: $ARGUMENTS
@@ -19,16 +19,16 @@ Check whether an existing project file created by a workflow command still follo
 
 Ask which command to cross-check if `$ARGUMENTS` does not name one.
 
-Accept command names with or without leading slash:
-- `planner`
-- `/planner`
-- `writer chapter 3`
-- `comics-planner`
-- `utility-scene-maker`
-- `/utility-character-sheets-prompt`
-- `/utility-meta`
+Accept command names with or without a leading slash or dollar sign:
+- `novel-planner`
+- `/novel-planner`
+- `novel-writer chapter 3`
+- `novel-comics-planner`
+- `novel-scene-maker`
+- `/novel-character-sheets-prompt`
+- `/novel-meta`
 
-Normalize the command name by removing the leading slash.
+Normalize the command name by removing any leading slash or dollar sign.
 
 If multiple novels exist under `./stories/`, ask which novel to use.
 
@@ -51,28 +51,28 @@ If the package repository is not available, infer the expected format from the a
 
 Use this target map:
 
-- `/constitution` -> `./memory/constitution.md`
-- `/specify` -> `./stories/[novel-name]/specification.md`, optional `./stories/[novel-name]/specification/`, and `./stories/[novel-name]/knowledge/`
-- `/clarify` -> `./stories/[novel-name]/specification.md`, optional `./stories/[novel-name]/specification/`, and any updated files in `./stories/[novel-name]/knowledge/`
-- `/planner` -> `./stories/[novel-name]/creative-plan.md`, optional `./stories/[novel-name]/creative-plan/`, and `./stories/[novel-name]/tracking/`
-- `/task-manager` -> `./stories/[novel-name]/tasks.md` and optional `./stories/[novel-name]/tasks/`
-- `/writer` -> selected chapter file(s) found recursively in `./stories/[novel-name]/content/`
-- `/editor` -> selected chapter file(s) found recursively in `./stories/[novel-name]/content/`
-- `/reviewer` -> `./stories/[novel-name]/tasks.md`, optional `./stories/[novel-name]/tasks/`, `./stories/[novel-name]/knowledge/`, `./stories/[novel-name]/tracking/`, and reviewed chapter files when relevant
-- `/utility-drafter` -> selected draft file(s) under `./draft/`, `./draft/chapters/`, `./draft/contents/`, or the user-defined draft output path
-- `/utility-scene-maker` -> selected scene draft file(s) under `./draft/`, related chapter/arc draft folders, `./draft/scenes/`, or the user-defined draft output path
-- `/utility-meta` -> `./stories/[novel-name]/meta.json`
-- `/utility-track-init` and `/utility-track` -> files in `./stories/[novel-name]/tracking/`
-- `/utility-timeline` -> `./stories/[novel-name]/tracking/timeline.json`
-- `/utility-relations` -> `./stories/[novel-name]/tracking/relationships.json`
-- `/comics-planner` -> `./stories/[novel-name]/comics-plan.md`
-- `/comics-task` -> `./stories/[novel-name]/comics-task.md`
-- `/comics-chapter-pages-prompt` -> selected page prompt file(s) in `./stories/[novel-name]/comic/`
-- `/comics-revise-prompt` -> selected revised prompt file(s) in `./stories/[novel-name]/comic/` or `./stories/[novel-name]/sheets/`
-- `/utility-character-sheets-prompt` -> selected file(s) in `./stories/[novel-name]/sheets/characters/`
-- `/utility-settings-sheets-prompt` -> selected file(s) in `./stories/[novel-name]/sheets/place/`
-- `/utility-object-sheets-prompt` -> selected file(s) in `./stories/[novel-name]/sheets/object/`
-- `/utility-npc-sheets-prompt` -> selected file(s) in `./stories/[novel-name]/sheets/npc/`
+- `/novel-constitution` -> `./memory/constitution.md`
+- `/novel-specify` -> `./stories/[novel-name]/specification.md`, optional `./stories/[novel-name]/specification/`, and `./stories/[novel-name]/knowledge/`
+- `/novel-clarify` -> `./stories/[novel-name]/specification.md`, optional `./stories/[novel-name]/specification/`, and any updated files in `./stories/[novel-name]/knowledge/`
+- `/novel-planner` -> `./stories/[novel-name]/creative-plan.md`, optional `./stories/[novel-name]/creative-plan/`, and `./stories/[novel-name]/tracking/`
+- `/novel-task-manager` -> `./stories/[novel-name]/tasks.md` and optional `./stories/[novel-name]/tasks/`
+- `/novel-writer` -> selected chapter file(s) found recursively in `./stories/[novel-name]/content/`
+- `/novel-editor` -> selected chapter file(s) found recursively in `./stories/[novel-name]/content/`
+- `/novel-reviewer` -> `./stories/[novel-name]/tasks.md`, optional `./stories/[novel-name]/tasks/`, `./stories/[novel-name]/knowledge/`, `./stories/[novel-name]/tracking/`, and reviewed chapter files when relevant
+- `/novel-drafter` -> selected draft file(s) under `./draft/`, `./draft/chapters/`, `./draft/contents/`, or the user-defined draft output path
+- `/novel-scene-maker` -> selected scene draft file(s) under `./draft/`, related chapter/arc draft folders, `./draft/scenes/`, or the user-defined draft output path
+- `/novel-meta` -> `./stories/[novel-name]/meta.json`
+- `/novel-track-init` and `/novel-track` -> files in `./stories/[novel-name]/tracking/`
+- `/novel-timeline` -> `./stories/[novel-name]/tracking/timeline.json`
+- `/novel-relations` -> `./stories/[novel-name]/tracking/relationships.json`
+- `/novel-comics-planner` -> `./stories/[novel-name]/comics-plan.md`
+- `/novel-comics-task` -> `./stories/[novel-name]/comics-task.md`
+- `/novel-comics-chapter-pages-prompt` -> selected page prompt file(s) in `./stories/[novel-name]/comic/`
+- `/novel-comics-revise-prompt` -> selected revised prompt file(s) in `./stories/[novel-name]/comic/` or `./stories/[novel-name]/sheets/`
+- `/novel-character-sheets-prompt` -> selected file(s) in `./stories/[novel-name]/sheets/characters/`
+- `/novel-settings-sheets-prompt` -> selected file(s) in `./stories/[novel-name]/sheets/place/`
+- `/novel-object-sheets-prompt` -> selected file(s) in `./stories/[novel-name]/sheets/object/`
+- `/novel-npc-sheets-prompt` -> selected file(s) in `./stories/[novel-name]/sheets/npc/`
 
 For utilities that do not create a persistent file by default, explain that there is no standard project file to cross-check and ask the user for a specific file if needed.
 
@@ -90,7 +90,7 @@ Compare the project file against the current command's required output shape:
 
 Do not treat story-specific content differences as stale format. Only flag content when it conflicts with the command's structural requirements or required workflow state.
 
-For `/specify`, specifically check whether `specification.md` uses the current lean format:
+For `/novel-specify`, specifically check whether `specification.md` uses the current lean format:
 - Contains Definition, Logline, Core Premise, Core Purpose, Story Promise, Core Cast Snapshot, World Snapshot, Knowledge Map, and Open Clarifications when needed
 - Keeps character, world, location, faction, magic/technology, glossary, strategic reversal, and voice details brief in the specification
 - Uses the Knowledge Map to point to `./knowledge/character-profiles.md`, `./knowledge/character-voices.md`, `./knowledge/locations.md`, `./knowledge/world-setting.md`, `./knowledge/glossary.md`, and `./knowledge/strategic-reversals.md`
@@ -104,7 +104,7 @@ For `/specify`, specifically check whether `specification.md` uses the current l
 - Important names still marked `[TBD]`, `[TENTATIVE]`, unnamed, or generic are documented as unresolved rather than silently invented
 - If `specification.md` is over about 500 lines or split mode exists, `specification.md` is only a short index, `specification/_main.md` exists, shards are listed in read order, and no shard is becoming a new god file
 
-For `/planner`, specifically check whether `creative-plan.md` uses the current format:
+For `/novel-planner`, specifically check whether `creative-plan.md` uses the current format:
 - Definition, created date, updated date, current saga/arc position, and planning mode
 - Nested `Saga -> Arc -> Chapters` hierarchy, or `Arc -> Chapters` when there is no saga
 - Structural Approach
@@ -119,7 +119,7 @@ For `/planner`, specifically check whether `creative-plan.md` uses the current f
 - Batch plan sections with Adds To and Definition
 - If `creative-plan.md` is over about 500 lines or split mode exists, `creative-plan.md` is only a short index, `creative-plan/_main.md` exists, saga/arc/batch/chapter shards are listed in read order, and no shard is becoming a new god file
 
-For `/task-manager`, specifically check whether `tasks.md` uses the current format:
+For `/novel-task-manager`, specifically check whether `tasks.md` uses the current format:
 - Header has total chapters planned, chapters written, and last updated
 - No estimated total words, per-chapter word estimates, or effort estimates
 - Tasks preserve the planner's `Saga -> Arc -> Chapter` order, or `Arc -> Chapter` when there is no saga
@@ -127,25 +127,25 @@ For `/task-manager`, specifically check whether `tasks.md` uses the current form
 - Chapter tasks do not duplicate planner Summary, Flow, Pacing & Tension, Foreshadowing, Character Arc Mapping, or Continuity Notes
 - Batch sections include `Adds To`
 - Status markers are `[ ]`, `[FOR_REVIEW]`, and `[DONE]`
-- Contains `## Review & Editing Log`, initially `No editor/reviewer entries yet.` or populated by `/editor` and `/reviewer`
+- Contains `## Review & Editing Log`, initially `No editor/reviewer entries yet.` or populated by `/novel-editor` and `/novel-reviewer`
 - Does not create separate character profile, worldbuilding, review, or editing task items
 - If `tasks.md` is over about 500 lines or split mode exists, `tasks.md` is only a short dashboard, `tasks/_main.md` exists, task shards are listed in read order, review/editing history can live in `tasks/review-editing-log.md`, and no shard is becoming a new god file
 
-For `/utility-track-init` and `/utility-track`, specifically check whether tracking JSON uses the current installed templates:
+For `/novel-track-init` and `/novel-track`, specifically check whether tracking JSON uses the current installed templates:
 - Every tracking file parses as valid JSON and keeps canonical top-level keys
 - `character-state.json` has `"schemaVersion": "1.0"`, string `novel` and `lastUpdated`, object `protagonist` with string `name` and object `currentStatus`, and object `supportingCharacters`
 - Character data is added inside canonical structures instead of renaming required keys
 
-For `/utility-meta`, specifically check whether `meta.json` uses the current format:
+For `/novel-meta`, specifically check whether `meta.json` uses the current format:
 - Required keys exist: `title`, `author`, `description`, `status`, `genre`, `tags`, `work-type`, `language`, `publishedAt`, and `updatedAt`
 - `status` is one of `ongoing`, `completed`, or `hiatus`
 - `genre`, `tags`, and `work-type` are arrays even when they contain one value
 - `genre` values use the allowed display spelling: `Action`, `Adventure`, `Comedy`, `Contemporary`, `Drama`, `Fantasy`, `Historical`, `Horror`, `Mystery`, `Psychological`, `Romance`, `Satire`, `Sci-fi`, `Short Story`, `Thriller`, `Tragedy`
 - `work-type` values use the allowed display spelling: `Original Ideas`, `Original Work`, `Doujin`, `AI Assisted`, `AI-generated`
-- `tags` values use the allowed Royal Road-style display spelling from `/utility-meta`
+- `tags` values use the allowed Royal Road-style display spelling from `/novel-meta`
 - Dates use `YYYY-MM-DD`
 
-For `/comics-planner`, specifically check whether `comics-plan.md` uses the current format:
+For `/novel-comics-planner`, specifically check whether `comics-plan.md` uses the current format:
 - Header has Definition, Created, Updated, Comic Format, Source Chapters, and Layout Guidance Source
 - Contains Adaptation Principles
 - Comic chapters identify Source, Adaptation Decision, Target Pages, Visual Promise, Continuity Spine, and Required Sheets
@@ -156,14 +156,14 @@ For `/comics-planner`, specifically check whether `comics-plan.md` uses the curr
 - Dialogue Layer shows speaker lines, captions/thoughts, subtext, and line purpose; sparse source prose may add faithful comic-native dialogue without new canon facts
 - Bubble Rhythm / Placement uses scene staging to show missed, whispered, interrupted, or off-panel lines without explicit meta-notes about who hears what
 
-For `/comics-task`, specifically check whether `comics-task.md` uses the current format:
+For `/novel-comics-task`, specifically check whether `comics-task.md` uses the current format:
 - Header has Created, Updated, and Source Plan
 - Uses chapter sections with page checklist entries
 - Each page task has a compact Continuity note: opening state, continues from Page N, transition label, or handoff
 - Page status markers are `[ ]`, `[PROMPTED]`, `[REVISED]`, and `[DONE]`
 - Contains Sheet Tasks and Revision Log
 
-For `/comics-chapter-pages-prompt`, specifically check whether page prompt files use the current format:
+For `/novel-comics-chapter-pages-prompt`, specifically check whether page prompt files use the current format:
 - Frontmatter includes novel, comic_chapter, page, source_chapters, created, updated, and prompt_type
 - Headline follows `# Chapter [N] Page [N] — [Prompt Headline]`
 - Body is clean prompt text, not a table

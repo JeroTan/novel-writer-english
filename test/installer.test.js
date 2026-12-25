@@ -44,7 +44,7 @@ test('installing all tools preserves every Gemini command as valid TOML', t => {
   }
   parseToml(fs.readFileSync(path.join(root, '.codex/config.toml'), 'utf8'));
 
-  const dir = path.join(root, '.gemini/commands/novel');
+  const dir = path.join(root, '.gemini/commands');
   const sources = fs.readdirSync(commands).filter(file => file.endsWith('.md'));
   assert.equal(sources.length, 29);
   const files = fs.readdirSync(dir).filter(file => file.endsWith('.toml'));
@@ -57,15 +57,16 @@ test('installing all tools preserves every Gemini command as valid TOML', t => {
   for (const { file, description, prompt } of installed) {
     const source = matter.read(path.join(commands, path.basename(file, '.toml') + '.md'));
     assert.equal(description, source.data.description, file);
-    assert.equal(prompt, source.content.trim(), file);
+    assert.match(prompt, /# User Input: {{args}}/, file);
+    assert.equal(prompt, source.content.trim().replaceAll('$ARGUMENTS', '{{args}}'), file);
   }
 });
 
 const customFiles = [
   '.claude/templates/memory/constitution.md',
-  '.claude/commands/planner.md',
-  '.claude/skills/genre-knowledge/romance/SKILL.md',
-  '.agents/skills/commands/planner/SKILL.md',
+  '.claude/skills/novel-planner/SKILL.md',
+  '.claude/skills/genre-knowledge-romance/SKILL.md',
+  '.agents/skills/novel-planner/SKILL.md',
   'NOVEL_WORKFLOW.md',
 ];
 
@@ -113,8 +114,8 @@ test('Skip all remaining keeps custom files across tools and installs missing fi
   for (const file of customFiles) {
     assert.equal(fs.readFileSync(path.join(root, file), 'utf8'), 'My changes', file);
   }
-  assert.ok(fs.existsSync(path.join(root, '.claude/commands/writer.md')));
-  assert.ok(fs.existsSync(path.join(root, '.claude/skills/genre-knowledge/fantasy/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(root, '.claude/skills/novel-writer/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(root, '.claude/skills/genre-knowledge-fantasy/SKILL.md')));
   assert.ok(fs.existsSync(path.join(root, '.claude/templates/memory/personal-voice.md')));
 });
 
@@ -160,7 +161,7 @@ test('without a terminal the Installer requires NOVEL_WRITER_TOOLS before writin
 
 test('with tools preselected, Skip applies only to the named file', interactive, async t => {
   const root = makeProject(t);
-  const skill = '.claude/skills/genre-knowledge/romance/SKILL.md';
+  const skill = '.claude/skills/genre-knowledge-romance/SKILL.md';
   const guide = 'NOVEL_WORKFLOW.md';
   customise(root, [skill, guide]);
   const output = await answerPrompts(root, 'claude', [
@@ -169,7 +170,7 @@ test('with tools preselected, Skip applies only to the named file', interactive,
   ]);
   assert.ok(output.includes(skill));
   assert.equal(fs.readFileSync(path.join(root, skill), 'utf8'), 'My changes');
-  assert.ok(fs.existsSync(path.join(root, '.claude/skills/genre-knowledge/thriller/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(root, '.claude/skills/genre-knowledge-thriller/SKILL.md')));
   assert.notEqual(fs.readFileSync(path.join(root, guide), 'utf8'), 'My changes');
 });
 
@@ -344,7 +345,7 @@ for (const [tool, source] of [
   test(`a failed ${tool} settings check leaves earlier tools and their cache untouched`, t => {
     const root = makeProject(t);
     install(root, 'claude');
-    customise(root, ['.claude/commands/planner.md']);
+    customise(root, ['.claude/skills/novel-planner/SKILL.md']);
     const file = path.join(root, settings[tool]);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, source);
@@ -440,7 +441,7 @@ test('Skip keeps a symbolic link even when its target is missing', t => {
 for (const state of ['existing', 'new']) {
   test(`Codex merges ${state} settings saved during a prompt`, interactive, async t => {
     const root = makeProject(t);
-    customise(root, ['.claude/commands/planner.md']);
+    customise(root, ['.claude/skills/novel-planner/SKILL.md']);
     const file = path.join(root, settings.codex);
     fs.mkdirSync(path.dirname(file));
     if (state === 'existing') fs.writeFileSync(file, 'model = "before"\n');
@@ -459,7 +460,7 @@ for (const state of ['existing', 'new']) {
 
 test('a settings link created during a prompt is left intact', interactive, async t => {
   const root = makeProject(t);
-  customise(root, ['.claude/commands/planner.md']);
+  customise(root, ['.claude/skills/novel-planner/SKILL.md']);
   const file = path.join(root, '.mcp.json');
   const target = path.join(root, 'other.json');
   fs.writeFileSync(target, '{}');
@@ -499,7 +500,7 @@ for (const [folder, file] of [
 
 for (const [problem, name, setup] of [
   ['dangling directory link', '.codex', dest => fs.symlinkSync(dest + '-missing', dest, 'junction')],
-  ['file in place of a folder', '.agents/skills/commands', dest => fs.writeFileSync(dest, 'My file')],
+  ['file in place of a folder', '.agents/skills/novel-planner', dest => fs.writeFileSync(dest, 'My file')],
   ['folder in place of a file', 'NOVEL_WORKFLOW.md', dest => fs.mkdirSync(dest)],
 ]) {
   test(`a ${problem} stops installation before any changes`, t => {
@@ -526,7 +527,7 @@ for (const [name, choice, mode] of [
 ]) {
   test(`the Installer checks write access to ${name} before making changes`, unixModes, t => {
     const root = makeProject(t);
-    const planner = '.claude/commands/planner.md';
+    const planner = '.claude/skills/novel-planner/SKILL.md';
     customise(root, [planner]);
     const dest = path.join(root, name);
     fs.mkdirSync(path.join(root, '.codex'));
@@ -594,4 +595,193 @@ test('directory links resolve parent segments after following nested links', uni
   });
   assert.deepEqual(fs.readdirSync(root).sort(), ['.codex', 'redirect']);
   assert.deepEqual(fs.readdirSync(outside), ['child']);
+});
+
+test('Windows folders with the read-only attribute can still receive files', t => {
+  const root = makeProject(t);
+  const preload = path.join(root, 'windows.cjs');
+  fs.writeFileSync(preload, `
+    const fs = require('node:fs');
+    const stat = fs.statSync;
+    fs.statSync = (...args) => {
+      const result = stat(...args);
+      if (result?.isDirectory()) result.mode = (result.mode & ~0o777) | 0o444;
+      return result;
+    };
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+  `);
+  execFileSync(process.execPath, ['--require', preload, installer], options(root, 'claude'));
+  assert.ok(fs.existsSync(path.join(root, 'NOVEL_WORKFLOW.md')));
+});
+
+test('importing the package does not start an installation', t => {
+  const root = makeProject(t);
+  const entry = new URL('../bin/install.js', import.meta.url);
+  const output = execFileSync(process.execPath, ['--input-type=module', '-e', `await import('${entry.href}')`],
+    options(root, 'claude'));
+  assert.equal(output, '');
+  assert.deepEqual(fs.readdirSync(root), []);
+});
+
+const toolDirs = { claude: '.claude', gemini: '.gemini', opencode: '.opencode', codex: '.agents' };
+
+test('each tool gets all 26 automatic Novel Skills under their frontmatter names', t => {
+  const root = makeProject(t);
+  const output = install(root, Object.keys(toolDirs).join(','));
+  const source = fileURLToPath(new URL('../src/skills/', import.meta.url));
+  const names = fs.readdirSync(source, { recursive: true })
+    .filter(file => file.endsWith('SKILL.md'))
+    .map(file => matter.read(path.join(source, file)).data.name);
+  assert.equal(new Set(names).size, 26);
+  for (const dir of Object.values(toolDirs)) {
+    for (const name of names) {
+      const folder = path.join(root, dir, 'skills', name);
+      const { data } = matter.read(path.join(folder, 'SKILL.md'));
+      assert.equal(data.name, name);
+      assert.ok(!data['disable-model-invocation'], name);
+      assert.ok(!fs.existsSync(path.join(folder, 'agents/openai.yaml')), name);
+    }
+  }
+  assert.equal(output.match(/26 Novel Skills\b/g)?.length, 4);
+});
+
+const genres = ['fantasy', 'horror', 'mystery', 'romance', 'scifi', 'thriller'];
+
+test('the setting detector routes six genres to shipped Novel Skills and keeps unsupported genres detectable', t => {
+  const root = makeProject(t);
+  install(root, 'claude');
+  const detector = fs.readFileSync(path.join(root, '.claude/skills/setting-detector/SKILL.md'), 'utf8');
+  for (const genre of genres) {
+    const keyword = genre === 'scifi' ? 'sci-fi' : genre;
+    const mapping = detector.split('\n').find(line => line.includes('"' + keyword + '"'));
+    assert.ok(mapping?.includes(`[user_agent]/skills/genre-knowledge-${genre}/SKILL.md`), genre);
+  }
+  for (const keyword of ['historical', 'wuxia', 'cultivation', 'revenge', 'regression']) {
+    assert.ok(detector.includes('"' + keyword + '"'), keyword);
+  }
+  assert.match(detector, /no genre file is shipped/i);
+  assert.match(detector, /constitution and specification/i);
+});
+
+test('every skill path and shipped template or genre file resolves for every tool', t => {
+  for (const [tool, dir] of Object.entries(toolDirs)) {
+    const root = makeProject(t);
+    install(root, tool);
+    let checkedGenre = false;
+    for (const file of fs.readdirSync(root, { recursive: true })) {
+      if (!/\.(md|toml|json|yaml)$/.test(file)) continue;
+      const text = fs.readFileSync(path.join(root, file), 'utf8');
+      for (const token of text.split(/[\s`"'<>(),|]+/)) {
+        const reference = token.replace(/^\.\//, '').replace(/\.$/, '');
+        if (reference.startsWith('skills/') || reference.endsWith('/SKILL.md')) {
+          assert.ok(reference.startsWith('[user_agent]/skills/'), `${file} has a nonportable skill path ${reference}`);
+        }
+
+        // Project files are created by the Author. Check package files and stale genre links.
+        const bundled = reference.startsWith('[user_agent]/') || reference.startsWith('templates/');
+        const knowledgeFile = reference.startsWith('knowledge-base/') && reference.endsWith('.md');
+        if (!bundled && !knowledgeFile) continue;
+        const target = reference.replace('[user_agent]', dir).replace(/\/\*\*$/, '/');
+        const placeholder = /\[(?:detected-)?genre\]|\*/;
+        const dynamic = placeholder.test(target);
+        if (dynamic) checkedGenre = true;
+        for (const genre of dynamic ? genres : ['']) {
+          const expanded = target.replace(placeholder, genre);
+          assert.ok(fs.existsSync(path.join(root, expanded)), `${file} refers to missing ${expanded}`);
+        }
+      }
+    }
+    assert.ok(checkedGenre, tool);
+  }
+});
+
+test('Novel Command names and references agree across shipped content and documentation', () => {
+  const names = fs.readdirSync(commands).filter(file => file.endsWith('.md'))
+    .map(file => path.basename(file, '.md'));
+  assert.equal(names.length, 29);
+  for (const name of names) {
+    assert.match(name, /^novel-(?!utility-)[a-z0-9-]+$/);
+    assert.equal(matter.read(path.join(commands, name + '.md')).data.name, name);
+  }
+
+  const oldNames = names.map(name => name.slice('novel-'.length));
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const content = fs.readdirSync(path.join(root, 'src'), { recursive: true })
+    .filter(file => /\.(md|json)$/.test(file)).map(file => path.join('src', file));
+  const scripts = ['bin/install.js', 'bin/mcp-server.js', 'src/mcp/story-library.js'];
+  for (const file of ['README.md', 'SKILL.md', ...scripts, ...content]) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    // Story Lookup can name a recovery target even on rarely encountered format errors.
+    if (file === 'src/mcp/story-library.js') {
+      for (const [, target] of source.matchAll(/\bcommand:\s*['"`]([^'"`]+)['"`]/g)) {
+        assert.ok(names.includes(target), `${file} suggests unknown recovery command ${target}`);
+      }
+    }
+    assert.doesNotMatch(source, /(?:^|[\s`"'(>\[*:])\/novel\//m, `${file} uses a folder-style command`);
+    for (const [, target] of source.matchAll(/[/$]novel-command-cross-check[ \t]+[/$]?([a-z][\w-]*)/g)) {
+      assert.ok(names.includes(target), `${file} cross-checks unknown command ${target}`);
+    }
+    // A bare word like "editor" can be a role. Check command labels and old compound names.
+    for (const [, label, command] of source.matchAll(/`([a-z][\w-]*)`(\s+command\b)?/gi)) {
+      if (command || label.startsWith('utility-') || (label.includes('-') && oldNames.includes(label))) {
+        assert.ok(names.includes(label), `${file} names unknown command ${label}`);
+      }
+    }
+
+    // Ignore file paths and the built-in MCP command. Codex also accepts $skill references.
+    const references = source.matchAll(/(?:^|[\s`"'(>\[*:])(?:\/|\$(?=novel-))([a-z][\w-]*)(?![\w/*-])/gm);
+    const seen = new Set();
+    for (const [, name] of references) {
+      if (name === 'mcp') continue;
+      assert.ok(names.includes(name), `${file} refers to unknown /${name}`);
+      seen.add(name);
+    }
+    if (file === 'README.md' || file.endsWith('NOVEL_WORKFLOW.md')) {
+      assert.deepEqual([...seen].sort(), [...names].sort(), file);
+    }
+  }
+});
+
+test('all 29 Novel Commands use only the native location, with explicit invocation and Author input', t => {
+  const root = makeProject(t);
+  install(root, Object.keys(toolDirs).join(','));
+  const names = fs.readdirSync(commands).filter(file => file.endsWith('.md'))
+    .map(file => path.basename(file, '.md'));
+  for (const dir of Object.values(toolDirs)) {
+    const skills = path.join(root, dir, 'skills');
+    const customCommands = path.join(root, dir, 'commands');
+    const asSkill = dir === '.claude' || dir === '.agents';
+    assert.equal(fs.readdirSync(skills).length, asSkill ? 55 : 26, dir);
+    if (asSkill) {
+      assert.ok(!fs.existsSync(customCommands), dir);
+    } else {
+      const extension = dir === '.gemini' ? '.toml' : '.md';
+      assert.deepEqual(fs.readdirSync(customCommands).sort(), names.map(name => name + extension).sort());
+    }
+    if (dir === '.gemini') continue; // TOML prompts are checked separately.
+    for (const name of names) {
+      const file = asSkill ? path.join(skills, name, 'SKILL.md') : path.join(customCommands, name + '.md');
+      const { data, content } = matter.read(file);
+      assert.equal(data.name, asSkill ? name : undefined, file);
+      assert.equal(data['disable-model-invocation'], true, file);
+      assert.match(content, /# User Input: \$ARGUMENTS/, file);
+      if (dir === '.agents') {
+        const yaml = fs.readFileSync(path.join(skills, name, 'agents/openai.yaml'), 'utf8');
+        assert.equal(matter('---\n' + yaml + '\n---\n').data.policy.allow_implicit_invocation, false);
+        assert.ok(content.includes('Treat text after `/' + name + '`'), file);
+        const lead = content.split('# User Input:')[0];
+        assert.match(lead, /another Novel Command/, file);
+        assert.match(lead, /\$novel-.*in Codex CLI/, file);
+        assert.match(lead, /\/novel-.*elsewhere/, file);
+      }
+    }
+  }
+});
+
+test('Codex Authors can find the explicit skill invocation in the next steps and guide', t => {
+  const root = makeProject(t);
+  const output = install(root, 'codex');
+  assert.match(output, /\$novel-constitution/);
+  const guide = fs.readFileSync(path.join(root, 'NOVEL_WORKFLOW.md'), 'utf8');
+  assert.match(guide, /\$novel-planner plan next 5 chapters/);
 });

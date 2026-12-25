@@ -1,5 +1,5 @@
 ---
-name: utility-authenticity-audit
+name: novel-authenticity-audit
 description: "Audit a text for AI-generated stylistic patterns and cliches."
 tools:
   - "*"

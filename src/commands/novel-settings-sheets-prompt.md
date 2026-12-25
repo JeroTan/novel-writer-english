@@ -1,5 +1,5 @@
 ---
-name: utility-settings-sheets-prompt
+name: novel-settings-sheets-prompt
 description: "Bonus comics utility: creates AI prompt files for setting/place reference sheets used by comic page prompts."
 tools:
   - "*"
@@ -30,7 +30,7 @@ Read only relevant context:
 
 If `./stories/[novel-name]/specification/` exists, read `specification/_main.md` plus only the setting/world-relevant shard(s) instead of every spec shard.
 
-Load `[user_agent]/skills/writing-techniques/comics-prompting/SKILL.md` when available.
+Load `[user_agent]/skills/comics-prompting/SKILL.md` when available.
 
 If setting is ambiguous, ask which place.
 
