@@ -1,24 +1,25 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
+import { z } from 'zod';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { parse as parseToml } from 'smol-toml';
 
 const installer = fileURLToPath(new URL('../bin/install.js', import.meta.url));
-const commands = fileURLToPath(new URL('../src/commands/', import.meta.url));
+const commands = fileURLToPath(new URL('../../src/commands/', import.meta.url));
 
-function makeProject(t) {
+function makeProject(t: TestContext) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novel-writer-install-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
 
-function options(root, tools, conflicts, mcp, cleanup) {
+function options(root: string, tools?: string, conflicts?: string, mcp?: string, cleanup?: string) {
   return {
     cwd: root,
     env: {
@@ -29,12 +30,17 @@ function options(root, tools, conflicts, mcp, cleanup) {
       NOVEL_WRITER_MCP: mcp,
       NOVEL_WRITER_CLEANUP: cleanup,
     },
-    encoding: 'utf8',
+    encoding: 'utf8' as const,
     timeout: 15000,
   };
 }
 
-function install(root, tools, conflicts, mcp, cleanup) {
+function failureOutput(error: unknown) {
+  assert.ok(error instanceof Error && 'stdout' in error && typeof error.stdout === 'string');
+  return error.stdout;
+}
+
+function install(root: string, tools?: string, conflicts?: string, mcp?: string, cleanup?: string) {
   return execFileSync(process.execPath, [installer], options(root, tools, conflicts, mcp, cleanup));
 }
 
@@ -52,11 +58,9 @@ test('installing all tools preserves every Gemini command as valid TOML', t => {
   const files = fs.readdirSync(dir).filter(file => file.endsWith('.toml'));
   assert.deepEqual(files.sort(), sources.map(file => file.replace(/\.md$/, '.toml')).sort());
 
-  const installed = files.map(file => ({
-    file,
-    ...parseToml(fs.readFileSync(path.join(dir, file), 'utf8')),
-  }));
-  for (const { file, description, prompt } of installed) {
+  for (const file of files) {
+    const { description, prompt } = parseToml(fs.readFileSync(path.join(dir, file), 'utf8'));
+    assert.ok(typeof prompt === 'string', file);
     const source = matter.read(path.join(commands, path.basename(file, '.toml') + '.md'));
     assert.equal(description, source.data.description, file);
     assert.match(prompt, /# User Input: {{args}}/, file);
@@ -72,7 +76,7 @@ const customFiles = [
   'NOVEL_WORKFLOW.md',
 ];
 
-function customise(root, files) {
+function customise(root: string, files: string[]) {
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), 'My changes');
@@ -81,7 +85,9 @@ function customise(root, files) {
 
 // Give Inquirer a real terminal via the Python standard library.
 const interactive = { skip: !['darwin', 'linux'].includes(process.platform) };
-async function answerPrompts(root, tools, answers, expectedCode = 0) {
+type Answer = [prompt: string, keys: string, beforeAnswer?: (output: string) => void];
+
+async function answerPrompts(root: string, tools: string | undefined, answers: Answer[], expectedCode = 0) {
   const child = spawn('python3', [
     '-c', 'import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))',
     process.execPath, installer,
@@ -92,7 +98,8 @@ async function answerPrompts(root, tools, answers, expectedCode = 0) {
     output += chunk;
     pending += chunk;
     if (answers.length && pending.replace(/\s+/g, ' ').includes(answers[0][0])) {
-      const [, keys, beforeAnswer] = answers.shift();
+      const [, keys, beforeAnswer] = answers[0];
+      answers.shift();
       beforeAnswer?.(output);
       child.stdin.write(keys);
       pending = '';
@@ -136,7 +143,8 @@ test('unattended installs can skip and overwrite all custom files', t => {
 test('an invalid conflict choice fails before writing any files', t => {
   const root = makeProject(t);
   assert.throws(() => install(root, 'claude', 'replace'), error => {
-    assert.match(error.stdout, /NOVEL_WRITER_CONFLICTS.*skip.*overwrite/);
+    const output = failureOutput(error);
+    assert.match(output, /NOVEL_WRITER_CONFLICTS.*skip.*overwrite/);
     return true;
   });
   assert.deepEqual(fs.readdirSync(root), []);
@@ -155,7 +163,8 @@ test('without a terminal, existing files are kept and counted by default', t => 
 test('without a terminal the Installer requires NOVEL_WRITER_TOOLS before writing', t => {
   const root = makeProject(t);
   assert.throws(() => install(root), error => {
-    assert.match(error.stdout, /NOVEL_WRITER_TOOLS/);
+    const output = failureOutput(error);
+    assert.match(output, /NOVEL_WRITER_TOOLS/);
     return true;
   });
   assert.deepEqual(fs.readdirSync(root), []);
@@ -175,6 +184,12 @@ test('with tools preselected, Skip applies only to the named file', interactive,
   assert.ok(fs.existsSync(path.join(root, '.claude/skills/genre-knowledge-thriller/SKILL.md')));
   assert.notEqual(fs.readFileSync(path.join(root, guide), 'utf8'), 'My changes');
 });
+
+function codexLookup(config: Record<string, unknown>) {
+  return z.object({
+    'novel-writer': z.looseObject({ args: z.array(z.string()) }),
+  }).parse(config.mcp_servers)['novel-writer'];
+}
 
 test('Codex keeps comments, arrays of tables and other settings after replacing Story Lookup', t => {
   const root = makeProject(t);
@@ -201,11 +216,11 @@ command = "keep-command"  # custom
   install(root, 'codex');
   const first = fs.readFileSync(file, 'utf8');
   const config = parseToml(first);
-  assert.deepEqual(config.profiles, [{ name: 'draft' }, { name: 'edit' }]);
+  assert.deepEqual(config.profiles, parseToml(after).profiles);
   assert.ok(first.startsWith(before));
   assert.ok(first.includes(after));
-  assert.equal(config.mcp_servers['novel-writer'].env, undefined);
-  assert.ok(config.mcp_servers['novel-writer'].args.includes('mcp'));
+  assert.equal(codexLookup(config).env, undefined);
+  assert.ok(codexLookup(config).args.includes('mcp'));
   assert.doesNotMatch(first, /old-command|remove-me/);
 
   install(root, 'codex');
@@ -223,7 +238,7 @@ test('reinstalling Codex keeps Author settings inside old markers and removes st
   install(root, 'codex');
   const updated = fs.readFileSync(file, 'utf8');
   assert.ok(updated.includes(settings));
-  assert.equal(parseToml(updated).mcp_servers['novel-writer'].env, undefined);
+  assert.equal(codexLookup(parseToml(updated)).env, undefined);
 });
 
 test('Codex leaves table-like text in multiline values untouched', t => {
@@ -244,7 +259,7 @@ args = [
   install(root, 'codex');
   const updated = fs.readFileSync(file, 'utf8');
   assert.ok(updated.startsWith(example));
-  assert.ok(parseToml(updated).mcp_servers['novel-writer'].args.includes('mcp'));
+  assert.ok(codexLookup(parseToml(updated)).args.includes('mcp'));
 });
 
 test('Codex refuses to write an invalid merge and preserves the original file', t => {
@@ -254,7 +269,8 @@ test('Codex refuses to write an invalid merge and preserves the original file', 
   const original = 'mcp_servers = "not a table"\n';
   fs.writeFileSync(file, original);
   assert.throws(() => install(root, 'codex'), error => {
-    assert.match(error.stdout, /TOML/);
+    const output = failureOutput(error);
+    assert.match(output, /TOML/);
     return true;
   });
   assert.equal(fs.readFileSync(file, 'utf8'), original);
@@ -296,7 +312,7 @@ for (const link of ['hard link', 'symbolic link']) {
   });
 }
 
-const settings = {
+const settings: Record<string, string> = {
   claude: '.mcp.json',
   antigravity: '.agents/mcp_config.json',
   gemini: '.gemini/settings.json',
@@ -333,7 +349,8 @@ test('a symbolic link at a settings path stops the Installer before it writes', 
   fs.symlinkSync(original, link, 'file');
 
   assert.throws(() => install(root, 'codex,claude'), error => {
-    assert.match(error.stdout, /\.mcp\.json.*symbolic link/);
+    const output = failureOutput(error);
+    assert.match(output, /\.mcp\.json.*symbolic link/);
     return true;
   });
   assert.deepEqual(fs.readdirSync(root).sort(), ['.mcp.json', 'author-settings.json']);
@@ -355,14 +372,15 @@ for (const [tool, source] of [
     const cacheRoot = path.join(root, 'novel-writer-english-mcp');
     const cacheFile = path.join(cacheRoot, fs.readdirSync(cacheRoot)[0], 'keep.txt');
     fs.writeFileSync(cacheFile, 'cached');
-    const snapshot = () => fs.readdirSync(root, { recursive: true })
+    const snapshot = () => fs.readdirSync(root, { recursive: true, encoding: 'utf8' })
       .sort().map(entry => {
         const item = path.join(root, entry);
         return [entry, fs.statSync(item).isFile() ? fs.readFileSync(item, 'utf8') : null];
       });
     const before = snapshot();
     assert.throws(() => install(root, 'claude,opencode,' + tool, 'overwrite'), error => {
-      assert.ok(error.stdout.includes(path.basename(file)), error.stdout);
+      const output = failureOutput(error);
+      assert.ok(output.includes(path.basename(file)), output);
       return true;
     });
     assert.deepEqual(snapshot(), before);
@@ -381,9 +399,10 @@ for (const [form, source] of [
     fs.writeFileSync(file, source);
     parseToml(source);
     assert.throws(() => install(root, 'claude,codex'), error => {
-      assert.match(error.stdout, /config\.toml/);
-      assert.match(error.stdout, /remove.*novel-writer/i);
-      assert.match(error.stdout, /mcp_servers.*table.*run/i);
+      const output = failureOutput(error);
+      assert.match(output, /config\.toml/);
+      assert.match(output, /remove.*novel-writer/i);
+      assert.match(output, /mcp_servers.*table.*run/i);
       return true;
     });
     assert.deepEqual(fs.readdirSync(root), ['.codex']);
@@ -456,8 +475,8 @@ for (const state of ['existing', 'new']) {
     ]);
     const config = parseToml(fs.readFileSync(file, 'utf8'));
     assert.equal(config.model, 'after');
-    assert.equal(config.profiles.draft.model, 'writer');
-    assert.ok(config.mcp_servers['novel-writer'].args.includes('mcp'));
+    assert.deepEqual(config.profiles, parseToml('[profiles.draft]\nmodel = "writer"').profiles);
+    assert.ok(codexLookup(config).args.includes('mcp'));
   });
 }
 
@@ -488,36 +507,38 @@ for (const [folder, file] of [
     const target = path.join(outside, file);
     const original = file.endsWith('.toml') ? 'model = "other"\n' : 'My only copy';
     fs.writeFileSync(target, original);
-    const before = fs.readdirSync(root, { recursive: true }).sort();
+    const before = fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).sort();
 
     assert.throws(() => install(root, 'claude,codex', 'overwrite'), error => {
-      assert.ok(error.stdout.includes(path.normalize(folder)), error.stdout);
-      assert.match(error.stdout, /link.*inside/i);
+      const output = failureOutput(error);
+      assert.ok(output.includes(path.normalize(folder)), output);
+      assert.match(output, /link.*inside/i);
       return true;
     });
-    assert.deepEqual(fs.readdirSync(root, { recursive: true }).sort(), before);
+    assert.deepEqual(fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).sort(), before);
     assert.deepEqual(fs.readdirSync(outside), [file]);
     assert.equal(fs.readFileSync(target, 'utf8'), original);
   });
 }
 
 for (const [problem, name, setup] of [
-  ['dangling directory link', '.codex', dest => fs.symlinkSync(dest + '-missing', dest, 'junction')],
-  ['file in place of a folder', '.agents/skills/novel-planner', dest => fs.writeFileSync(dest, 'My file')],
-  ['folder in place of a file', 'NOVEL_WORKFLOW.md', dest => fs.mkdirSync(dest)],
-]) {
+  ['dangling directory link', '.codex', (dest: string) => fs.symlinkSync(dest + '-missing', dest, 'junction')],
+  ['file in place of a folder', '.agents/skills/novel-planner', (dest: string) => fs.writeFileSync(dest, 'My file')],
+  ['folder in place of a file', 'NOVEL_WORKFLOW.md', (dest: string) => fs.mkdirSync(dest)],
+] as const) {
   test(`a ${problem} stops installation before any changes`, t => {
     const root = makeProject(t);
     const dest = path.join(root, name);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     setup(dest);
-    const before = fs.readdirSync(root, { recursive: true }).sort();
+    const before = fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).sort();
 
     assert.throws(() => install(root, 'claude,codex', 'overwrite'), error => {
-      assert.ok(error.stdout.includes(path.normalize(name)), error.stdout);
+      const output = failureOutput(error);
+      assert.ok(output.includes(path.normalize(name)), output);
       return true;
     });
-    assert.deepEqual(fs.readdirSync(root, { recursive: true }).sort(), before);
+    assert.deepEqual(fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).sort(), before);
   });
 }
 
@@ -527,7 +548,7 @@ for (const [name, choice, mode] of [
   ['.codex/config.toml', 'skip', 0o400],
   ['.agents/skills', 'overwrite', 0o555],
   ['NOVEL_WORKFLOW.md', 'overwrite', 0o444],
-]) {
+] as const) {
   test(`the Installer checks write access to ${name} before making changes`, unixModes, t => {
     const root = makeProject(t);
     const planner = '.claude/skills/novel-planner/SKILL.md';
@@ -537,15 +558,16 @@ for (const [name, choice, mode] of [
     fs.writeFileSync(path.join(root, settings.codex), 'model = "private"\n');
     if (name === '.agents/skills') fs.mkdirSync(dest, { recursive: true });
     if (name === 'NOVEL_WORKFLOW.md') fs.writeFileSync(dest, 'Protected');
-    const before = fs.readdirSync(root, { recursive: true }).sort();
+    const before = fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).sort();
     fs.chmodSync(dest, mode);
     try {
       assert.throws(() => install(root, 'claude,codex', choice), error => {
-        assert.ok(error.stdout.includes(name), error.stdout);
-        assert.match(error.stdout, /write|writable/i);
+        const output = failureOutput(error);
+        assert.ok(output.includes(name), output);
+        assert.match(output, /write|writable/i);
         return true;
       });
-      assert.deepEqual(fs.readdirSync(root, { recursive: true }).sort(), before);
+      assert.deepEqual(fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).sort(), before);
       assert.equal(fs.readFileSync(path.join(root, planner), 'utf8'), 'My changes');
       assert.equal(fs.readFileSync(path.join(root, settings.codex), 'utf8'), 'model = "private"\n');
     } finally {
@@ -593,7 +615,8 @@ test('directory links resolve parent segments after following nested links', uni
   fs.symlinkSync('redirect/..', path.join(root, '.codex'));
 
   assert.throws(() => install(root, 'codex'), error => {
-    assert.match(error.stdout, /link.*\.codex.*inside/i);
+    const output = failureOutput(error);
+    assert.match(output, /link.*\.codex.*inside/i);
     return true;
   });
   assert.deepEqual(fs.readdirSync(root).sort(), ['.codex', 'redirect']);
@@ -617,13 +640,38 @@ test('Windows folders with the read-only attribute can still receive files', t =
   assert.ok(fs.existsSync(path.join(root, 'NOVEL_WORKFLOW.md')));
 });
 
-test('importing the package does not start an installation', t => {
+test('an unsupported Node gets the version requirement before the CLI loads', t => {
   const root = makeProject(t);
-  const entry = new URL('../bin/install.js', import.meta.url);
-  const output = execFileSync(process.execPath, ['--input-type=module', '-e', `await import('${entry.href}')`],
-    options(root, 'claude'));
-  assert.equal(output, '');
-  assert.deepEqual(fs.readdirSync(root), []);
+  // Isolate the compiled launcher so loading the CLI early would fail to resolve it.
+  const entry = path.join(root, 'install.mjs');
+  fs.copyFileSync(installer, entry);
+  const preload = path.join(root, 'older-node.cjs');
+  fs.writeFileSync(preload, `Object.defineProperty(process.versions, 'node', { value: '22.11.0' });`);
+  const result = spawnSync(process.execPath, ['--require', preload, entry], options(root, 'claude'));
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr.trim(), 'Novel Writer English requires Node.js 22.12.0 or newer. You are running v22.11.0.');
+});
+
+for (const [invocation, entry] of [
+  ['the package folder', fileURLToPath(new URL('../../', import.meta.url))],
+  ['the launcher without its extension', fileURLToPath(new URL('../bin/install', import.meta.url))],
+]) {
+  test(`running ${invocation} installs the workflow`, t => {
+    const root = makeProject(t);
+    execFileSync(process.execPath, [entry], options(root, 'claude', undefined, 'no'));
+    assert.ok(fs.existsSync(path.join(root, 'NOVEL_WORKFLOW.md')));
+    assert.ok(fs.existsSync(path.join(root, '.claude/skills/novel-planner/SKILL.md')));
+  });
+}
+
+test('a missing CLI reports a startup failure and exits non-zero', t => {
+  const root = makeProject(t);
+  const entry = path.join(root, 'install.mjs');
+  fs.copyFileSync(installer, entry);
+  const result = spawnSync(process.execPath, [entry], options(root, 'claude'));
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^Could not start Novel Writer English: .*cli\.js/);
 });
 
 const toolDirs = { claude: '.claude', gemini: '.gemini', opencode: '.opencode', codex: '.agents', antigravity: '.agents' };
@@ -631,8 +679,8 @@ const toolDirs = { claude: '.claude', gemini: '.gemini', opencode: '.opencode', 
 test('each tool gets all 26 automatic Novel Skills under their frontmatter names', t => {
   const root = makeProject(t);
   const output = install(root, Object.keys(toolDirs).join(','));
-  const source = fileURLToPath(new URL('../src/skills/', import.meta.url));
-  const names = fs.readdirSync(source, { recursive: true })
+  const source = fileURLToPath(new URL('../../src/skills/', import.meta.url));
+  const names = fs.readdirSync(source, { recursive: true, encoding: 'utf8' })
     .filter(file => file.endsWith('SKILL.md'))
     .map(file => matter.read(path.join(source, file)).data.name);
   assert.equal(new Set(names).size, 26);
@@ -671,7 +719,7 @@ test('every skill path and shipped template or genre file resolves for every too
     const root = makeProject(t);
     install(root, tool);
     let checkedGenre = false;
-    for (const file of fs.readdirSync(root, { recursive: true })) {
+    for (const file of fs.readdirSync(root, { recursive: true, encoding: 'utf8' })) {
       if (!/\.(md|toml|json|yaml)$/.test(file)) continue;
       const text = fs.readFileSync(path.join(root, file), 'utf8');
       for (const token of text.split(/[\s`"'<>(),|]+/)) {
@@ -709,22 +757,22 @@ test('Novel Command names and references agree across shipped content and docume
 
   const oldNames = [...legacyFiles.keys()].filter(file => file.startsWith('.claude/commands/'))
     .map(file => path.basename(file, '.md'));
-  const root = fileURLToPath(new URL('../', import.meta.url));
-  const content = fs.readdirSync(path.join(root, 'src'), { recursive: true })
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const content = fs.readdirSync(path.join(root, 'src'), { recursive: true, encoding: 'utf8' })
     // Historical descriptions intentionally quote old commands and never appear as instructions.
     .filter(file => file !== path.join('installer', 'legacy-descriptions.json') && /\.(md|json)$/.test(file))
     .map(file => path.join('src', file));
-  const scripts = ['bin/install.js', 'bin/mcp-server.js', 'src/mcp/story-library.js'];
+  const scripts = ['bin/install.ts', 'bin/cli.ts', 'bin/mcp-server.ts', 'src/mcp/story-library.ts'];
   const installed = makeProject(t);
   install(installed, Object.keys(toolDirs).join(','), undefined, 'no');
-  const rendered = fs.readdirSync(installed, { recursive: true })
+  const rendered = fs.readdirSync(installed, { recursive: true, encoding: 'utf8' })
     .filter(file => /\.(md|yaml|toml|json)$/.test(file))
     .map(file => path.join(installed, file));
   for (const file of ['README.md', 'SKILL.md', ...scripts, ...content, ...rendered]) {
     const raw = fs.readFileSync(path.resolve(root, file), 'utf8');
     const source = file.endsWith('.toml') ? Object.values(parseToml(raw)).join('\n') : raw;
     // Story Lookup can name a recovery target even on rarely encountered format errors.
-    if (file === 'src/mcp/story-library.js') {
+    if (file === 'src/mcp/story-library.ts') {
       for (const [, target] of source.matchAll(/\bcommand:\s*['"`]([^'"`]+)['"`]/g)) {
         assert.ok(names.includes(target), `${file} suggests unknown recovery command ${target}`);
       }
@@ -742,7 +790,7 @@ test('Novel Command names and references agree across shipped content and docume
 
     // Ignore file paths and the built-in MCP command. Codex also accepts $skill references.
     const references = source.matchAll(/(?:^|[\s`"'(>\[*:])([/$])([a-z][\w-]*)(?![\w/-]|\*(?!\*))/gm);
-    const seen = new Set();
+    const seen = new Set<string>();
     for (const [, prefix, name] of references) {
       if (name === 'mcp') continue;
       if (prefix === '$' && !name.startsWith('novel-') && !oldNames.includes(name)) continue;
@@ -802,7 +850,7 @@ test('Codex Authors can find the explicit skill invocation in the next steps and
 test('requirement keywords work without unshipped files and style guides are optional', t => {
   const root = makeProject(t);
   install(root, 'claude');
-  const skill = name => fs.readFileSync(path.join(root, '.claude/skills', name, 'SKILL.md'), 'utf8');
+  const skill = (name: string) => fs.readFileSync(path.join(root, '.claude/skills', name, 'SKILL.md'), 'utf8');
   const detector = skill('requirement-detector');
   assert.doesNotMatch(detector, /requirements\//);
   assert.match(detector, /"fast paced".*skills\/pacing-rhythm\/SKILL.md/);
@@ -840,7 +888,8 @@ test('NOVEL_WRITER_MCP validates before writing and No ignores settings and pres
   const root = makeProject(t);
   const tools = Object.keys(settings).join(',');
   assert.throws(() => install(root, tools, undefined, 'maybe'), error => {
-    assert.match(error.stdout, /NOVEL_WRITER_MCP.*yes.*no/);
+    const output = failureOutput(error);
+    assert.match(output, /NOVEL_WRITER_MCP.*yes.*no/);
     return true;
   });
   assert.deepEqual(fs.readdirSync(root), []);
@@ -906,7 +955,7 @@ test('reinstalling either tool alone preserves shared files and the other toolâ€
   const root = makeProject(t);
   const first = install(root, 'codex,antigravity');
   assert.match(first, /Kept 0 existing files/);
-  const workflow = () => fs.readdirSync(path.join(root, '.agents'), { recursive: true })
+  const workflow = () => fs.readdirSync(path.join(root, '.agents'), { recursive: true, encoding: 'utf8' })
     .filter(file => file !== 'mcp_config.json')
     .map(file => path.join(root, '.agents', file))
     .filter(file => fs.statSync(file).isFile())
@@ -923,10 +972,10 @@ test('reinstalling either tool alone preserves shared files and the other toolâ€
 });
 
 // Captured from an actual four-tool installation of 6d836f2, independent of the Installer's list.
-const legacy = JSON.parse(fs.readFileSync(new URL('fixtures/legacy-install.json', import.meta.url), 'utf8'));
-const legacyFiles = new Map(legacy.flatMap(({ paths, description }) => paths.map(file => [file, description])));
+import legacy from './fixtures/legacy-install.json' with { type: 'json' };
+const legacyFiles = new Map(legacy.flatMap(({ paths, description }) => paths.map(file => [file, description] as const)));
 
-function editedFile(file, description = legacyFiles.get(file)) {
+function editedFile(file: string, description = legacyFiles.get(file)) {
   if (!description) return 'My changes';
   const quoted = JSON.stringify(description);
   return file.endsWith('.toml')
@@ -934,7 +983,7 @@ function editedFile(file, description = legacyFiles.get(file)) {
     : `---\ndescription: ${quoted}\n---\nMy changes`;
 }
 
-function seedUpgrade(root, files) {
+function seedUpgrade(root: string, files: Iterable<string>) {
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), editedFile(file));
@@ -967,7 +1016,8 @@ test('unattended cleanup lists only shipped paths and leaves them in place by de
   const root = makeProject(t);
   seedUpgrade(root, [...oldFiles, ...authorFiles]);
   assert.throws(() => install(root, allTools, undefined, undefined, 'move'), error => {
-    assert.match(error.stdout, /NOVEL_WRITER_CLEANUP.*yes.*no/);
+    const output = failureOutput(error);
+    assert.match(output, /NOVEL_WRITER_CLEANUP.*yes.*no/);
     return true;
   });
   assert.ok(!fs.existsSync(path.join(root, 'NOVEL_WORKFLOW.md')));
@@ -1009,7 +1059,7 @@ test('cleanup moves edited files once, keeps extra files and removes only empty 
 });
 
 test('cleanup asks once for all listed paths and Enter keeps them', interactive, async t => {
-  for (const [answer, move] of [['\r', false], ['y\r', true]]) {
+  for (const [answer, move] of [['\r', false], ['y\r', true]] as const) {
     const root = makeProject(t);
     seedUpgrade(root, oldFiles);
     const output = await answerPrompts(root, allTools, [['Move these files to the backup?', answer]]);
@@ -1025,7 +1075,8 @@ test('refusing an install leaves all old files where they were', t => {
   const root = makeProject(t);
   seedUpgrade(root, [...oldFiles, settings.antigravity]);
   assert.throws(() => install(root, allTools, 'overwrite', 'yes', 'yes'), error => {
-    assert.match(error.stdout, /mcp_config.json/);
+    const output = failureOutput(error);
+    assert.match(output, /mcp_config.json/);
     return true;
   });
   for (const file of oldFiles) assert.equal(fs.readFileSync(path.join(root, file), 'utf8'), editedFile(file));
@@ -1052,7 +1103,8 @@ test('a protected old folder stops cleanup before any files move', unixModes, t 
   fs.chmodSync(dir, 0o555);
   try {
     assert.throws(() => install(root, allTools, 'overwrite', 'no', 'yes'), error => {
-      assert.match(error.stdout, /planner.*writable/i);
+      const output = failureOutput(error);
+      assert.match(output, /planner.*writable/i);
       return true;
     });
     assert.ok(!fs.existsSync(path.join(root, backupDir)));
@@ -1100,11 +1152,12 @@ test('cleanup never follows a backup link or merges into an existing timestamp',
     const root = makeProject(t);
     const outside = makeProject(t);
     seedUpgrade(root, [oldFiles[0]]);
-    let existing;
+    let existing: string | undefined;
     await answerPrompts(root, 'claude', [
       ['Move these files to the backup?', 'y\r', output => {
-        const [backup] = output.match(/\.novel-writer-backup\/[\dTZ.-]+/);
-        existing = path.join(root, backup, oldFiles[0]);
+        const match = output.match(/\.novel-writer-backup\/[\dTZ.-]+/);
+        assert.ok(match, output);
+        existing = path.join(root, match[0], oldFiles[0]);
         if (link) fs.symlinkSync(outside, path.join(root, backupDir), 'junction');
         else {
           fs.mkdirSync(path.dirname(existing), { recursive: true });
@@ -1113,7 +1166,10 @@ test('cleanup never follows a backup link or merges into an existing timestamp',
       }],
     ], 1);
     assert.deepEqual(fs.readdirSync(outside), []);
-    if (!link) assert.equal(fs.readFileSync(existing, 'utf8'), 'Previous backup');
+    if (!link) {
+      assert.ok(existing);
+      assert.equal(fs.readFileSync(existing, 'utf8'), 'Previous backup');
+    }
     assert.equal(fs.readFileSync(path.join(root, oldFiles[0]), 'utf8'), editedFile(oldFiles[0]));
     assert.ok(!fs.existsSync(path.join(root, '.claude/skills')));
   }
@@ -1174,7 +1230,7 @@ test('the complete four-tool legacy install moves all 208 files with their origi
   install(root, allTools, 'skip', 'no', 'yes');
   const [timestamp] = fs.readdirSync(path.join(root, backupDir));
   const folder = path.join(root, backupDir, timestamp);
-  const moved = fs.readdirSync(folder, { recursive: true }).filter(file => fs.statSync(path.join(folder, file)).isFile());
+  const moved = fs.readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => fs.statSync(path.join(folder, file)).isFile());
   assert.deepEqual(moved.sort(), before.map(([file]) => file).sort());
   for (const [file, bytes] of before) {
     assert.equal(fs.readFileSync(path.join(folder, file), 'utf8'), bytes);
@@ -1192,13 +1248,14 @@ for (const [tool, dest, source] of [
     const link = path.join(root, dest);
     const target = path.join(root, path.dirname(source));
     fs.symlinkSync(process.platform === 'win32' ? target : path.relative(path.dirname(link), target), link, 'junction');
-    const before = fs.readdirSync(root, { recursive: true }).sort();
+    const before = fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).sort();
     assert.throws(() => install(root, tool, 'skip', 'yes', 'yes'), error => {
-      assert.match(error.stdout, /cleanup.*destination.*link/i);
-      assert.ok(error.stdout.includes(path.normalize(dest)));
+      const output = failureOutput(error);
+      assert.match(output, /cleanup.*destination.*link/i);
+      assert.ok(output.includes(path.normalize(dest)));
       return true;
     });
-    assert.deepEqual(fs.readdirSync(root, { recursive: true }).sort(), before);
+    assert.deepEqual(fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).sort(), before);
     assert.equal(fs.readFileSync(path.join(link, 'SKILL.md'), 'utf8'), editedFile(source));
   });
 }
@@ -1208,7 +1265,8 @@ test('cleanup also protects a skipped guide linked directly to an old file', t =
   seedUpgrade(root, [oldFiles[0]]);
   fs.symlinkSync(path.join(root, oldFiles[0]), path.join(root, 'NOVEL_WORKFLOW.md'), 'file');
   assert.throws(() => install(root, 'claude', 'skip', 'no', 'yes'), error => {
-    assert.match(error.stdout, /cleanup.*NOVEL_WORKFLOW.md.*link/i);
+    const output = failureOutput(error);
+    assert.match(output, /cleanup.*NOVEL_WORKFLOW.md.*link/i);
     return true;
   });
   assert.ok(!fs.existsSync(path.join(root, backupDir)));
@@ -1255,14 +1313,15 @@ for (const restoreFailure of [false, true]) {
     `);
     assert.throws(() => execFileSync(process.execPath, ['--require', preload, installer],
       options(root, 'claude', 'skip', 'no', 'yes')), error => {
-      assert.match(error.stdout, /Locked file.*editor.md/);
+      const output = failureOutput(error);
+      assert.match(output, /Locked file.*editor.md/);
       if (restoreFailure) {
         const [timestamp] = fs.readdirSync(path.join(root, backupDir));
         const remaining = path.join(backupDir, timestamp, files[1]);
-        assert.ok(error.stdout.includes(remaining), error.stdout);
+        assert.ok(output.includes(remaining), output);
         assert.equal(fs.readFileSync(path.join(root, remaining), 'utf8'), editedFile(files[1]));
       } else {
-        assert.match(error.stdout, /restored.*moved files/i);
+        assert.match(output, /restored.*moved files/i);
       }
       return true;
     });
@@ -1300,8 +1359,9 @@ for (const scope of ['namespace', 'project']) {
       else fs.writeFileSync(location, 'My file');
       seedUpgrade(root, [oldFiles[0]]);
       assert.throws(() => install(root, 'claude', 'overwrite', 'yes', 'yes'), error => {
-        assert.match(error.stdout, /cache.*folder/i);
-        assert.ok(error.stdout.includes(path.basename(location)));
+        const output = failureOutput(error);
+        assert.match(output, /cache.*folder/i);
+        assert.ok(output.includes(path.basename(location)));
         return true;
       });
       assert.ok(!fs.existsSync(path.join(root, backupDir)));
@@ -1415,7 +1475,7 @@ for (const code of ['EBUSY', 'ENOENT']) {
 }
 
 test('an unreadable Gemini folder blocks only installs that select it', {
-  skip: process.platform === 'win32' || process.getuid() === 0,
+  skip: process.platform === 'win32' || process.getuid?.() === 0,
 }, t => {
   const root = makeProject(t);
   seedUpgrade(root, [oldFiles[2]]);
@@ -1425,7 +1485,8 @@ test('an unreadable Gemini folder blocks only installs that select it', {
     assert.doesNotMatch(install(root, 'claude'), /Gemini CLI/);
     assert.ok(fs.existsSync(path.join(root, 'NOVEL_WORKFLOW.md')));
     assert.throws(() => install(root, 'gemini'), error => {
-      assert.match(error.stdout, /cannot read.*\.gemini/i);
+      const output = failureOutput(error);
+      assert.match(output, /cannot read.*\.gemini/i);
       return true;
     });
   } finally {

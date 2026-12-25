@@ -1,10 +1,10 @@
 import fs from 'fs-extra';
-import { TOOLS } from './tools.js';
+import { TOOLS, type ToolKey } from './tools.js';
 import { checkDestination, replaceFile } from './write-file.js';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
-import { applyEdits, modify, parse } from 'jsonc-parser';
+import { applyEdits, modify, parse, type ParseError } from 'jsonc-parser';
 import { parse as parseToml } from 'smol-toml';
 
 const SERVER_NAME = 'novel-writer';
@@ -12,11 +12,11 @@ const TOML_START = '# >>> novel-writer-english MCP >>>';
 const TOML_END = '# <<< novel-writer-english MCP <<<';
 const CACHE_NAMESPACE = 'novel-writer-english-mcp';
 
-export function encodeProjectRoot(projectRoot) {
+export function encodeProjectRoot(projectRoot: string) {
   return Buffer.from(path.resolve(projectRoot), 'utf8').toString('base64url');
 }
 
-export function decodeProjectRoot(encodedRoot) {
+export function decodeProjectRoot(encodedRoot: string) {
   if (typeof encodedRoot !== 'string' || !/^[A-Za-z0-9_-]+$/.test(encodedRoot)) {
     throw new Error('--project-root-base64 is invalid.');
   }
@@ -31,14 +31,14 @@ export function decodeProjectRoot(encodedRoot) {
   return path.resolve(decodedRoot);
 }
 
-export function getMcpCachePath(projectRoot, platform = process.platform) {
+export function getMcpCachePath(projectRoot: string, platform = process.platform) {
   const boundProjectRoot = path.resolve(projectRoot);
   const cacheKeySource = platform === 'win32' ? boundProjectRoot.toLowerCase() : boundProjectRoot;
   const cacheKey = createHash('sha256').update(cacheKeySource).digest('hex').slice(0, 16);
   return path.join(os.tmpdir(), CACHE_NAMESPACE, cacheKey);
 }
 
-export function resetMcpCache(projectRoot, platform = process.platform) {
+export function resetMcpCache(projectRoot: string, platform = process.platform) {
   const namespaceRoot = path.resolve(os.tmpdir(), CACHE_NAMESPACE);
   const cachePath = path.resolve(getMcpCachePath(projectRoot, platform));
   const relative = path.relative(namespaceRoot, cachePath);
@@ -58,7 +58,7 @@ export function resetMcpCache(projectRoot, platform = process.platform) {
   return cachePath;
 }
 
-export function buildMcpCommand(version, platform = process.platform, projectRoot = process.cwd()) {
+export function buildMcpCommand(version: string, platform = process.platform, projectRoot = process.cwd()) {
   const packageSpec = `novel-writer-english@${version}`;
   const boundProjectRoot = path.resolve(projectRoot);
   const encodedProjectRoot = encodeProjectRoot(boundProjectRoot);
@@ -82,23 +82,25 @@ export function buildMcpCommand(version, platform = process.platform, projectRoo
   return { command: 'npx', args, cwd: boundProjectRoot };
 }
 
-function parseJsonc(source) {
-  const errors = [];
-  const config = parse(source, errors, { allowTrailingComma: true });
+function parseJsonc(source: string) {
+  const errors: ParseError[] = [];
+  const config: unknown = parse(source, errors, { allowTrailingComma: true });
   if (errors.length || !config || typeof config !== 'object' || Array.isArray(config)) {
     throw new Error('Expected a valid JSON/JSONC settings object.');
   }
   return config;
 }
 
-function editJsonc(source, propertyPath, value) {
+function editJsonc(source: string, propertyPath: string[], value: unknown) {
   const edits = modify(source, propertyPath, value, {
     formattingOptions: { insertSpaces: true, tabSize: 2, eol: '\n' },
   });
   return applyEdits(source, edits);
 }
 
-function mergeJsonc(toolKey, source, command) {
+type McpCommand = ReturnType<typeof buildMcpCommand>;
+
+function mergeJsonc(toolKey: ToolKey, source: string, command: McpCommand) {
   if (!source.trim()) source = '{}\n';
   const config = parseJsonc(source);
   if (toolKey === 'claude' || toolKey === 'antigravity') {
@@ -111,7 +113,8 @@ function mergeJsonc(toolKey, source, command) {
     return editJsonc(source, ['mcpServers', SERVER_NAME], { ...command, timeout: 30000, trust: false });
   }
 
-  const legacyServers = config.mcp?.servers;
+  const mcp = 'mcp' in config && config.mcp;
+  const legacyServers = mcp && typeof mcp === 'object' && 'servers' in mcp && mcp.servers;
   if (legacyServers && Object.hasOwn(legacyServers, SERVER_NAME)) {
     const legacyPath = Object.keys(legacyServers).length === 1
       ? ['mcp', 'servers']
@@ -127,11 +130,11 @@ function mergeJsonc(toolKey, source, command) {
   });
 }
 
-function quoteToml(value) {
+function quoteToml(value: string) {
   return JSON.stringify(value);
 }
 
-function buildCodexBlock(command) {
+function buildCodexBlock(command: McpCommand) {
   const args = command.args.map(quoteToml).join(', ');
   return `${TOML_START}
 [mcp_servers.${SERVER_NAME}]
@@ -142,7 +145,7 @@ enabled = true
 ${TOML_END}`;
 }
 
-function trailingComment(statement) {
+function trailingComment(statement: string) {
   for (const { index } of statement.matchAll(/#/g)) {
     try {
       parseToml(statement.slice(0, index));
@@ -154,7 +157,7 @@ function trailingComment(statement) {
   return '';
 }
 
-function removeExistingCodexEntry(source) {
+function removeExistingCodexEntry(source: string) {
   const kept = [];
   let skipTable = false;
 
@@ -172,7 +175,7 @@ function removeExistingCodexEntry(source) {
 
     const trimmed = statement.trim();
     if (trimmed.startsWith('[')) {
-      skipTable = Object.hasOwn(parsed.mcp_servers ?? {}, SERVER_NAME);
+      skipTable = typeof parsed.mcp_servers === 'object' && Object.hasOwn(parsed.mcp_servers, SERVER_NAME);
     }
     if (trimmed !== TOML_START && trimmed !== TOML_END) {
       const replace = skipTable && trimmed && !trimmed.startsWith('#');
@@ -185,7 +188,7 @@ function removeExistingCodexEntry(source) {
   return kept.join('');
 }
 
-function mergeCodex(source, command) {
+function mergeCodex(source: string, command: McpCommand) {
   parseToml(source);
   const kept = removeExistingCodexEntry(source);
   const separator = !kept || kept.endsWith('\n') ? '' : '\n';
@@ -201,7 +204,7 @@ function mergeCodex(source, command) {
   return updated;
 }
 
-export function prepareMcpConfig(toolKey, projectRoot, version, platform = process.platform) {
+export function prepareMcpConfig(toolKey: ToolKey, projectRoot: string, version: string, platform = process.platform) {
   if (!Object.hasOwn(TOOLS, toolKey)) throw new Error(`Unsupported MCP configuration target: ${toolKey}`);
   const filePath = path.resolve(projectRoot, TOOLS[toolKey].settings);
   const command = buildMcpCommand(version, platform, projectRoot);
@@ -219,11 +222,11 @@ export function prepareMcpConfig(toolKey, projectRoot, version, platform = proce
     if (toolKey !== 'codex') parseJsonc(content);
     return { filePath, content: bom + content };
   } catch (error) {
-    throw new Error(`Cannot configure MCP in ${filePath} safely: ${error.message}`);
+    throw new Error(`Cannot configure MCP in ${filePath} safely: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
-export function installMcpConfig(toolKey, projectRoot, version, platform = process.platform) {
+export function installMcpConfig(toolKey: ToolKey, projectRoot: string, version: string, platform = process.platform) {
   const { filePath, content } = prepareMcpConfig(toolKey, projectRoot, version, platform);
   replaceFile(projectRoot, filePath, content);
   return filePath;

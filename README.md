@@ -33,7 +33,7 @@ Novel Writer English is completely free, open-source, platform-agnostic, and bas
 
 ## Quick Install
 
-Run this in your novel project root:
+Use Node.js 22.12.0 or newer. Run this in your novel project root:
 
 ```bash
 npx --yes --prefer-online novel-writer-english@latest
@@ -378,6 +378,20 @@ Novel Writer English can help with:
 ## Keywords
 
 AI novel writing assistant, open-source novel writing tool, AI fiction writing workflow, Claude Code novel writing, Gemini CLI writing assistant, OpenCode writing workflow, Codex CLI writing assistant, AI story planner, AI chapter writer, novel planning tool, fiction writing system, AI-assisted writing, web novel writing tool, long-form fiction AI workflow.
+
+## Development
+
+Use Node.js 22.12.0 or newer and npm. On macOS and Linux, the interactive prompt tests also need Python 3.9 or newer.
+
+From the repository root, run these commands after cloning.
+
+```bash
+npm ci
+npm run build
+npm test
+```
+
+The build compiles the Installer, Story Lookup and tests into `dist/`. Both `npm test` and `npm pack` rebuild automatically. To try the Installer in a separate project, run `node /path/to/checkout/dist/bin/install.js` from that project.
 
 ## Attribution
 

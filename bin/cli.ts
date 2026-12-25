@@ -1,37 +1,35 @@
-#!/usr/bin/env node
-
 import { checkbox, confirm, select } from '@inquirer/prompts';
 import chalk from 'chalk';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { decodeProjectRoot } from '../src/installer/mcp-config.js';
-import { install, packageVersion } from '../src/installer/install.js';
-import { TOOLS } from '../src/installer/tools.js';
+import { packageVersion } from '../src/installer/package.js';
+import { install, type ConflictChoice, type InstallationReport } from '../src/installer/install.js';
+import { TOOLS, isToolKey } from '../src/installer/tools.js';
 
-function log(msg) {
+function log(msg: string) {
   console.log(chalk.white(msg));
 }
 
-function success(msg) {
+function success(msg: string) {
   console.log(chalk.green(`✓ ${msg}`));
 }
 
-function warn(msg) {
+function warn(msg: string) {
   console.log(chalk.yellow(`⚠ ${msg}`));
 }
 
-function error(msg) {
+function error(msg: string) {
   console.log(chalk.red(`✗ ${msg}`));
 }
 
-function header(msg) {
+function header(msg: string) {
   console.log(chalk.cyan.bold(`\n${msg}`));
   console.log(chalk.cyan('─'.repeat(msg.length)));
 }
 
-function askConflict(filePath) {
-  return select({
+function askConflict(filePath: string) {
+  return select<ConflictChoice>({
     message: `Conflict: ${filePath} already exists. What should I do?`,
     choices: [
       { name: 'Overwrite', value: 'overwrite' },
@@ -42,7 +40,7 @@ function askConflict(filePath) {
   });
 }
 
-function reportInstallation({ tool, skillCount, copied, skipped, settings }) {
+function reportInstallation({ tool, skillCount, copied, skipped, settings }: InstallationReport) {
   if (tool) {
     success(skillCount === undefined
       ? `${tool.name}: using the shared workflow in ${tool.dir}/`
@@ -54,10 +52,11 @@ function reportInstallation({ tool, skillCount, copied, skipped, settings }) {
   }
 }
 
-function answer(name, choices) {
+function answer<T extends string>(name: string, choices: T[]) {
   const value = process.env[name]?.trim().toLowerCase();
-  if (value && !choices.includes(value)) throw new Error(`${name} must be ${choices.join(' or ')}.`);
-  return value || undefined;
+  const match = choices.find(choice => choice === value);
+  if (value && !match) throw new Error(`${name} must be ${choices.join(' or ')}.`);
+  return match;
 }
 
 async function main() {
@@ -76,7 +75,7 @@ async function main() {
     ?.split(',')
     .map(value => value.trim().toLowerCase())
     .filter(Boolean);
-  const invalidTools = requestedTools?.filter(tool => !Object.hasOwn(TOOLS, tool)) || [];
+  const invalidTools = requestedTools?.filter(tool => !isToolKey(tool)) || [];
   if (invalidTools.length > 0) throw new Error(`Unknown NOVEL_WRITER_TOOLS value(s): ${invalidTools.join(', ')}`);
 
   if (!requestedTools?.length && !interactive) {
@@ -84,11 +83,11 @@ async function main() {
   }
 
   const selectedTools = requestedTools?.length
-    ? [...new Set(requestedTools)]
+    ? [...new Set(requestedTools.filter(isToolKey))]
     : await checkbox({
       message: 'Which AI tools do you want to install the workflow for?',
-      choices: Object.entries(TOOLS).map(([value, tool]) => ({
-        name: `${tool.name} (${tool.dir}/)`, value, checked: tool.checked ?? true,
+      choices: Object.keys(TOOLS).filter(isToolKey).map(value => ({
+        name: `${TOOLS[value].name} (${TOOLS[value].dir}/)`, value, checked: TOOLS[value].checked ?? true,
       })),
       required: true,
     });
@@ -189,10 +188,9 @@ async function run() {
   await main();
 }
 
-// npm can invoke the entry through a symlink on older Node versions.
-if (import.meta.main ?? (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))) {
-  run().catch(err => {
-    error(err.message);
+export function start() {
+  run().catch((err: unknown) => {
+    error(err instanceof Error ? err.message : String(err));
     process.exit(1);
   });
 }

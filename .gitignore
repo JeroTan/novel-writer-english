@@ -7,3 +7,6 @@ node_modules
 
 # Local specs and tasks (the GitHub repo is public)
 .scratch/
+
+# Compiled JavaScript
+/dist/

@@ -1,8 +1,9 @@
+import type { Tool } from './tools.js';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { stringify as stringifyToml } from 'smol-toml';
 
-export function renderCommand(tool, markdown) {
+export function renderCommand(tool: Tool, markdown: string) {
   const { data, content } = matter(markdown);
   const { name, description } = data;
   const dir = path.join(tool.dir, tool.commandsDir);

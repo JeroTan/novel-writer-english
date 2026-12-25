@@ -1,13 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { SRC_DIR } from './package.js';
 import { renderCommand } from './render.js';
-import { TOOLS } from './tools.js';
+import { TOOLS, type Tool, type ToolKey } from './tools.js';
 
-const SRC_DIR = fileURLToPath(new URL('../', import.meta.url));
+interface PlannedFile {
+  filePath: string;
+  content: string | Buffer;
+  skip?: boolean;
+}
 
-function treeFiles(source, destination) {
+interface InstallationStep {
+  toolKey?: ToolKey;
+  skillCount?: number;
+  files: PlannedFile[];
+}
+
+function treeFiles(source: string, destination: string): PlannedFile[] {
   if (!fs.existsSync(source)) return [];
   return fs.readdirSync(source, { withFileTypes: true }).flatMap(entry => {
     const src = path.join(source, entry.name);
@@ -16,7 +26,7 @@ function treeFiles(source, destination) {
   });
 }
 
-function skillFiles(source, destination) {
+function skillFiles(source: string, destination: string): PlannedFile[] {
   const file = path.join(source, 'SKILL.md');
   if (fs.existsSync(file)) {
     const { name } = matter.read(file).data;
@@ -27,7 +37,7 @@ function skillFiles(source, destination) {
     .flatMap(entry => skillFiles(path.join(source, entry.name), destination));
 }
 
-function commandFiles(tool) {
+function commandFiles(tool: Tool) {
   const source = path.join(SRC_DIR, 'commands');
   if (!fs.existsSync(source)) return [];
   return fs.readdirSync(source).filter(file => file.endsWith('.md')).flatMap(file =>
@@ -35,10 +45,10 @@ function commandFiles(tool) {
   );
 }
 
-export function installationPlan(selectedTools, version) {
+export function installationPlan(selectedTools: ToolKey[], version: string) {
   if (!fs.existsSync(SRC_DIR)) throw new Error(`Source directory not found: ${SRC_DIR}`);
-  const plannedDirs = new Set();
-  const plan = selectedTools.map(toolKey => {
+  const plannedDirs = new Set<string>();
+  const plan: InstallationStep[] = selectedTools.map(toolKey => {
     const tool = TOOLS[toolKey];
     if (plannedDirs.has(tool.dir)) return { toolKey, files: [] };
     plannedDirs.add(tool.dir);

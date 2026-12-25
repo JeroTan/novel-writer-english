@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-function inside(root, target) {
+function inside(root: string, target: string) {
   const relative = path.relative(root, target);
   return relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
 }
 
-export function requireWritable(target, directory = false) {
+export function requireWritable(target: string, directory = false) {
   const access = fs.constants.W_OK | (directory ? fs.constants.X_OK : 0);
   try {
     fs.accessSync(target, access);
@@ -15,14 +15,15 @@ export function requireWritable(target, directory = false) {
     if (directory && process.platform === 'win32') return;
     if (fs.statSync(target).mode & 0o222) return;
   } catch (error) {
-    if (!['EACCES', 'EPERM', 'EROFS'].includes(error.code)) throw error;
+    if (!(error instanceof Error) || !('code' in error)
+      || !['EACCES', 'EPERM', 'EROFS'].includes(String(error.code))) throw error;
   }
   throw new Error(`${target} is not writable. Check write permissions and run the Installer again.`);
 }
 
 // Walk existing parents before creating directories. A missing component is
 // safe to create, but a dangling link or a link out of the project is not.
-export function checkDestination(projectRoot, filePath, overwrite = true) {
+export function checkDestination(projectRoot: string, filePath: string, overwrite = true) {
   if (!inside(projectRoot, filePath)) throw new Error(`Destination outside the project: ${filePath}`);
   const relative = path.relative(projectRoot, filePath);
   let parent = projectRoot;
@@ -57,7 +58,7 @@ export function checkDestination(projectRoot, filePath, overwrite = true) {
 
 // Rename a completed file over the directory entry. Opening the destination
 // for writing would also modify any manuscript linked to that entry.
-export function replaceFile(projectRoot, filePath, content) {
+export function replaceFile(projectRoot: string, filePath: string, content: string | Buffer) {
   const existing = checkDestination(projectRoot, filePath);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const mode = existing?.isFile() ? existing.mode & 0o7777 : undefined;

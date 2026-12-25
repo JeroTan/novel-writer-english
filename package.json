@@ -3,14 +3,16 @@
   "version": "1.5.1",
   "description": "AI-assisted novel writing workflow for Claude Code, Gemini CLI, OpenCode, and Codex CLI",
   "type": "module",
-  "main": "bin/install.js",
+  "main": "dist/bin/install.js",
   "bin": {
-    "novel-writer-english": "bin/install.js"
+    "novel-writer-english": "dist/bin/install.js"
   },
   "scripts": {
-    "start": "node bin/install.js",
-    "mcp": "node bin/install.js mcp --project-root .",
-    "test": "node --test"
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc",
+    "start": "node dist/bin/install.js",
+    "mcp": "node dist/bin/install.js mcp --project-root .",
+    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "prepack": "npm run build"
   },
   "keywords": [
     "novel",
@@ -33,19 +35,29 @@
   },
   "dependencies": {
     "@inquirer/prompts": "^7.0.0",
-    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "chalk": "^5.3.0",
     "fs-extra": "^11.2.0",
     "gray-matter": "^4.0.3",
     "jsonc-parser": "^3.3.1",
-    "smol-toml": "^1.7.1",
-    "zod": "^3.25.76"
+    "smol-toml": "^1.9.1",
+    "zod": "^4.6.7"
   },
   "files": [
-    "bin/",
-    "src/"
+    "dist/bin/",
+    "dist/src/",
+    "src/commands/",
+    "src/installer/legacy-descriptions.json",
+    "src/skills/",
+    "src/templates/",
+    "src/NOVEL_WORKFLOW.md"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
   }
 }

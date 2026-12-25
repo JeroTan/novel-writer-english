@@ -3,14 +3,32 @@ import path from 'node:path';
 import { checkDestination, replaceFile } from './write-file.js';
 import { installMcpConfig, prepareMcpConfig, resetMcpCache } from './mcp-config.js';
 import { oldFiles, checkCleanup, moveOldFiles } from './cleanup.js';
+import { packageVersion } from './package.js';
 import { installationPlan } from './plan.js';
-import { TOOLS } from './tools.js';
+import { TOOLS, type Tool, type ToolKey } from './tools.js';
 
-export function packageVersion() {
-  return JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+export type ConflictChoice = 'skip' | 'overwrite' | 'skip-all' | 'overwrite-all';
+
+export interface InstallationReport {
+  tool?: Tool;
+  skillCount?: number;
+  copied: number;
+  skipped: number;
+  settings?: string;
 }
 
-function guideMatches(filePath, content, existing) {
+interface InstallOptions {
+  lookup: boolean;
+  policy?: ConflictChoice;
+  onDiscovery(files: { unknown: string[]; otherTools: string[] }): void;
+  chooseCleanup(files: Iterable<string>, backup: string): boolean | Promise<boolean>;
+  onCleanup(count: number, backup: string): void;
+  askConflict(filePath: string): Promise<ConflictChoice>;
+  onStart(tool: Tool): void;
+  onComplete(report: InstallationReport): void;
+}
+
+function guideMatches(filePath: string, content: string | Buffer, existing?: fs.Stats) {
   if (!existing?.isFile()) return false;
   try {
     return fs.readFileSync(filePath, 'utf8') === content;
@@ -20,7 +38,9 @@ function guideMatches(filePath, content, existing) {
   }
 }
 
-export async function install(selectedTools, { lookup, policy, onDiscovery, chooseCleanup, onCleanup, askConflict, onStart, onComplete }) {
+export async function install(selectedTools: ToolKey[], options: InstallOptions) {
+  const { lookup, onDiscovery, chooseCleanup, onCleanup, askConflict, onStart, onComplete } = options;
+  let policy = options.policy;
   const root = process.cwd();
   const version = packageVersion();
   const plan = installationPlan(selectedTools, version);
@@ -66,7 +86,7 @@ export async function install(selectedTools, { lookup, policy, onDiscovery, choo
   }
 
   for (const { toolKey, files, skillCount } of plan) {
-    const tool = TOOLS[toolKey];
+    const tool = toolKey && TOOLS[toolKey];
     if (tool) onStart(tool);
     let copied = 0;
     for (const { filePath, content, skip } of files) {
@@ -74,7 +94,7 @@ export async function install(selectedTools, { lookup, policy, onDiscovery, choo
       replaceFile(root, filePath, content);
       copied++;
     }
-    const settings = lookup && tool && path.relative(root, installMcpConfig(toolKey, root, version));
+    const settings = lookup && toolKey ? path.relative(root, installMcpConfig(toolKey, root, version)) : undefined;
     onComplete({ tool, skillCount, copied, skipped: files.length - copied, settings });
   }
   return { kept, outdatedGuide };
