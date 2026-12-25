@@ -37,8 +37,11 @@ function commandFiles(tool) {
 
 export function installationPlan(selectedTools, version) {
   if (!fs.existsSync(SRC_DIR)) throw new Error(`Source directory not found: ${SRC_DIR}`);
+  const plannedDirs = new Set();
   const plan = selectedTools.map(toolKey => {
     const tool = TOOLS[toolKey];
+    if (plannedDirs.has(tool.dir)) return { toolKey, files: [] };
+    plannedDirs.add(tool.dir);
     const commands = commandFiles(tool);
     const skills = skillFiles(path.join(SRC_DIR, 'skills'), path.join(tool.dir, 'skills'));
     const templates = treeFiles(path.join(SRC_DIR, 'templates'), path.join(tool.dir, 'templates'));

@@ -47,6 +47,12 @@ export function resetMcpCache(projectRoot, platform = process.platform) {
     throw new Error(`Refusing to reset MCP cache outside ${namespaceRoot}.`);
   }
 
+  for (const dir of [namespaceRoot, cachePath]) {
+    const entry = fs.lstatSync(dir, { throwIfNoEntry: false });
+    if (entry && !entry.isDirectory()) {
+      throw new Error(`Cannot reset the lookup cache. Expected a folder without links at ${dir}.`);
+    }
+  }
   fs.removeSync(cachePath);
   fs.ensureDirSync(cachePath);
   return cachePath;
@@ -93,8 +99,9 @@ function editJsonc(source, propertyPath, value) {
 }
 
 function mergeJsonc(toolKey, source, command) {
+  if (!source.trim()) source = '{}\n';
   const config = parseJsonc(source);
-  if (toolKey === 'claude') {
+  if (toolKey === 'claude' || toolKey === 'antigravity') {
     return editJsonc(source, ['mcpServers', SERVER_NAME], {
       command: command.command,
       args: command.args,

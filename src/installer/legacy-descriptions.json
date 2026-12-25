@@ -1,0 +1,264 @@
+{
+  "commands": {
+    "clarify": [
+      "Step 3: Reviews the specification, identifies up to 5 ambiguities, and asks targeted questions to resolve them."
+    ],
+    "constitution": [
+      "Step 1: Creates or updates the novel's creative constitution using the standard template — defining core values, quality baseline, style/content principles, pacing strategy, and character depth approach."
+    ],
+    "planner": [
+      "Step 4: Creates chapter structure, pacing, foreshadowing plan, and character arc mapping.",
+      "Step 4: Creates chapter structure, pacing, foreshadowing plan, and character arc mapping. Supports full-novel, per-arc, or batch planning (plan next N chapters)."
+    ],
+    "reviewer": [
+      "Step 7: Quality analysis command. Runs framework or content analysis to ensure consistency and compliance with the constitution.",
+      "Step 8: Broad quality review command. Reviews project health, cross-chapter consistency, tracking accuracy, and final readiness after chapter-level editing."
+    ],
+    "specify": [
+      "Step 2: Creates the story specification document using a progressive 4-level approach (logline → premise → one-page → full spec).",
+      "Step 2: Creates a lean story specification and initializes knowledge files for detailed characters, worldbuilding, locations, voices, and glossary."
+    ],
+    "task-manager": [
+      "Step 5: Breaks the creative plan into prioritized, dependency-tracked writing tasks.",
+      "Step 5: Breaks the creative plan into prioritized, dependency-tracked writing tasks. Supports full, per-arc, or incremental task generation."
+    ],
+    "utility-authentic-voice": [
+      "Rewrite a passage to remove AI cliches and enforce authentic human voice."
+    ],
+    "utility-authenticity-audit": [
+      "Audit a text for AI-generated stylistic patterns and cliches."
+    ],
+    "utility-checklist": [
+      "Run a quick quality checklist against the current context or chapter."
+    ],
+    "utility-expert": [
+      "Activate expert mode for deep, specialized analysis (e.g., editor, sensitivity reader, logic checker)."
+    ],
+    "utility-guide-me": [
+      "Main orchestrator guide for AI-assisted novel writing. Walks you through the eight-step methodology from concept to completed manuscript.",
+      "Main orchestrator guide for AI-assisted novel writing. Walks you through the seven-step methodology from concept to completed manuscript. Also provides manual drafting guidance when asked.",
+      "Main orchestrator guide for AI-assisted novel writing. Walks you through the eight-step methodology from concept to completed manuscript. Also provides manual drafting guidance when asked."
+    ],
+    "utility-meta": [
+      "Records novel metadata — title, author, genre, tags, status, and publication dates — to meta.json. Useful for uploading to buckets, databases, or web novel platforms.",
+      "Records novel metadata — title, author, genre, tags, work type, status, and publication dates — to meta.json. Useful for uploading to buckets, databases, Royal Road-style listings, or web novel platforms."
+    ],
+    "utility-relations": [
+      "Manage and analyze character relationships."
+    ],
+    "utility-timeline": [
+      "Manage the story timeline and verify chronological consistency."
+    ],
+    "utility-track-init": [
+      "Initialize the JSON tracking system for a new novel."
+    ],
+    "utility-track": [
+      "Update or query the comprehensive tracking system."
+    ],
+    "writer": [
+      "Step 6: AI-assisted writing command. Implements Write Mode, Draft Detection, and a 12-item pre-write checklist to maintain consistency and context.",
+      "Step 6: AI-assisted writing command. Implements Write Mode, Draft Detection, and a 12-item pre-write checklist to maintain consistency and context. Supports full-novel, per-arc, or batch writing.",
+      "Step 6: AI-assisted writing command. Implements Write Mode, Draft Detection, and a 13-item pre-write checklist to maintain consistency and context. Supports full-novel, per-arc, or batch writing."
+    ],
+    "editor": [
+      "Step 7: Chapter-level editing command. Reviews one chapter, proposes line-specific fixes, tracks approval status, then applies approved changes only after final confirmation."
+    ],
+    "utility-command-cross-check": [
+      "Cross-check a project file created by a workflow command against the current command instructions and suggest revisions when the file format is stale."
+    ],
+    "comics-chapter-pages-prompt": [
+      "Bonus comics workflow: generates clean AI image prompt files for comic chapter pages from comics-plan.md."
+    ],
+    "comics-planner": [
+      "Bonus comics workflow: adapts written novel chapters into manga, manhwa, manhua, or webtoon chapter/page plans."
+    ],
+    "comics-revise-prompt": [
+      "Bonus comics workflow: revises comic page or sheet prompt files based on user feedback or generated image results."
+    ],
+    "comics-task": [
+      "Bonus comics workflow: converts comics-plan.md into a simple comic chapter/page checklist."
+    ],
+    "utility-character-sheets-prompt": [
+      "Bonus comics utility: creates AI prompt files for character reference sheets used by manga, manhwa, manhua, webtoon, and comic page prompts."
+    ],
+    "utility-npc-sheets-prompt": [
+      "Bonus comics utility: creates AI prompt files for NPC, race, monster, bestiary, crowd, guard, civilian, or general archetype reference sheets used by comic page prompts."
+    ],
+    "utility-object-sheets-prompt": [
+      "Bonus comics utility: creates AI prompt files for object, prop, weapon, artifact, tool, or vehicle reference sheets used by comic page prompts."
+    ],
+    "utility-settings-sheets-prompt": [
+      "Bonus comics utility: creates AI prompt files for setting/place reference sheets used by comic page prompts."
+    ],
+    "utility-drafter": [
+      "Utility command for quick loose drafts from a user's idea. Creates, extends, redoes, or lightly revises draft files without treating them as canon."
+    ],
+    "utility-scene-maker": [
+      "Utility command for making focused scene drafts from user ideas, chapter needs, arc needs, or impromptu scenario requests."
+    ]
+  },
+  "codex": {
+    "clarify": [
+      "Use when user types /clarify or asks for this novel workflow command. Step 3: Reviews the specification, identifies up to 5 ambiguities, and asks targeted questions to resolve them."
+    ],
+    "constitution": [
+      "Use when user types /constitution or asks for this novel workflow command. Step 1: Creates or updates the novel's creative constitution using the standard template — defining core values, quality baseline, style/content principles, pacing strategy, and character depth approach."
+    ],
+    "editor": [
+      "Use when user types /editor or asks for this novel workflow command. Step 7: Chapter-level editing command. Reviews one chapter, proposes line-specific fixes, tracks approval status, then applies approved changes only after final confirmation."
+    ],
+    "planner": [
+      "Use when user types /planner or asks for this novel workflow command. Step 4: Creates chapter structure, pacing, foreshadowing plan, and character arc mapping. Supports full-novel, per-arc, or batch planning (plan next N chapters)."
+    ],
+    "reviewer": [
+      "Use when user types /reviewer or asks for this novel workflow command. Step 8: Broad quality review command. Reviews project health, cross-chapter consistency, tracking accuracy, and final readiness after chapter-level editing."
+    ],
+    "specify": [
+      "Use when user types /specify or asks for this novel workflow command. Step 2: Creates the story specification document using a progressive 4-level approach (logline → premise → one-page → full spec).",
+      "Use when user types /specify or asks for this novel workflow command. Step 2: Creates a lean story specification and initializes knowledge files for detailed characters, worldbuilding, locations, voices, and glossary."
+    ],
+    "task-manager": [
+      "Use when user types /task-manager or asks for this novel workflow command. Step 5: Breaks the creative plan into prioritized, dependency-tracked writing tasks. Supports full, per-arc, or incremental task generation."
+    ],
+    "utility-authentic-voice": [
+      "Use when user types /utility-authentic-voice or asks for this novel workflow command. Rewrite a passage to remove AI cliches and enforce authentic human voice."
+    ],
+    "utility-authenticity-audit": [
+      "Use when user types /utility-authenticity-audit or asks for this novel workflow command. Audit a text for AI-generated stylistic patterns and cliches."
+    ],
+    "utility-checklist": [
+      "Use when user types /utility-checklist or asks for this novel workflow command. Run a quick quality checklist against the current context or chapter."
+    ],
+    "utility-expert": [
+      "Use when user types /utility-expert or asks for this novel workflow command. Activate expert mode for deep, specialized analysis (e.g., editor, sensitivity reader, logic checker)."
+    ],
+    "utility-guide-me": [
+      "Use when user types /utility-guide-me or asks for this novel workflow command. Main orchestrator guide for AI-assisted novel writing. Walks you through the eight-step methodology from concept to completed manuscript. Also provides manual drafting guidance when asked."
+    ],
+    "utility-meta": [
+      "Use when user types /utility-meta or asks for this novel workflow command. Records novel metadata — title, author, genre, tags, status, and publication dates — to meta.json. Useful for uploading to buckets, databases, or web novel platforms.",
+      "Use when user types /utility-meta or asks for this novel workflow command. Records novel metadata — title, author, genre, tags, work type, status, and publication dates — to meta.json. Useful for uploading to buckets, databases, Royal Road-style listings, or web novel platforms."
+    ],
+    "utility-relations": [
+      "Use when user types /utility-relations or asks for this novel workflow command. Manage and analyze character relationships."
+    ],
+    "utility-timeline": [
+      "Use when user types /utility-timeline or asks for this novel workflow command. Manage the story timeline and verify chronological consistency."
+    ],
+    "utility-track-init": [
+      "Use when user types /utility-track-init or asks for this novel workflow command. Initialize the JSON tracking system for a new novel."
+    ],
+    "utility-track": [
+      "Use when user types /utility-track or asks for this novel workflow command. Update or query the comprehensive tracking system."
+    ],
+    "writer": [
+      "Use when user types /writer or asks for this novel workflow command. Step 6: AI-assisted writing command. Implements Write Mode, Draft Detection, and a 12-item pre-write checklist to maintain consistency and context. Supports full-novel, per-arc, or batch writing.",
+      "Use when user types /writer or asks for this novel workflow command. Step 6: AI-assisted writing command. Implements Write Mode, Draft Detection, and a 13-item pre-write checklist to maintain consistency and context. Supports full-novel, per-arc, or batch writing."
+    ],
+    "utility-command-cross-check": [
+      "Use when user types /utility-command-cross-check or asks for this novel workflow command. Cross-check a project file created by a workflow command against the current command instructions and suggest revisions when the file format is stale."
+    ],
+    "comics-chapter-pages-prompt": [
+      "Use when user types /comics-chapter-pages-prompt or asks for this novel workflow command. Bonus comics workflow: generates clean AI image prompt files for comic chapter pages from comics-plan.md."
+    ],
+    "comics-planner": [
+      "Use when user types /comics-planner or asks for this novel workflow command. Bonus comics workflow: adapts written novel chapters into manga, manhwa, manhua, or webtoon chapter/page plans."
+    ],
+    "comics-revise-prompt": [
+      "Use when user types /comics-revise-prompt or asks for this novel workflow command. Bonus comics workflow: revises comic page or sheet prompt files based on user feedback or generated image results."
+    ],
+    "comics-task": [
+      "Use when user types /comics-task or asks for this novel workflow command. Bonus comics workflow: converts comics-plan.md into a simple comic chapter/page checklist."
+    ],
+    "utility-character-sheets-prompt": [
+      "Use when user types /utility-character-sheets-prompt or asks for this novel workflow command. Bonus comics utility: creates AI prompt files for character reference sheets used by manga, manhwa, manhua, webtoon, and comic page prompts."
+    ],
+    "utility-npc-sheets-prompt": [
+      "Use when user types /utility-npc-sheets-prompt or asks for this novel workflow command. Bonus comics utility: creates AI prompt files for NPC, race, monster, bestiary, crowd, guard, civilian, or general archetype reference sheets used by comic page prompts."
+    ],
+    "utility-object-sheets-prompt": [
+      "Use when user types /utility-object-sheets-prompt or asks for this novel workflow command. Bonus comics utility: creates AI prompt files for object, prop, weapon, artifact, tool, or vehicle reference sheets used by comic page prompts."
+    ],
+    "utility-settings-sheets-prompt": [
+      "Use when user types /utility-settings-sheets-prompt or asks for this novel workflow command. Bonus comics utility: creates AI prompt files for setting/place reference sheets used by comic page prompts."
+    ],
+    "utility-drafter": [
+      "Use when user types /utility-drafter or asks for this novel workflow command. Utility command for quick loose drafts from a user's idea. Creates, extends, redoes, or lightly revises draft files without treating them as canon."
+    ],
+    "utility-scene-maker": [
+      "Use when user types /utility-scene-maker or asks for this novel workflow command. Utility command for making focused scene drafts from user ideas, chapter needs, arc needs, or impromptu scenario requests."
+    ]
+  },
+  "skills": {
+    "genre-knowledge/fantasy": [
+      "Provides deep knowledge of fantasy tropes, magic systems, worldbuilding, and narrative structures."
+    ],
+    "genre-knowledge/horror": [
+      "Provides expertise in building dread, atmosphere, and psychological tension."
+    ],
+    "genre-knowledge/mystery": [
+      "Provides expertise in mystery plotting, clue dropping, red herrings, and tension escalation."
+    ],
+    "genre-knowledge/romance": [
+      "Provides expertise in romance arcs, emotional intimacy, tension, and standard tropes."
+    ],
+    "genre-knowledge/scifi": [
+      "Provides expertise in science fiction worldbuilding, technology, and speculative themes."
+    ],
+    "genre-knowledge/thriller": [
+      "Provides expertise in high-stakes pacing, suspense, ticking clocks, and tension."
+    ],
+    "quality-assurance/consistency-checker": [
+      "Activates when asked to review or analyze text. Checks for plot holes, character inconsistencies, timeline errors, and violations of the project's Constitution."
+    ],
+    "quality-assurance/forgotten-elements": [
+      "Identifies dropped plot threads and forgotten characters or items."
+    ],
+    "quality-assurance/getting-started": [
+      "Helps users overcome blank page syndrome by generating prompts and initial hooks."
+    ],
+    "quality-assurance/pre-write-checklist": [
+      "Activates automatically before writing a chapter. Ensures the AI loads the Constitution, Specification, Plan, and relevant character/setting context to prevent hallucination and maintain consistency."
+    ],
+    "quality-assurance/requirement-detector": [
+      "Detects and enforces specific plot or content requirements (e.g., fast-paced, high emotion)."
+    ],
+    "quality-assurance/setting-detector": [
+      "Detects the genre setting and loads the appropriate knowledge base."
+    ],
+    "quality-assurance/workflow-guide": [
+      "Use when user asks about the novel writing process, workflow steps, or how to get started — provides the seven-step methodology for systematic novel creation",
+      "Use when user asks about the novel writing process, workflow steps, or how to get started — provides the eight-step methodology for systematic novel creation"
+    ],
+    "writing-techniques/character-depth": [
+      "Activates when creating characters or specifications to ensure deep psychological backstory, Wound/Ghost, internal contradictions, defense mechanisms, and vulnerability triggers."
+    ],
+    "writing-techniques/dialogue-techniques": [
+      "Enhances dialogue to be subtext-heavy, distinctive, and character-driven."
+    ],
+    "writing-techniques/emotional-interiority": [
+      "Activates when writing chapters to ensure internal reactions, sensory-emotional responses, and to prevent report-style narration."
+    ],
+    "writing-techniques/pacing-rhythm": [
+      "Activates when planning or writing to enforce chosen pacing archetypes, manage sentence-level rhythm, and detect fragment overuse."
+    ],
+    "writing-techniques/scene-structure": [
+      "Ensures scenes follow strong structural principles (Goal, Conflict, Disaster, Reaction, Dilemma, Decision)."
+    ],
+    "writing-techniques/punctuation-emotional-effect": [
+      "Use when writing, editing, or reviewing prose where punctuation should carry emotion, rhythm, hesitation, interruption, silence, or intensity without looking amateurish."
+    ],
+    "writing-techniques/comedic-banter-rhythm": [
+      "Use when writing, editing, or reviewing witty banter, comedic escalation, light-novel-style exchanges, argument-driven exposition, straight-man/chaos-speaker dynamics, or humor under pressure."
+    ],
+    "writing-techniques/strategic-reversal": [
+      "Use when planning, writing, editing, or reviewing scenes built around contests, games, tactics, mind games, negotiations, clever wins, hidden rules, opponent assumptions, bluffs, or strategic reversals."
+    ],
+    "writing-techniques/namecraft": [
+      "Use when creating, revising, or checking names for characters, factions, places, titles, abilities, artifacts, systems, arcs, concepts, or any story element still marked TBD; especially when names should match genre, culture, faction, humor, symbolism, personification, or etymological meaning."
+    ],
+    "writing-techniques/comics-prompting": [
+      "Use when adapting novel chapters into manga, manhwa, manhua, webtoon, comic page plans, page image prompts, revision prompts, or visual reference sheet prompts for characters, settings, objects, NPCs, monsters, races, and props."
+    ]
+  }
+}

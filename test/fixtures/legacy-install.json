@@ -1,0 +1,615 @@
+[
+  {
+    "description": "Use when user types /clarify or asks for this novel workflow command. Step 3: Reviews the specification, identifies up to 5 ambiguities, and asks targeted questions to resolve them.",
+    "paths": [
+      ".agents/skills/commands/clarify/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /comics-chapter-pages-prompt or asks for this novel workflow command. Bonus comics workflow: generates clean AI image prompt files for comic chapter pages from comics-plan.md.",
+    "paths": [
+      ".agents/skills/commands/comics-chapter-pages-prompt/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /comics-planner or asks for this novel workflow command. Bonus comics workflow: adapts written novel chapters into manga, manhwa, manhua, or webtoon chapter/page plans.",
+    "paths": [
+      ".agents/skills/commands/comics-planner/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /comics-revise-prompt or asks for this novel workflow command. Bonus comics workflow: revises comic page or sheet prompt files based on user feedback or generated image results.",
+    "paths": [
+      ".agents/skills/commands/comics-revise-prompt/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /comics-task or asks for this novel workflow command. Bonus comics workflow: converts comics-plan.md into a simple comic chapter/page checklist.",
+    "paths": [
+      ".agents/skills/commands/comics-task/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /constitution or asks for this novel workflow command. Step 1: Creates or updates the novel's creative constitution using the standard template — defining core values, quality baseline, style/content principles, pacing strategy, and character depth approach.",
+    "paths": [
+      ".agents/skills/commands/constitution/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /editor or asks for this novel workflow command. Step 7: Chapter-level editing command. Reviews one chapter, proposes line-specific fixes, tracks approval status, then applies approved changes only after final confirmation.",
+    "paths": [
+      ".agents/skills/commands/editor/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /planner or asks for this novel workflow command. Step 4: Creates chapter structure, pacing, foreshadowing plan, and character arc mapping. Supports full-novel, per-arc, or batch planning (plan next N chapters).",
+    "paths": [
+      ".agents/skills/commands/planner/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /reviewer or asks for this novel workflow command. Step 8: Broad quality review command. Reviews project health, cross-chapter consistency, tracking accuracy, and final readiness after chapter-level editing.",
+    "paths": [
+      ".agents/skills/commands/reviewer/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /specify or asks for this novel workflow command. Step 2: Creates a lean story specification and initializes knowledge files for detailed characters, worldbuilding, locations, voices, and glossary.",
+    "paths": [
+      ".agents/skills/commands/specify/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /task-manager or asks for this novel workflow command. Step 5: Breaks the creative plan into prioritized, dependency-tracked writing tasks. Supports full, per-arc, or incremental task generation.",
+    "paths": [
+      ".agents/skills/commands/task-manager/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-authentic-voice or asks for this novel workflow command. Rewrite a passage to remove AI cliches and enforce authentic human voice.",
+    "paths": [
+      ".agents/skills/commands/utility-authentic-voice/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-authenticity-audit or asks for this novel workflow command. Audit a text for AI-generated stylistic patterns and cliches.",
+    "paths": [
+      ".agents/skills/commands/utility-authenticity-audit/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-character-sheets-prompt or asks for this novel workflow command. Bonus comics utility: creates AI prompt files for character reference sheets used by manga, manhwa, manhua, webtoon, and comic page prompts.",
+    "paths": [
+      ".agents/skills/commands/utility-character-sheets-prompt/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-checklist or asks for this novel workflow command. Run a quick quality checklist against the current context or chapter.",
+    "paths": [
+      ".agents/skills/commands/utility-checklist/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-command-cross-check or asks for this novel workflow command. Cross-check a project file created by a workflow command against the current command instructions and suggest revisions when the file format is stale.",
+    "paths": [
+      ".agents/skills/commands/utility-command-cross-check/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-drafter or asks for this novel workflow command. Utility command for quick loose drafts from a user's idea. Creates, extends, redoes, or lightly revises draft files without treating them as canon.",
+    "paths": [
+      ".agents/skills/commands/utility-drafter/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-expert or asks for this novel workflow command. Activate expert mode for deep, specialized analysis (e.g., editor, sensitivity reader, logic checker).",
+    "paths": [
+      ".agents/skills/commands/utility-expert/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-guide-me or asks for this novel workflow command. Main orchestrator guide for AI-assisted novel writing. Walks you through the eight-step methodology from concept to completed manuscript. Also provides manual drafting guidance when asked.",
+    "paths": [
+      ".agents/skills/commands/utility-guide-me/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-meta or asks for this novel workflow command. Records novel metadata — title, author, genre, tags, work type, status, and publication dates — to meta.json. Useful for uploading to buckets, databases, Royal Road-style listings, or web novel platforms.",
+    "paths": [
+      ".agents/skills/commands/utility-meta/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-npc-sheets-prompt or asks for this novel workflow command. Bonus comics utility: creates AI prompt files for NPC, race, monster, bestiary, crowd, guard, civilian, or general archetype reference sheets used by comic page prompts.",
+    "paths": [
+      ".agents/skills/commands/utility-npc-sheets-prompt/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-object-sheets-prompt or asks for this novel workflow command. Bonus comics utility: creates AI prompt files for object, prop, weapon, artifact, tool, or vehicle reference sheets used by comic page prompts.",
+    "paths": [
+      ".agents/skills/commands/utility-object-sheets-prompt/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-relations or asks for this novel workflow command. Manage and analyze character relationships.",
+    "paths": [
+      ".agents/skills/commands/utility-relations/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-scene-maker or asks for this novel workflow command. Utility command for making focused scene drafts from user ideas, chapter needs, arc needs, or impromptu scenario requests.",
+    "paths": [
+      ".agents/skills/commands/utility-scene-maker/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-settings-sheets-prompt or asks for this novel workflow command. Bonus comics utility: creates AI prompt files for setting/place reference sheets used by comic page prompts.",
+    "paths": [
+      ".agents/skills/commands/utility-settings-sheets-prompt/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-timeline or asks for this novel workflow command. Manage the story timeline and verify chronological consistency.",
+    "paths": [
+      ".agents/skills/commands/utility-timeline/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-track-init or asks for this novel workflow command. Initialize the JSON tracking system for a new novel.",
+    "paths": [
+      ".agents/skills/commands/utility-track-init/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /utility-track or asks for this novel workflow command. Update or query the comprehensive tracking system.",
+    "paths": [
+      ".agents/skills/commands/utility-track/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user types /writer or asks for this novel workflow command. Step 6: AI-assisted writing command. Implements Write Mode, Draft Detection, and a 13-item pre-write checklist to maintain consistency and context. Supports full-novel, per-arc, or batch writing.",
+    "paths": [
+      ".agents/skills/commands/writer/SKILL.md"
+    ]
+  },
+  {
+    "description": "Provides deep knowledge of fantasy tropes, magic systems, worldbuilding, and narrative structures.",
+    "paths": [
+      ".agents/skills/genre-knowledge/fantasy/SKILL.md",
+      ".claude/skills/genre-knowledge/fantasy/SKILL.md",
+      ".gemini/skills/genre-knowledge/fantasy/SKILL.md",
+      ".opencode/skills/genre-knowledge/fantasy/SKILL.md"
+    ]
+  },
+  {
+    "description": "Provides expertise in building dread, atmosphere, and psychological tension.",
+    "paths": [
+      ".agents/skills/genre-knowledge/horror/SKILL.md",
+      ".claude/skills/genre-knowledge/horror/SKILL.md",
+      ".gemini/skills/genre-knowledge/horror/SKILL.md",
+      ".opencode/skills/genre-knowledge/horror/SKILL.md"
+    ]
+  },
+  {
+    "description": "Provides expertise in mystery plotting, clue dropping, red herrings, and tension escalation.",
+    "paths": [
+      ".agents/skills/genre-knowledge/mystery/SKILL.md",
+      ".claude/skills/genre-knowledge/mystery/SKILL.md",
+      ".gemini/skills/genre-knowledge/mystery/SKILL.md",
+      ".opencode/skills/genre-knowledge/mystery/SKILL.md"
+    ]
+  },
+  {
+    "description": "Provides expertise in romance arcs, emotional intimacy, tension, and standard tropes.",
+    "paths": [
+      ".agents/skills/genre-knowledge/romance/SKILL.md",
+      ".claude/skills/genre-knowledge/romance/SKILL.md",
+      ".gemini/skills/genre-knowledge/romance/SKILL.md",
+      ".opencode/skills/genre-knowledge/romance/SKILL.md"
+    ]
+  },
+  {
+    "description": "Provides expertise in science fiction worldbuilding, technology, and speculative themes.",
+    "paths": [
+      ".agents/skills/genre-knowledge/scifi/SKILL.md",
+      ".claude/skills/genre-knowledge/scifi/SKILL.md",
+      ".gemini/skills/genre-knowledge/scifi/SKILL.md",
+      ".opencode/skills/genre-knowledge/scifi/SKILL.md"
+    ]
+  },
+  {
+    "description": "Provides expertise in high-stakes pacing, suspense, ticking clocks, and tension.",
+    "paths": [
+      ".agents/skills/genre-knowledge/thriller/SKILL.md",
+      ".claude/skills/genre-knowledge/thriller/SKILL.md",
+      ".gemini/skills/genre-knowledge/thriller/SKILL.md",
+      ".opencode/skills/genre-knowledge/thriller/SKILL.md"
+    ]
+  },
+  {
+    "description": "Activates when asked to review or analyze text. Checks for plot holes, character inconsistencies, timeline errors, and violations of the project's Constitution.",
+    "paths": [
+      ".agents/skills/quality-assurance/consistency-checker/SKILL.md",
+      ".claude/skills/quality-assurance/consistency-checker/SKILL.md",
+      ".gemini/skills/quality-assurance/consistency-checker/SKILL.md",
+      ".opencode/skills/quality-assurance/consistency-checker/SKILL.md"
+    ]
+  },
+  {
+    "description": "Identifies dropped plot threads and forgotten characters or items.",
+    "paths": [
+      ".agents/skills/quality-assurance/forgotten-elements/SKILL.md",
+      ".claude/skills/quality-assurance/forgotten-elements/SKILL.md",
+      ".gemini/skills/quality-assurance/forgotten-elements/SKILL.md",
+      ".opencode/skills/quality-assurance/forgotten-elements/SKILL.md"
+    ]
+  },
+  {
+    "description": "Helps users overcome blank page syndrome by generating prompts and initial hooks.",
+    "paths": [
+      ".agents/skills/quality-assurance/getting-started/SKILL.md",
+      ".claude/skills/quality-assurance/getting-started/SKILL.md",
+      ".gemini/skills/quality-assurance/getting-started/SKILL.md",
+      ".opencode/skills/quality-assurance/getting-started/SKILL.md"
+    ]
+  },
+  {
+    "description": "Activates automatically before writing a chapter. Ensures the AI loads the Constitution, Specification, Plan, and relevant character/setting context to prevent hallucination and maintain consistency.",
+    "paths": [
+      ".agents/skills/quality-assurance/pre-write-checklist/SKILL.md",
+      ".claude/skills/quality-assurance/pre-write-checklist/SKILL.md",
+      ".gemini/skills/quality-assurance/pre-write-checklist/SKILL.md",
+      ".opencode/skills/quality-assurance/pre-write-checklist/SKILL.md"
+    ]
+  },
+  {
+    "description": "Detects and enforces specific plot or content requirements (e.g., fast-paced, high emotion).",
+    "paths": [
+      ".agents/skills/quality-assurance/requirement-detector/SKILL.md",
+      ".claude/skills/quality-assurance/requirement-detector/SKILL.md",
+      ".gemini/skills/quality-assurance/requirement-detector/SKILL.md",
+      ".opencode/skills/quality-assurance/requirement-detector/SKILL.md"
+    ]
+  },
+  {
+    "description": "Detects the genre setting and loads the appropriate knowledge base.",
+    "paths": [
+      ".agents/skills/quality-assurance/setting-detector/SKILL.md",
+      ".claude/skills/quality-assurance/setting-detector/SKILL.md",
+      ".gemini/skills/quality-assurance/setting-detector/SKILL.md",
+      ".opencode/skills/quality-assurance/setting-detector/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when user asks about the novel writing process, workflow steps, or how to get started — provides the eight-step methodology for systematic novel creation",
+    "paths": [
+      ".agents/skills/quality-assurance/workflow-guide/SKILL.md",
+      ".claude/skills/quality-assurance/workflow-guide/SKILL.md",
+      ".gemini/skills/quality-assurance/workflow-guide/SKILL.md",
+      ".opencode/skills/quality-assurance/workflow-guide/SKILL.md"
+    ]
+  },
+  {
+    "description": "Activates when creating characters or specifications to ensure deep psychological backstory, Wound/Ghost, internal contradictions, defense mechanisms, and vulnerability triggers.",
+    "paths": [
+      ".agents/skills/writing-techniques/character-depth/SKILL.md",
+      ".claude/skills/writing-techniques/character-depth/SKILL.md",
+      ".gemini/skills/writing-techniques/character-depth/SKILL.md",
+      ".opencode/skills/writing-techniques/character-depth/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when writing, editing, or reviewing witty banter, comedic escalation, light-novel-style exchanges, argument-driven exposition, straight-man/chaos-speaker dynamics, or humor under pressure.",
+    "paths": [
+      ".agents/skills/writing-techniques/comedic-banter-rhythm/SKILL.md",
+      ".claude/skills/writing-techniques/comedic-banter-rhythm/SKILL.md",
+      ".gemini/skills/writing-techniques/comedic-banter-rhythm/SKILL.md",
+      ".opencode/skills/writing-techniques/comedic-banter-rhythm/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when adapting novel chapters into manga, manhwa, manhua, webtoon, comic page plans, page image prompts, revision prompts, or visual reference sheet prompts for characters, settings, objects, NPCs, monsters, races, and props.",
+    "paths": [
+      ".agents/skills/writing-techniques/comics-prompting/SKILL.md",
+      ".claude/skills/writing-techniques/comics-prompting/SKILL.md",
+      ".gemini/skills/writing-techniques/comics-prompting/SKILL.md",
+      ".opencode/skills/writing-techniques/comics-prompting/SKILL.md"
+    ]
+  },
+  {
+    "description": "Enhances dialogue to be subtext-heavy, distinctive, and character-driven.",
+    "paths": [
+      ".agents/skills/writing-techniques/dialogue-techniques/SKILL.md",
+      ".claude/skills/writing-techniques/dialogue-techniques/SKILL.md",
+      ".gemini/skills/writing-techniques/dialogue-techniques/SKILL.md",
+      ".opencode/skills/writing-techniques/dialogue-techniques/SKILL.md"
+    ]
+  },
+  {
+    "description": "Activates when writing chapters to ensure internal reactions, sensory-emotional responses, and to prevent report-style narration.",
+    "paths": [
+      ".agents/skills/writing-techniques/emotional-interiority/SKILL.md",
+      ".claude/skills/writing-techniques/emotional-interiority/SKILL.md",
+      ".gemini/skills/writing-techniques/emotional-interiority/SKILL.md",
+      ".opencode/skills/writing-techniques/emotional-interiority/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when creating, revising, or checking names for characters, factions, places, titles, abilities, artifacts, systems, arcs, concepts, or any story element still marked TBD; especially when names should match genre, culture, faction, humor, symbolism, personification, or etymological meaning.",
+    "paths": [
+      ".agents/skills/writing-techniques/namecraft/SKILL.md",
+      ".claude/skills/writing-techniques/namecraft/SKILL.md",
+      ".gemini/skills/writing-techniques/namecraft/SKILL.md",
+      ".opencode/skills/writing-techniques/namecraft/SKILL.md"
+    ]
+  },
+  {
+    "description": "Activates when planning or writing to enforce chosen pacing archetypes, manage sentence-level rhythm, and detect fragment overuse.",
+    "paths": [
+      ".agents/skills/writing-techniques/pacing-rhythm/SKILL.md",
+      ".claude/skills/writing-techniques/pacing-rhythm/SKILL.md",
+      ".gemini/skills/writing-techniques/pacing-rhythm/SKILL.md",
+      ".opencode/skills/writing-techniques/pacing-rhythm/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when writing, editing, or reviewing prose where punctuation should carry emotion, rhythm, hesitation, interruption, silence, or intensity without looking amateurish.",
+    "paths": [
+      ".agents/skills/writing-techniques/punctuation-emotional-effect/SKILL.md",
+      ".claude/skills/writing-techniques/punctuation-emotional-effect/SKILL.md",
+      ".gemini/skills/writing-techniques/punctuation-emotional-effect/SKILL.md",
+      ".opencode/skills/writing-techniques/punctuation-emotional-effect/SKILL.md"
+    ]
+  },
+  {
+    "description": "Ensures scenes follow strong structural principles (Goal, Conflict, Disaster, Reaction, Dilemma, Decision).",
+    "paths": [
+      ".agents/skills/writing-techniques/scene-structure/SKILL.md",
+      ".claude/skills/writing-techniques/scene-structure/SKILL.md",
+      ".gemini/skills/writing-techniques/scene-structure/SKILL.md",
+      ".opencode/skills/writing-techniques/scene-structure/SKILL.md"
+    ]
+  },
+  {
+    "description": "Use when planning, writing, editing, or reviewing scenes built around contests, games, tactics, mind games, negotiations, clever wins, hidden rules, opponent assumptions, bluffs, or strategic reversals.",
+    "paths": [
+      ".agents/skills/writing-techniques/strategic-reversal/SKILL.md",
+      ".claude/skills/writing-techniques/strategic-reversal/SKILL.md",
+      ".gemini/skills/writing-techniques/strategic-reversal/SKILL.md",
+      ".opencode/skills/writing-techniques/strategic-reversal/SKILL.md"
+    ]
+  },
+  {
+    "description": "Step 3: Reviews the specification, identifies up to 5 ambiguities, and asks targeted questions to resolve them.",
+    "paths": [
+      ".claude/commands/clarify.md",
+      ".gemini/commands/novel/clarify.toml",
+      ".opencode/commands/novel/clarify.md"
+    ]
+  },
+  {
+    "description": "Bonus comics workflow: generates clean AI image prompt files for comic chapter pages from comics-plan.md.",
+    "paths": [
+      ".claude/commands/comics-chapter-pages-prompt.md",
+      ".gemini/commands/novel/comics-chapter-pages-prompt.toml",
+      ".opencode/commands/novel/comics-chapter-pages-prompt.md"
+    ]
+  },
+  {
+    "description": "Bonus comics workflow: adapts written novel chapters into manga, manhwa, manhua, or webtoon chapter/page plans.",
+    "paths": [
+      ".claude/commands/comics-planner.md",
+      ".gemini/commands/novel/comics-planner.toml",
+      ".opencode/commands/novel/comics-planner.md"
+    ]
+  },
+  {
+    "description": "Bonus comics workflow: revises comic page or sheet prompt files based on user feedback or generated image results.",
+    "paths": [
+      ".claude/commands/comics-revise-prompt.md",
+      ".gemini/commands/novel/comics-revise-prompt.toml",
+      ".opencode/commands/novel/comics-revise-prompt.md"
+    ]
+  },
+  {
+    "description": "Bonus comics workflow: converts comics-plan.md into a simple comic chapter/page checklist.",
+    "paths": [
+      ".claude/commands/comics-task.md",
+      ".gemini/commands/novel/comics-task.toml",
+      ".opencode/commands/novel/comics-task.md"
+    ]
+  },
+  {
+    "description": "Step 1: Creates or updates the novel's creative constitution using the standard template — defining core values, quality baseline, style/content principles, pacing strategy, and character depth approach.",
+    "paths": [
+      ".claude/commands/constitution.md",
+      ".gemini/commands/novel/constitution.toml",
+      ".opencode/commands/novel/constitution.md"
+    ]
+  },
+  {
+    "description": "Step 7: Chapter-level editing command. Reviews one chapter, proposes line-specific fixes, tracks approval status, then applies approved changes only after final confirmation.",
+    "paths": [
+      ".claude/commands/editor.md",
+      ".gemini/commands/novel/editor.toml",
+      ".opencode/commands/novel/editor.md"
+    ]
+  },
+  {
+    "description": "Step 4: Creates chapter structure, pacing, foreshadowing plan, and character arc mapping. Supports full-novel, per-arc, or batch planning (plan next N chapters).",
+    "paths": [
+      ".claude/commands/planner.md",
+      ".gemini/commands/novel/planner.toml",
+      ".opencode/commands/novel/planner.md"
+    ]
+  },
+  {
+    "description": "Step 8: Broad quality review command. Reviews project health, cross-chapter consistency, tracking accuracy, and final readiness after chapter-level editing.",
+    "paths": [
+      ".claude/commands/reviewer.md",
+      ".gemini/commands/novel/reviewer.toml",
+      ".opencode/commands/novel/reviewer.md"
+    ]
+  },
+  {
+    "description": "Step 2: Creates a lean story specification and initializes knowledge files for detailed characters, worldbuilding, locations, voices, and glossary.",
+    "paths": [
+      ".claude/commands/specify.md",
+      ".gemini/commands/novel/specify.toml",
+      ".opencode/commands/novel/specify.md"
+    ]
+  },
+  {
+    "description": "Step 5: Breaks the creative plan into prioritized, dependency-tracked writing tasks. Supports full, per-arc, or incremental task generation.",
+    "paths": [
+      ".claude/commands/task-manager.md",
+      ".gemini/commands/novel/task-manager.toml",
+      ".opencode/commands/novel/task-manager.md"
+    ]
+  },
+  {
+    "description": "Rewrite a passage to remove AI cliches and enforce authentic human voice.",
+    "paths": [
+      ".claude/commands/utility-authentic-voice.md",
+      ".gemini/commands/novel/utility-authentic-voice.toml",
+      ".opencode/commands/novel/utility-authentic-voice.md"
+    ]
+  },
+  {
+    "description": "Audit a text for AI-generated stylistic patterns and cliches.",
+    "paths": [
+      ".claude/commands/utility-authenticity-audit.md",
+      ".gemini/commands/novel/utility-authenticity-audit.toml",
+      ".opencode/commands/novel/utility-authenticity-audit.md"
+    ]
+  },
+  {
+    "description": "Bonus comics utility: creates AI prompt files for character reference sheets used by manga, manhwa, manhua, webtoon, and comic page prompts.",
+    "paths": [
+      ".claude/commands/utility-character-sheets-prompt.md",
+      ".gemini/commands/novel/utility-character-sheets-prompt.toml",
+      ".opencode/commands/novel/utility-character-sheets-prompt.md"
+    ]
+  },
+  {
+    "description": "Run a quick quality checklist against the current context or chapter.",
+    "paths": [
+      ".claude/commands/utility-checklist.md",
+      ".gemini/commands/novel/utility-checklist.toml",
+      ".opencode/commands/novel/utility-checklist.md"
+    ]
+  },
+  {
+    "description": "Cross-check a project file created by a workflow command against the current command instructions and suggest revisions when the file format is stale.",
+    "paths": [
+      ".claude/commands/utility-command-cross-check.md",
+      ".gemini/commands/novel/utility-command-cross-check.toml",
+      ".opencode/commands/novel/utility-command-cross-check.md"
+    ]
+  },
+  {
+    "description": "Utility command for quick loose drafts from a user's idea. Creates, extends, redoes, or lightly revises draft files without treating them as canon.",
+    "paths": [
+      ".claude/commands/utility-drafter.md",
+      ".gemini/commands/novel/utility-drafter.toml",
+      ".opencode/commands/novel/utility-drafter.md"
+    ]
+  },
+  {
+    "description": "Activate expert mode for deep, specialized analysis (e.g., editor, sensitivity reader, logic checker).",
+    "paths": [
+      ".claude/commands/utility-expert.md",
+      ".gemini/commands/novel/utility-expert.toml",
+      ".opencode/commands/novel/utility-expert.md"
+    ]
+  },
+  {
+    "description": "Main orchestrator guide for AI-assisted novel writing. Walks you through the eight-step methodology from concept to completed manuscript. Also provides manual drafting guidance when asked.",
+    "paths": [
+      ".claude/commands/utility-guide-me.md",
+      ".gemini/commands/novel/utility-guide-me.toml",
+      ".opencode/commands/novel/utility-guide-me.md"
+    ]
+  },
+  {
+    "description": "Records novel metadata — title, author, genre, tags, work type, status, and publication dates — to meta.json. Useful for uploading to buckets, databases, Royal Road-style listings, or web novel platforms.",
+    "paths": [
+      ".claude/commands/utility-meta.md",
+      ".gemini/commands/novel/utility-meta.toml",
+      ".opencode/commands/novel/utility-meta.md"
+    ]
+  },
+  {
+    "description": "Bonus comics utility: creates AI prompt files for NPC, race, monster, bestiary, crowd, guard, civilian, or general archetype reference sheets used by comic page prompts.",
+    "paths": [
+      ".claude/commands/utility-npc-sheets-prompt.md",
+      ".gemini/commands/novel/utility-npc-sheets-prompt.toml",
+      ".opencode/commands/novel/utility-npc-sheets-prompt.md"
+    ]
+  },
+  {
+    "description": "Bonus comics utility: creates AI prompt files for object, prop, weapon, artifact, tool, or vehicle reference sheets used by comic page prompts.",
+    "paths": [
+      ".claude/commands/utility-object-sheets-prompt.md",
+      ".gemini/commands/novel/utility-object-sheets-prompt.toml",
+      ".opencode/commands/novel/utility-object-sheets-prompt.md"
+    ]
+  },
+  {
+    "description": "Manage and analyze character relationships.",
+    "paths": [
+      ".claude/commands/utility-relations.md",
+      ".gemini/commands/novel/utility-relations.toml",
+      ".opencode/commands/novel/utility-relations.md"
+    ]
+  },
+  {
+    "description": "Utility command for making focused scene drafts from user ideas, chapter needs, arc needs, or impromptu scenario requests.",
+    "paths": [
+      ".claude/commands/utility-scene-maker.md",
+      ".gemini/commands/novel/utility-scene-maker.toml",
+      ".opencode/commands/novel/utility-scene-maker.md"
+    ]
+  },
+  {
+    "description": "Bonus comics utility: creates AI prompt files for setting/place reference sheets used by comic page prompts.",
+    "paths": [
+      ".claude/commands/utility-settings-sheets-prompt.md",
+      ".gemini/commands/novel/utility-settings-sheets-prompt.toml",
+      ".opencode/commands/novel/utility-settings-sheets-prompt.md"
+    ]
+  },
+  {
+    "description": "Manage the story timeline and verify chronological consistency.",
+    "paths": [
+      ".claude/commands/utility-timeline.md",
+      ".gemini/commands/novel/utility-timeline.toml",
+      ".opencode/commands/novel/utility-timeline.md"
+    ]
+  },
+  {
+    "description": "Initialize the JSON tracking system for a new novel.",
+    "paths": [
+      ".claude/commands/utility-track-init.md",
+      ".gemini/commands/novel/utility-track-init.toml",
+      ".opencode/commands/novel/utility-track-init.md"
+    ]
+  },
+  {
+    "description": "Update or query the comprehensive tracking system.",
+    "paths": [
+      ".claude/commands/utility-track.md",
+      ".gemini/commands/novel/utility-track.toml",
+      ".opencode/commands/novel/utility-track.md"
+    ]
+  },
+  {
+    "description": "Step 6: AI-assisted writing command. Implements Write Mode, Draft Detection, and a 13-item pre-write checklist to maintain consistency and context. Supports full-novel, per-arc, or batch writing.",
+    "paths": [
+      ".claude/commands/writer.md",
+      ".gemini/commands/novel/writer.toml",
+      ".opencode/commands/novel/writer.md"
+    ]
+  }
+]

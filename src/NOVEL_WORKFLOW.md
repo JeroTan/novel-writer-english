@@ -42,7 +42,7 @@ Use `/novel-guide-me` for command selection. Use `/novel-command-cross-check [co
 
 ## Story Lookup Tools
 
-Installed MCP server name: `novel-writer`.
+Story Lookup is optional. Without it, Novel Commands read your story files directly. If you selected it, the `novel-writer` MCP server provides these tools.
 
 - `list_novels`
 - `list_chapters` - Recursively counts/lists chapters under `content/`, including saga/arc/custom nesting.
@@ -58,7 +58,7 @@ Tools are read-only. Use `list_chapters` for current, existing, written, latest,
 
 ## Starting MCP Server
 
-No separate server terminal is needed during normal use. Installer adds project MCP configuration bound to exact installation project root, and selected agent starts `novel-writer` automatically when project opens. MCP uses an isolated project-bound npm cache; rerunning installer replaces old managed bindings and rebuilds that cache. Restart agent after installation. Rerun installer if project folder moves or is renamed.
+If you enable Story Lookup, restart your AI tool to load the project settings. It starts `novel-writer` automatically. If you move or rename the project, rerun the Installer and select Story Lookup to update the project path and rebuild its npm cache.
 
 Check automatic connection with agent MCP screen or command:
 

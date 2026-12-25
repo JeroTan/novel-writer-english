@@ -39,7 +39,16 @@ Run this in your novel project root:
 npx --yes --prefer-online novel-writer-english@latest
 ```
 
-The interactive installer asks which AI tools you use, then sets up commands, skills, templates, project MCP configuration, and a concise `NOVEL_WORKFLOW.md` guide automatically. MCP uses an isolated project-bound npm cache that is rebuilt when the installer runs again, while managed agent configuration is updated in place. Restart the selected AI tool after installation; it starts the read-only MCP server automatically from project configuration.
+Choose your AI tools and whether to add Story Lookup. The installer sets up commands, skills, templates and `NOVEL_WORKFLOW.md`. If you enable Story Lookup, it updates the project settings and rebuilds the project’s lookup cache. Restart your AI tool after installation.
+
+For unattended installs, set these environment variables before running the same command.
+
+| Variable | Values | Default without a terminal |
+|---|---|---|
+| `NOVEL_WRITER_TOOLS` | Comma-separated list of `claude`, `codex`, `antigravity`, `opencode`, `gemini` | Required |
+| `NOVEL_WRITER_MCP` | `yes` to add Story Lookup or `no` to leave settings and cache alone | `yes` |
+| `NOVEL_WRITER_CONFLICTS` | `skip` or `overwrite` existing workflow files | `skip` |
+| `NOVEL_WRITER_CLEANUP` | `yes` to move listed files from older installs to `.novel-writer-backup/<timestamp>/` or `no` to keep them in place | `no` |
 
 ## Story Lookup MCP
 

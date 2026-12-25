@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { checkbox, select } from '@inquirer/prompts';
+import { checkbox, confirm, select } from '@inquirer/prompts';
 import chalk from 'chalk';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,12 +44,20 @@ function askConflict(filePath) {
 
 function reportInstallation({ tool, skillCount, copied, skipped, settings }) {
   if (tool) {
-    success(`${tool.name}: ${skillCount} Novel Skills, ${copied} files copied, ${skipped} skipped`);
-    success(`${tool.name}: novel-writer MCP configured in ${settings}`);
+    success(skillCount === undefined
+      ? `${tool.name}: using the shared workflow in ${tool.dir}/`
+      : `${tool.name}: ${skillCount} Novel Skills, ${copied} files copied, ${skipped} skipped`);
+    if (settings) success(`${tool.name}: novel-writer MCP configured in ${settings}`);
     log('');
   } else if (copied) {
     success('NOVEL_WORKFLOW.md copied');
   }
+}
+
+function answer(name, choices) {
+  const value = process.env[name]?.trim().toLowerCase();
+  if (value && !choices.includes(value)) throw new Error(`${name} must be ${choices.join(' or ')}.`);
+  return value || undefined;
 }
 
 async function main() {
@@ -59,10 +67,9 @@ async function main() {
   log('Select which AI tools you want to configure:');
   log('');
 
-  const choice = process.env.NOVEL_WRITER_CONFLICTS?.trim().toLowerCase() || undefined;
-  if (choice !== undefined && !['skip', 'overwrite'].includes(choice)) {
-    throw new Error('NOVEL_WRITER_CONFLICTS must be skip or overwrite.');
-  }
+  const choice = answer('NOVEL_WRITER_CONFLICTS', ['skip', 'overwrite']);
+  const cleanup = answer('NOVEL_WRITER_CLEANUP', ['yes', 'no']);
+  const mcp = answer('NOVEL_WRITER_MCP', ['yes', 'no']);
   const interactive = process.stdin.isTTY && process.stdout.isTTY;
   const policy = choice ?? (interactive ? undefined : 'skip');
   const requestedTools = process.env.NOVEL_WRITER_TOOLS
@@ -81,7 +88,7 @@ async function main() {
     : await checkbox({
       message: 'Which AI tools do you want to install the workflow for?',
       choices: Object.entries(TOOLS).map(([value, tool]) => ({
-        name: `${tool.name} (${tool.dir}/)`, value, checked: true,
+        name: `${tool.name} (${tool.dir}/)`, value, checked: tool.checked ?? true,
       })),
       required: true,
     });
@@ -90,6 +97,11 @@ async function main() {
     log(chalk.yellow('\nNo tools selected. Exiting.'));
     process.exit(0);
   }
+
+  const lookup = mcp ? mcp === 'yes' : !interactive || await confirm({
+    message: 'Add the story lookup MCP? It lets your AI agent look up your characters, places, glossary and chapters directly instead of searching through files. It is read-only and never changes your story.',
+    default: true,
+  });
 
   const existingTools = selectedTools.filter(tool =>
     fs.existsSync(TOOLS[tool].dir)
@@ -103,8 +115,27 @@ async function main() {
 
   header('📦 Installing workflow...');
 
-  const kept = await install(selectedTools, {
-    policy, askConflict, onComplete: reportInstallation,
+  const { kept, outdatedGuide } = await install(selectedTools, {
+    lookup, policy, askConflict, onComplete: reportInstallation,
+    onDiscovery({ unknown, otherTools }) {
+      for (const name of otherTools) {
+        log(`Found older files for ${name}. Run the Installer again with that tool selected and it will offer to tidy them up.`);
+      }
+      if (unknown.length) {
+        warn('These files were not recognised and will be left in place.');
+        for (const file of unknown) log(`  ${file}`);
+      }
+    },
+    chooseCleanup(files, backup) {
+      log('Found files from an older installation:');
+      for (const file of files) log(`  ${file}`);
+      log(`Cleanup moves these files, including any edits, to ${backup}/ with their paths intact. It does not delete them.`);
+      if (cleanup === 'yes') return true;
+      if (!cleanup && interactive) return confirm({ message: 'Move these files to the backup?', default: false });
+      log('Leaving the listed files in place.');
+      return false;
+    },
+    onCleanup: (count, backup) => success(`Moved ${count} file${count === 1 ? '' : 's'} to ${backup}/`),
     onStart: tool => header(`Installing for ${tool.name}...`),
   });
 
@@ -119,11 +150,18 @@ async function main() {
     log(`  ${chalk.green('✓')} ${tool.name} → ./${tool.dir}/`);
   }
   log('');
+  if (!lookup) log('Story Lookup was not added.');
+  if (outdatedGuide) {
+    warn('Kept your existing NOVEL_WORKFLOW.md. It may list old command names.');
+    log('For the current guide, run the Installer again and choose Overwrite for NOVEL_WORKFLOW.md.');
+  }
   log('Next steps:');
   log('  1. Open your project in the selected AI tool');
-  log('  2. Restart the tool so commands, skills, and MCP tools are discovered');
+  log(lookup
+    ? '  2. Restart the tool so commands, skills, and MCP tools are discovered'
+    : '  2. Restart the tool to discover commands and skills');
   const start = selectedTools.includes('codex') ? '/novel-constitution ($novel-constitution in Codex CLI)' : '/novel-constitution';
-  log(`  3. Start with ${start}. See NOVEL_WORKFLOW.md for tool help.`);
+  log(`  3. Start with ${start}.${outdatedGuide ? '' : ' See NOVEL_WORKFLOW.md for tool help.'}`);
   log('');
   log('For more info: https://github.com/JeroTan/novel-writer-english');
   log('');

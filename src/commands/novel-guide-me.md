@@ -9,7 +9,9 @@ argument-hint: "[describe where you are or what you need help with]"
 
 # User Input: $ARGUMENTS
 
-When `novel-writer` MCP tools are available, use them for focused chapter, character, setting, glossary, and character-state lookup. Use `list_chapters` for written chapter inventory; it scans `content/` recursively through saga, arc, or custom folders. Use `list_novels` only to select among multiple novels. MCP tools are read-only; commands still own all project-file updates.
+When `novel-writer` MCP tools are available, use them for focused chapter, character, setting, glossary, and character-state lookup. Use `list_chapters` for written chapter inventory; it scans `content/` recursively through saga, arc, or custom folders. Use `list_novels` only to select among multiple novels.
+
+If Story Lookup is unavailable, read the story files directly and scan `content/` recursively for chapters. Only Novel Commands update project files. Story Lookup is read-only.
 
 ## Objective
 

@@ -1,3 +1,11 @@
+// Keep shared files identical even when only one of these tools is selected.
+const agents = {
+  dir: '.agents',
+  commandsDir: 'skills',
+  openaiPolicy: true,
+  commandsFormat: 'skill',
+};
+
 export const TOOLS = {
   claude: {
     name: 'Claude Code',
@@ -6,8 +14,14 @@ export const TOOLS = {
     commandsFormat: 'skill',
     settings: '.mcp.json',
   },
+  antigravity: {
+    name: 'Antigravity',
+    ...agents,
+    settings: '.agents/mcp_config.json',
+  },
   gemini: {
     name: 'Gemini CLI',
+    checked: false,
     dir: '.gemini',
     commandsDir: 'commands',
     commandsFormat: 'toml',
@@ -22,10 +36,7 @@ export const TOOLS = {
   },
   codex: {
     name: 'Codex CLI',
-    dir: '.agents',
-    commandsDir: 'skills',
-    openaiPolicy: true,
-    commandsFormat: 'skill',
+    ...agents,
     settings: '.codex/config.toml',
   },
 };

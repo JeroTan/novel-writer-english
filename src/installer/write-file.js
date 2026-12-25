@@ -7,7 +7,7 @@ function inside(root, target) {
   return relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
 }
 
-function requireWritable(target, directory = false) {
+export function requireWritable(target, directory = false) {
   const access = fs.constants.W_OK | (directory ? fs.constants.X_OK : 0);
   try {
     fs.accessSync(target, access);
