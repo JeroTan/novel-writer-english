@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-25
+## [1.6.0] - 2026-12-26
 ### Changed
 - **Node.js 22.12.0 or newer is required.** Run `node --version` before updating. Older versions now show the requirement at startup.
 - All 29 Novel Commands now start with `novel-` and drop the old `utility-` prefix. Use `$novel-planner` in Codex CLI and `/novel-planner` everywhere else. See the [full list of renamed commands](README.md#command-names) to update saved prompts.

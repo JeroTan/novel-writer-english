@@ -455,7 +455,7 @@ Version 3 adds structural depth to every step of the workflow. Agents now use pr
 
 ---
 
-## v1.6.0 — 2026-12-25
+## v1.6.0 — 2026-12-26
 
 ### Changed
 

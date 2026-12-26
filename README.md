@@ -179,6 +179,8 @@ npm run check
 
 The Node.js 22.12.0 minimum requires ESLint 9 and the `eslint-visitor-keys` 4 override for TypeScript linting. ESLint 10 and visitor keys 5 require at least 22.13.0 on Node 22. [ESLint 9 reached end of life on August 6, 2026](https://eslint.org/version-support/).
 
+To release a version, merge the changes into `main` and publish a GitHub release tagged with `v` followed by the version in `package.json` (for example, `v1.6.0`). The workflow verifies the tag and commit, runs the full checks and publishes the package to npm.
+
 ## Attribution
 
 This project is a translation and re-architecture of the original work by [wordflowlab](https://github.com/wordflowlab). The original [novel-writer-skills](https://github.com/wordflowlab/novel-writer-skills) repository provided the foundational methodology, skill architecture, and command templates that this project builds upon.
