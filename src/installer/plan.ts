@@ -1,13 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import matter from 'gray-matter';
 import { SRC_DIR } from './package.js';
-import { renderCommand } from './render.js';
+import { renderSkill } from './render.js';
 import { TOOLS, type Tool, type ToolKey } from './tools.js';
 
 interface PlannedFile {
   filePath: string;
-  content: string | Buffer;
+  content: string;
   skip?: boolean;
 }
 
@@ -17,32 +16,14 @@ interface InstallationStep {
   files: PlannedFile[];
 }
 
-function treeFiles(source: string, destination: string): PlannedFile[] {
-  if (!fs.existsSync(source)) return [];
-  return fs.readdirSync(source, { withFileTypes: true }).flatMap(entry => {
-    const src = path.join(source, entry.name);
-    const filePath = path.join(destination, entry.name);
-    return entry.isDirectory() ? treeFiles(src, filePath) : [{ filePath, content: fs.readFileSync(src) }];
+function treeFiles(tool: Tool, folder: string): PlannedFile[] {
+  return fs.readdirSync(path.join(SRC_DIR, folder), { withFileTypes: true }).flatMap(entry => {
+    const relative = path.join(folder, entry.name);
+    if (entry.isDirectory()) return treeFiles(tool, relative);
+    const filePath = path.join(tool.dir, relative);
+    const content = fs.readFileSync(path.join(SRC_DIR, relative), 'utf8').replaceAll('[user_agent]', tool.dir);
+    return entry.name === 'SKILL.md' ? renderSkill(tool, filePath, content) : [{ filePath, content }];
   });
-}
-
-function skillFiles(source: string, destination: string): PlannedFile[] {
-  const file = path.join(source, 'SKILL.md');
-  if (fs.existsSync(file)) {
-    const { name } = matter.read(file).data;
-    return treeFiles(source, path.join(destination, name));
-  }
-  return fs.readdirSync(source, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
-    .flatMap(entry => skillFiles(path.join(source, entry.name), destination));
-}
-
-function commandFiles(tool: Tool) {
-  const source = path.join(SRC_DIR, 'commands');
-  if (!fs.existsSync(source)) return [];
-  return fs.readdirSync(source).filter(file => file.endsWith('.md')).flatMap(file =>
-    renderCommand(tool, fs.readFileSync(path.join(source, file), 'utf8'))
-  );
 }
 
 export function installationPlan(selectedTools: ToolKey[], version: string) {
@@ -52,11 +33,9 @@ export function installationPlan(selectedTools: ToolKey[], version: string) {
     const tool = TOOLS[toolKey];
     if (plannedDirs.has(tool.dir)) return { toolKey, files: [] };
     plannedDirs.add(tool.dir);
-    const commands = commandFiles(tool);
-    const skills = skillFiles(path.join(SRC_DIR, 'skills'), path.join(tool.dir, 'skills'));
-    const templates = treeFiles(path.join(SRC_DIR, 'templates'), path.join(tool.dir, 'templates'));
-    const skillCount = skills.filter(file => path.basename(file.filePath) === 'SKILL.md').length;
-    return { toolKey, skillCount, files: [...skills, ...commands, ...templates] };
+    const files = ['skills', 'information', 'templates'].flatMap(folder => treeFiles(tool, folder));
+    const skillCount = files.filter(file => path.basename(file.filePath) === 'SKILL.md').length;
+    return { toolKey, skillCount, files };
   });
 
   const guide = path.join(SRC_DIR, 'NOVEL_WORKFLOW.md');

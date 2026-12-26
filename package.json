@@ -52,7 +52,7 @@
   "files": [
     "dist/bin/",
     "dist/src/",
-    "src/commands/",
+    "src/information/",
     "src/installer/legacy-descriptions.json",
     "src/skills/",
     "src/templates/",

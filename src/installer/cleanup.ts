@@ -108,7 +108,7 @@ export function oldFiles(selectedTools: ToolKey[]) {
 }
 
 // Check each existing link, including those above missing files and skipped destinations.
-function checkLinks(destinations: string[], folders: Set<string>) {
+export function checkLinks(destinations: string[], folders: Set<string>, action: 'run cleanup' | 'rename stories/' = 'run cleanup') {
   const checked = new Set<string>();
   const removed = new Set([...folders].map(dir => fs.realpathSync.native(dir)));
   for (const file of destinations) {
@@ -118,7 +118,8 @@ function checkLinks(destinations: string[], folders: Set<string>) {
       let target = fs.realpathSync.native(name);
       while (path.dirname(target) !== target) {
         if (removed.has(target)) {
-          throw new Error(`Cannot run cleanup. Destination ${file} links into ${target}. Remove the link or decline cleanup.`);
+          const advice = action === 'run cleanup' ? 'Remove the link or decline cleanup.' : 'Check the link before renaming stories/.';
+          throw new Error(`Cannot ${action}. Destination ${file} links into ${target}. ${advice}`);
         }
         target = path.dirname(target);
       }

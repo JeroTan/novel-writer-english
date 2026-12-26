@@ -114,6 +114,7 @@ async function main() {
 
   header('📦 Installing workflow...');
 
+  const invocation = (name: string) => selectedTools.includes('codex') ? `/${name} ($${name} in Codex CLI)` : `/${name}`;
   const { kept, outdatedGuide } = await install(selectedTools, {
     lookup, policy, askConflict, onComplete: reportInstallation,
     onDiscovery({ unknown, otherTools }) {
@@ -135,6 +136,7 @@ async function main() {
       return false;
     },
     onCleanup: (count, backup) => success(`Moved ${count} file${count === 1 ? '' : 's'} to ${backup}/`),
+    onRename: () => success(`Renamed stories/ to novels/. Run ${invocation('novel-update-alignment')} for each novel to update its files.`),
     onStart: tool => header(`Installing for ${tool.name}...`),
   });
 
@@ -157,10 +159,10 @@ async function main() {
   log('Next steps:');
   log('  1. Open your project in the selected AI tool');
   log(lookup
-    ? '  2. Restart the tool so commands, skills, and MCP tools are discovered'
-    : '  2. Restart the tool to discover commands and skills');
-  const start = selectedTools.includes('codex') ? '/novel-constitution ($novel-constitution in Codex CLI)' : '/novel-constitution';
-  log(`  3. Start with ${start}.${outdatedGuide ? '' : ' See NOVEL_WORKFLOW.md for tool help.'}`);
+    ? '  2. Restart the tool to load the skills and Story Lookup.'
+    : '  2. Restart the tool to load the skills.');
+  log(`  3. Start with ${invocation('novel-specify')}. Use ${invocation('novel-guide-me')} for help.`);
+  if (!outdatedGuide) log('See NOVEL_WORKFLOW.md for tool help.');
   log('');
   log('For more info: https://github.com/JeroTan/novel-writer-english');
   log('');

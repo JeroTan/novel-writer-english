@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkDestination, replaceFile } from './write-file.js';
 import { installMcpConfig, prepareMcpConfig, resetMcpCache } from './mcp-config.js';
-import { oldFiles, checkCleanup, moveOldFiles } from './cleanup.js';
+import { oldFiles, checkCleanup, checkLinks, moveOldFiles } from './cleanup.js';
 import { packageVersion } from './package.js';
 import { installationPlan } from './plan.js';
 import { TOOLS, type Tool, type ToolKey } from './tools.js';
@@ -23,12 +23,28 @@ interface InstallOptions {
   onDiscovery(files: { unknown: string[]; otherTools: string[] }): void;
   chooseCleanup(files: Iterable<string>, backup: string): boolean | Promise<boolean>;
   onCleanup(count: number, backup: string): void;
+  onRename(): void;
   askConflict(filePath: string): Promise<ConflictChoice>;
   onStart(tool: Tool): void;
   onComplete(report: InstallationReport): void;
 }
 
-function guideMatches(filePath: string, content: string | Buffer, existing?: fs.Stats) {
+function checkStoryFolders() {
+  const stories = fs.lstatSync('stories', { throwIfNoEntry: false });
+  if (!stories?.isDirectory()) return;
+  const found = fs.readdirSync('stories', { withFileTypes: true }).some(entry => {
+    if (!entry.isDirectory()) return false;
+    const marker = (name: string) => fs.lstatSync(path.join('stories', entry.name, name), { throwIfNoEntry: false });
+    return marker('specification.md')?.isFile()
+      || ['specification', 'knowledge', 'content'].some(name => marker(name)?.isDirectory());
+  });
+  if (found && fs.lstatSync('novels', { throwIfNoEntry: false })) {
+    throw new Error('Found a novel in stories/ and novels/ already exists. Move one aside without merging or replacing files, then run the Installer again.');
+  }
+  return found ? stories : undefined;
+}
+
+function guideMatches(filePath: string, content: string, existing?: fs.Stats) {
   if (!existing?.isFile()) return false;
   try {
     return fs.readFileSync(filePath, 'utf8') === content;
@@ -42,6 +58,7 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
   const { lookup, onDiscovery, chooseCleanup, onCleanup, askConflict, onStart, onComplete } = options;
   let policy = options.policy;
   const root = process.cwd();
+  const stories = checkStoryFolders();
   const version = packageVersion();
   const plan = installationPlan(selectedTools, version);
   const { recognised, unknown, otherTools } = oldFiles(selectedTools);
@@ -78,13 +95,35 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
       destinations.push(path.normalize(TOOLS[toolKey].settings));
     }
   }
+  const instructions = [['AGENTS.md', '']];
+  if (selectedTools.includes('claude')) instructions.push(['CLAUDE.md', '@AGENTS.md\n']);
+  destinations.push('AGENTS.md', 'CLAUDE.md');
+  const missing = instructions.filter(([file]) => !fs.lstatSync(file, { throwIfNoEntry: false }));
+  for (const [file] of missing) checkDestination(root, file);
   const cleanup = move && checkCleanup(recognised, backup, destinations);
+  const current = checkStoryFolders();
+  if (stories?.ino !== current?.ino || stories?.dev !== current?.dev) {
+    throw new Error('The stories/ folder changed during installation. Check the folder and run the Installer again.');
+  }
+  if (stories) checkLinks(destinations, new Set(['stories']), 'rename stories/');
   if (lookup) resetMcpCache(root);
   if (cleanup) {
     moveOldFiles(cleanup);
     onCleanup(recognised.size, backup);
   }
 
+  if (stories) {
+    // On POSIX, rename can replace an empty directory. Check again after cleanup.
+    if (fs.lstatSync('novels', { throwIfNoEntry: false })) {
+      throw new Error('novels/ appeared during installation. Check both folders and run the Installer again.');
+    }
+    fs.renameSync('stories', 'novels');
+    options.onRename();
+  }
+  for (const [file, content] of missing) {
+    // Never open an existing entry, even if a link appeared after the check.
+    fs.writeFileSync(file, content, { flag: 'wx' });
+  }
   for (const { toolKey, files, skillCount } of plan) {
     const tool = toolKey && TOOLS[toolKey];
     if (tool) onStart(tool);

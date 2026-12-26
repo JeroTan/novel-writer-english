@@ -36,7 +36,7 @@ test('the packed Installer and Story Lookup work with production dependencies al
   }
   const files = fs.readdirSync(installed, { recursive: true, encoding: 'utf8' });
   assert.deepEqual(files.filter(file => file.endsWith('.ts')), [], 'TypeScript source in package');
-  for (const item of ['.agents', '.claude', '.old', 'test', 'dist/test']) {
+  for (const item of ['.agents', '.claude', '.old', 'test', 'dist/test', 'src/commands']) {
     assert.ok(!fs.existsSync(path.join(installed, item)), `Unexpected in package: ${item}`);
   }
 
@@ -48,21 +48,33 @@ test('the packed Installer and Story Lookup work with production dependencies al
     cwd,
     env: {
       ...process.env, TMPDIR: temp, TEMP: temp, TMP: temp,
-      NOVEL_WRITER_TOOLS: 'claude', NOVEL_WRITER_MCP: 'yes',
+      NOVEL_WRITER_TOOLS: 'claude,codex,antigravity,opencode,gemini', NOVEL_WRITER_MCP: 'yes',
       NOVEL_WRITER_CLEANUP: 'no', NOVEL_WRITER_CONFLICTS: 'skip',
     },
   });
-  for (const file of ['.claude/skills/novel-planner/SKILL.md', '.mcp.json', 'NOVEL_WORKFLOW.md']) {
+  for (const dir of ['.claude', '.agents', '.opencode', '.gemini']) {
+    const folder = path.join(cwd, dir);
+    assert.equal(fs.readdirSync(path.join(folder, 'skills')).length, 17, dir);
+    const plan = fs.readFileSync(path.join(folder, 'skills/novel-plan/SKILL.md'), 'utf8');
+    for (const file of ['information/guide/story-files.md', 'templates/specification/spec.md']) {
+      assert.ok(plan.includes(dir + '/' + file), dir);
+      assert.ok(fs.existsSync(path.join(folder, file)), file);
+    }
+  }
+  for (const file of [
+    '.mcp.json', '.codex/config.toml', '.agents/mcp_config.json', 'opencode.json', '.gemini/settings.json',
+    '.opencode/commands/novel-plan.md', '.gemini/commands/novel-plan.toml', 'NOVEL_WORKFLOW.md', 'AGENTS.md', 'CLAUDE.md',
+  ]) {
     assert.ok(fs.existsSync(path.join(cwd, file)), `Installer did not create ${file}`);
   }
 
-  fs.mkdirSync(path.join(cwd, 'stories', 'The Clockmaker'), { recursive: true });
+  fs.mkdirSync(path.join(cwd, 'novels', 'The Clockmaker'), { recursive: true });
   const client = new Client({ name: 'packaged-install', version: '1.0.0' });
   try {
     await client.connect(new StdioClientTransport({ command, args: [...args, 'mcp'], cwd }));
     const result = await client.callTool({ name: 'list_novels', arguments: {} });
     assert.deepEqual(result.structuredContent, {
-      ok: true, project: 'Author Project', storiesRoot: 'stories/', count: 1, novels: ['The Clockmaker'],
+      ok: true, project: 'Author Project', novelsRoot: 'novels/', count: 1, novels: ['The Clockmaker'],
     });
   } finally {
     await client.close();
