@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Updating a 1.x project takes two steps.** The Installer renames `stories/` to `novels/` when it finds a novel. Then run `novel-update-alignment` for each book. It shows the conversion, backs up originals after you confirm and leaves your chapters alone. Follow the [update guide](README.md#update-an-existing-project).
 - Four steps replace eight. Use `novel-specify` to organize your notes, `novel-plan` to make one Spec with a chapter checklist, `novel-writer` to write or record a chapter and `novel-editor` to review changes.
 - The [name tables](README.md#command-names) map all 1.6.0 commands and skills to the 17 Novel Skills, shared guides or retired steps.
-- The Installer replaces unchanged 1.6.0 files automatically. It asks about edits and backs up edited 1.6.0 files before replacing them. The interactive tidy-up now defaults to Yes. Unattended updates leave retired files in place by default.
+- The Installer updates workflow files you never edited without asking, including those from 1.4 and 1.5. It asks about files you changed and saves a copy before replacing them. The interactive tidy-up now defaults to Yes. Unattended updates leave retired files in place by default.
 - The Installer creates `AGENTS.md` and, for Claude Code, `CLAUDE.md` only when missing.
 
 ### Added
