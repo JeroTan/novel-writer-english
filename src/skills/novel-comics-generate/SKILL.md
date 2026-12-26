@@ -18,8 +18,8 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel or batch
 
 ## Steps
 
-1. Select unchecked pages within the requested range, or all unchecked pages in this Spec. Match each to its saved **Prompt** by comic chapter and page. If all are checked, report that and stop.
-2. Check the destination of each picture. If a file already exists, verify it belongs to this prompt before ticking it. If unsure, ask. Never replace an existing picture or count an earlier version as a new one.
+1. Check every tick in the requested range, or the whole Spec if no range is given. Verify the file at **Picture** before counting a page as done. If the picture is missing, name the page and offer to clear the tick or draw it again. Wait for the choice. If all pictures are verified and checked, report that and stop.
+2. For each unchecked page in range, match the comic chapter and page number to its current **Prompt**. Ignore earlier versions. Check the destination of each picture. If a file already exists, verify it belongs to this prompt, record its path in **Picture** and only then tick the page. If unsure, ask. Never replace an existing picture or count an earlier version as a new one.
 3. Show each remaining saved prompt in full in the reply, unless just shown during planning. For prompts alone or without an image tool, say they are ready to paste, leave those pages unchecked and go to Finish.
 4. Before making multiple pictures, state the number still needed and explain that each uses the author's image allowance. Wait for a yes unless this exact batch was just confirmed.
 5. For each page attach the matching sheet pictures as references for faces, costumes, props and places. Use the previous picture for a continuous scene when useful. If a reference is missing or the tool takes only text, say so and use the visual descriptions. Offer /novel-sheets for missing designs.
@@ -27,9 +27,9 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel or batch
 
 ## Save
 
-Save or copy the result to `./novels/[novel-name]/comics/chapter_0001/page_001.png`. Use four digits for the comic chapter and three for the page. Export a real PNG. For a pending revision use the new version named in the Spec, such as `page_001_v2.png`.
+Save or copy the result to `./novels/[novel-name]/comics/chapter_0001/page_001.png`. Use four digits for the comic chapter and three for the page. Export a real PNG. For a revision use the pending path in **Picture**, such as `page_001_v2.png`.
 
-Open the saved file and check the page against its prompt, references and neighbors. Only then record its path in the page section and tick that page in the same Spec. Show changes and get a yes before replacing any of the author's writing. If generation, copying or verification fails, keep the prompt and leave the page unchecked. Report the problem and preserve completed pages.
+Open the saved file and check the page against its prompt, references and neighbors. Only then record the verified path in **Picture** and tick that page in the same Spec. Show changes and get a yes before replacing any of the author's writing. If generation, copying or verification fails, keep the prompt and leave the page unchecked. Report the problem and preserve completed pages.
 
 ## Finish
 

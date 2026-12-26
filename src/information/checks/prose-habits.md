@@ -1,6 +1,6 @@
 # Prose habits to check while editing
 
-Use this on a passage the author wants to revise. Leave first drafts alone. Read the passage out loud with a little of what comes before and after. Where does the beat go dull? Where does the narrator stop sounding like this person?
+Check prose you write before saving it. Leave the author's own first drafts alone unless they ask for edits. Read the passage out loud with a little of what comes before and after. Where does the beat go dull? Where does the narrator stop sounding like this person?
 
 Check the author's writing style before suggesting a change. Keep purposeful repetitions, a character's evasions and the odd word that belongs to this voice. Use plain words where they do the job. Pick one name for the same thing unless a change in speaker or understanding earns another.
 

@@ -71,7 +71,7 @@ function skipEntry(error: WorkflowDataError, warnings?: string[]) {
 function warningSummary(warnings: string[]) {
   if (!warnings.length) return {};
   if (warnings.length <= 5) return { warnings };
-  return { warnings: [...warnings.slice(0, 5), `Skipped ${warnings.length - 5} more entries.`] };
+  return { warnings: [...warnings.slice(0, 5), `${warnings.length - 5} more warnings.`] };
 }
 
 function parseLevelTwoEntries(
@@ -272,6 +272,7 @@ const eventFields = {
   chapter: z.int(),
   description: journalText,
   storyTime: journalText.optional(),
+  flashback: z.boolean().optional(),
 };
 
 function journalFile<Kind extends string, Schema extends z.ZodType>(kind: Kind, schema: Schema) {
@@ -378,9 +379,13 @@ function readJournal<S extends z.ZodType>(projectRoot: string, filePath: string,
 }
 
 export function parseCharacterStates(projectRoot: string, storyRoot: string, warnings: string[] = []) {
+  return characterStatesFrom(characterJournal.read(projectRoot, storyRoot, warnings), warnings);
+}
+
+function characterStatesFrom(records: ReturnType<typeof characterJournal.read>, warnings: string[]) {
   const states = [];
-  for (const { name, entry, source } of characterJournal.read(projectRoot, storyRoot, warnings)) {
-    const events = entry.events.toSorted((a, b) => a.chapter - b.chapter);
+  for (const { name, entry, source } of records) {
+    const events = entry.events.filter(event => !event.flashback).sort((a, b) => a.chapter - b.chapter);
     const last = events.at(-1);
     if (!last) continue;
 
@@ -394,7 +399,12 @@ export function parseCharacterStates(projectRoot: string, storyRoot: string, war
       location = event.location ?? location;
       condition = event.condition ?? condition;
       for (const item of event.items ?? []) {
-        quantities.set(item.name, (quantities.get(item.name) ?? 0) + item.quantity);
+        const previous = quantities.get(item.name) ?? 0;
+        const total = previous + item.quantity;
+        if (previous >= 0 && total < 0) {
+          warnings.push(`${source.path}, ${name}: ${item.name} drops below zero in chapter ${event.chapter}.`);
+        }
+        quantities.set(item.name, total);
       }
       for (const change of event.relationships ?? []) relationships.set(change.with, change.now);
     }
@@ -959,6 +969,7 @@ export class StoryLibrary {
 
   validate(novel?: string) {
     const story = resolveStory(this.projectRoot, novel);
+    const warnings: string[] = [];
     const check = (relativePath: string, parse: () => unknown[]) => {
       const file = path.basename(relativePath);
       if (!fs.existsSync(path.join(story.storyRoot, 'knowledge', relativePath))) return { file, status: 'missing' };
@@ -975,8 +986,13 @@ export class StoryLibrary {
       check('locations.md', () => parseSettings(this.projectRoot, story.storyRoot)),
       check('glossary.md', () => parseGlossary(this.projectRoot, story.storyRoot)),
       check('strategies.md', () => parseStrategies(this.projectRoot, story.storyRoot)),
-      ...validationJournals.map(journal => check(journal.file, () => journal.read(this.projectRoot, story.storyRoot))),
+      ...validationJournals.map(journal => check(journal.file, () => {
+        if (journal.kind !== 'character') return journal.read(this.projectRoot, story.storyRoot);
+        const records = journal.read(this.projectRoot, story.storyRoot);
+        characterStatesFrom(records, warnings);
+        return records;
+      })),
     ];
-    return { novel: story.novel, valid: checks.every(check => check.status !== 'invalid'), checks };
+    return { novel: story.novel, valid: checks.every(check => check.status !== 'invalid'), checks, ...warningSummary(warnings) };
   }
 }

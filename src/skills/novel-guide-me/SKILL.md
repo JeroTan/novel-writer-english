@@ -1,16 +1,16 @@
 ---
 name: novel-guide-me
-description: "Answer questions about the workflow or a novel. Use when the author asks what to do next, how to draft, what happened when, who trusts whom, what someone carries, or for a chapter illustration prompt. Not for developing ideas or changing the manuscript."
+description: "Answer questions about the workflow, craft or a novel and make chapter illustrations. Use when the author asks what to do next, how to draft, what happened when, who trusts whom, what someone carries, or for a chapter picture or prompt. Not for developing ideas or changing the manuscript."
 argument-hint: "[Optional: question, novel, chapter or scene to illustrate]"
 ---
 
 # Answer a question about the novel
 
-Give the answer first and show where it comes from. Work in chat only. Leave files untouched.
+Give the answer first and show where it comes from. Leave all files untouched unless the author asks to save a chapter illustration prompt or make the picture.
 
 ## Read
 
-For a general how-to, go straight to the relevant guide. For a question about a project, identify `./novels/[novel-name]/`, including `untitled`. If several novels fit, ask which one.
+For a general how-to, go straight to the relevant guide. For a craft question, open the matching guide in `[user_agent]/information/writing/`. For genre, start with `[user_agent]/information/genre/finding-your-genre.md`. For a question about a project, identify `./novels/[novel-name]/`, including `untitled`. If several novels fit, ask which one.
 
 Prefer Story Lookup (`novel-writer`) for focused reads. Use `list_novels` to distinguish projects and `list_chapters` to locate chapters. Without it, read the files directly and search `./novels/[novel-name]/content/` at every depth. Check the passages that support the answer.
 
@@ -20,7 +20,7 @@ Prefer Story Lookup (`novel-writer`) for focused reads. Use `list_novels` to dis
 
 Read `[user_agent]/information/guide/workflow.md`. For a blank page or a stalled chapter, try `[user_agent]/information/guide/getting-started.md`.
 
-Check for a working title and genre in `./novels/[novel-name]/specification/premise.md` and related drafts in `./draft/`. Find the Spec covering the requested chapters in `./novels/[novel-name]/specification/`, including numbered batches from the same date. Compare the checklist with chapters on disk. Flag both missing chapters with checked boxes and existing chapters with unchecked boxes.
+Check for a working title and genre in `./novels/[novel-name]/specification/premise.md` and related drafts in `./draft/`. Find the Spec covering the requested chapters in `./novels/[novel-name]/specification/`, including numbered batches from the same date. Compare the checklist with chapters on disk. Flag missing chapters with checked boxes. Check written chapters for Journal events by chapter number. If a written chapter has no events or its box is unchecked, offer **Record** in /novel-writer to bring the records up to date without touching the text.
 
 Use the workflow guide to recommend the next step that fits the evidence. For example, “Chapters 1 and 2 are written. Chapter 3 is still a draft, and the Spec covers it. Shall I use /novel-writer to expand it?”
 
@@ -32,20 +32,23 @@ For manual drafting, explain that chapter drafts go in `./draft/chapters/`. Pref
 
 ### What does the story establish?
 
-Respect the requested chapter cutoff. Use `[user_agent]/information/guide/story-files.md` to find the relevant Knowledge and interpret the Journal in `./novels/[novel-name]/knowledge/journal/`. For events, use `search_journal` by name, chapter or kind. Follow all matching pages and mention skipped records.
+Respect the requested chapter cutoff. Use `[user_agent]/information/guide/story-files.md` to find the relevant Knowledge and interpret the Journal in `./novels/[novel-name]/knowledge/journal/`. For events, use `search_journal` by name, chapter or kind. Follow all matching pages and mention warnings. For a character's state through a given chapter, skip events with `flashback: true`. Keep them for questions about the past.
 
-- **Characters.** Use `character_states` for current possessions, location and condition. For an earlier chapter or a manual lookup, follow the story files guide to total items and find the last known state in `character-journal.json` through that chapter.
+- **Characters.** Use `character_states` for current possessions, location and condition. For an earlier chapter or a manual lookup, follow the story files guide to total items and find the last known state in `character-journal.json` through that chapter. Flag negative totals. Use the last present-day event for the chapter number. If there is none, say the present state is unknown.
 - **Relationships.** Follow `[user_agent]/information/guide/relationships.md`. Explain each side of the bond, what changed it and where their goals or loyalties could clash.
 - **Timeline.** Follow `[user_agent]/information/guide/timeline.md`. Summarize events by `storyTime` and clues in the text. Check elapsed time, travel, ages and simultaneous events. Keep record timestamps out of the chronology.
 - **Places and plot.** Use `location-journal.json` for who was present and what changed there. Trace a thread in `plot-journal.json` from planting through hints to any payoff. For an earlier point, infer open or resolved from events up to then, even if the current status differs.
 - **Facts and abilities.** Check the relevant profile, setting, glossary entry or world rule. Use `list_of_strategies` or `./novels/[novel-name]/knowledge/strategies.md` for tactics, limits and costs.
-- **Consistency or `--check`.** Use `validate_story_files` if available. Otherwise check Knowledge against its templates and parse the three Journal files against the story files guide. Use `[user_agent]/information/checks/consistency.md` to compare names, titles and facts with the requested chapter or the latest one. Report missing files separately from errors.
+- **Consistency.** Use `validate_story_files` if available. Otherwise check Knowledge against its templates and parse the three Journal files against the story files guide. Use `[user_agent]/information/checks/consistency.md` to compare names, titles and facts with the requested chapter or the latest one. Report missing files separately from errors.
 
 Cite the chapter or file. Separate events on the page from plans and inferences. If evidence is missing, say what remains unknown. If accounts disagree, show both briefly, ask which holds and continue with the rest.
 
-### Illustration prompt
+### Chapter illustrations
 
-Use `[user_agent]/information/pictures/illustration-prompt.md` for the chosen moment or chapter. Give the placement cue and a self-contained prompt in chat. Keep proposed visual details distinct from established ones.
+1. Use `[user_agent]/information/pictures/illustration-prompt.md` for the chosen moment or chapter. Show the placement cue and each full prompt in chat. Distinguish proposed details from established ones. For a prompt in chat alone, stop here.
+2. To save a prompt or make a picture, save the full prompt in `./novels/[novel-name]/assets/illustrations/`, for example as `chapter_00003_altar.md`. Choose a free name for both files. Never overwrite either one.
+3. For a saved prompt alone or without an image tool, say the prompt is ready to paste and stop. Before making more than one picture, state the count, explain that each uses the author's image allowance and wait for a yes.
+4. Generate with the relevant reference pictures when supported. Save each picture beside its prompt with the same base name and actual image extension. Open it and check the moment and identifying details against the chapter. Report the saved paths and any missing or unverified pictures.
 
 ## Finish
 

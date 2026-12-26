@@ -1,6 +1,6 @@
 # Strategies
 
-> Keep this title and use one unique `## Name` heading per strategy. Include `- **Used by**: value`, `- **What it does**: value` and `- **Limit or cost**: value`. Omit **Could be used for** and **Used in** when they have no entries.
+> Keep this title and use one unique `## Name` heading per strategy. Include `- **Used by**: value`, `- **What it does**: value` and `- **Limit or cost**: value`. Omit **Could be used for** and **Used in** when they have no entries. Put any extra detail in prose under the same heading.
 
 ## [Strategy name 1]
 

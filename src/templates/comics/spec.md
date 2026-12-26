@@ -18,6 +18,7 @@
 - **Dialogue and bubbles**: [Exact lines by speaker, captions, bubble order and placement, pauses or deliberate silence]
 - **Layout**: [Panel sizes, reading order, framing and space for a pause or page turn]
 - **Continuity out**: [Where everyone ends up, what changed hands and any unfinished line or action]
+- **Picture**: [Verified path or pending revision path. Leave blank until there is one.]
 
 ### Prompt
 

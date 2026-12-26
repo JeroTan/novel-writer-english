@@ -10,7 +10,7 @@ Follow what interests the author. Help them see what a choice would change. The 
 
 ## Read
 
-Start with the author's words. No files are needed for a new idea. For a blank page, try `[user_agent]/information/guide/getting-started.md`.
+Start with the author's words. No files are needed for a new idea. For a craft question, open the matching guide in `[user_agent]/information/writing/`. For a blank page, try `[user_agent]/information/guide/getting-started.md`.
 
 For an existing story, ask which novel if unclear. Work in `./novels/[novel-name]/`. Check only the relevant parts of `specification/premise.md`, chapter Specs, Knowledge, Journal and chapters. Prefer Story Lookup for focused reads when available or read the files directly. Look up established facts before asking about them.
 
@@ -48,7 +48,7 @@ Say what you covered. Lead with issues that affect later scenes, cite chapter an
 
 Write nothing without a yes. An answer to a story question isn't permission to save it. Show the proposed wording, destination and any changes to existing writing. Ask what to keep.
 
-On agreement, use `[user_agent]/information/guide/story-files.md` for templates, file locations and title changes. Put chosen possibilities in Premise Notes as bullets and settled facts in the file that owns them. If needed, start the Premise in `untitled` for a story without a title. Keep unchosen ideas and unresolved answers out. Run `validate_story_files` after Knowledge changes when available.
+On agreement, use `[user_agent]/information/guide/story-files.md` for templates, file locations and title changes. Put chosen possibilities in Premise Notes as bullets and settled facts in the file that owns them. For a new story without a title, follow the guide to choose a free `untitled` folder for the Premise. Keep unchosen ideas and unresolved answers out. Run `validate_story_files` after Knowledge changes when available.
 
 ## Finish
 

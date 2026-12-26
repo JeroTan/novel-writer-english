@@ -1,10 +1,10 @@
 # Plan a comic page or scroll
 
-Read the [comics Spec](../../templates/comics/spec.md), the source passages if adapting, and the relevant sheets. A comic chapter can split, combine or reorder novel scenes. Identify the source for each page or mark it original. Explain any added visual bridge in the adaptation notes. Keep story facts, motives and the order in which the audience learns a secret intact unless the author chooses a change.
+Read the matching Spec in `./novels/[novel-name]/comics/` ([Spec format](../../templates/comics/spec.md)), the source passages if adapting, and the relevant sheets. A comic chapter can split, combine or reorder novel scenes. Identify the source for each page or mark it original. Explain any added visual bridge in the adaptation notes. Keep story facts, motives and the order in which the audience learns a secret intact unless the author chooses a change.
 
 ## Give the page one job
 
-Name the change the reader should feel by the end. Break it into a visible action and response. Turn an internal thought into a glance, a repeated object, a shift of light, a symbolic background or a short caption. Add a beat or page if a handoff, turn or reaction would otherwise disappear.
+Name the change the reader should feel by the end. Use the [illustration guide](illustration-prompt.md) to stage a key panel and set its mood. Break it into a visible action and response. Turn an internal thought into a glance, a repeated object, a shift of light, a symbolic background or a short caption. Add a beat or page if a handoff, turn or reaction would otherwise disappear.
 
 - **Vertical scroll.** Plan the sequence top to bottom at phone width before splitting it into image units. Space between panels controls time. Keep an exchange close together. Give a fall room to travel. Put a reveal beyond the gap the reader has to scroll through. Check silhouette and lettering at small size.
 - **Printed or fixed pages.** Establish reading direction. Use the panel grid, gaze and bubble order to lead the eye. Let a question land before a page turn and give the answer room on the next page.
@@ -30,4 +30,4 @@ In the Spec's prompt block give the format, dimensions, reading order, page purp
 
 > Draw one narrow vertical strip in black ink with a single red accent. Match the courier and station sheets. Show why the courier misses a warning as the train pulls away. Continue from the previous page with the courier on the left, just inside the carriage, facing out through the closing doors. She holds a red envelope in her right hand. Top panel, wide view along the wet platform. A porter at the far end cups his mouth. Put “Wrong train!” in a small upper-right bubble with the tail toward him. A rush of steam fills the gap. Middle panel, close on her smiling at her reflection in the door glass. Bottom panel, wide view from outside as the train pulls away. She waves with her left hand behind the glass. Keep the red envelope visible in her right. No other lettering.
 
-Before generating or revising, compare both neighboring pages and the [character](character.md), [NPC](npc.md), [object](object.md) and [setting](setting.md) sheets in use. Check the resulting picture for legible lines, correct hands, poses, placement and a clear next beat.
+Before generating or revising, compare both neighboring pages with the sheets in `./novels/[novel-name]/comics/sheets/`. For design details, see the [character](character.md), [NPC](npc.md), [object](object.md) and [setting](setting.md) guides. Check the resulting picture for legible lines, correct hands, poses, placement and a clear next beat.

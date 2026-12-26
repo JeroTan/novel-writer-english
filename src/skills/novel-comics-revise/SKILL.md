@@ -26,12 +26,12 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel, page or
 
 ## Save
 
-- **Page.** Update the **Prompt** and affected fields in its Spec section. Keep the previous picture path. Note the new target, for example `comics/chapter_0001/page_001_v2.png`, and clear that page's tick until the new picture exists.
+- **Page.** Keep the previous prompt in full with its picture path in that page section under a version label such as `### Version 1`. Put only the current prompt under `### Prompt`. Update affected fields and set **Picture** to the pending path, for example `comics/chapter_0001/page_001_v2.png`. Clear the tick until the new picture is verified.
 - **Sheet.** Save a new prompt beside the original, for example `comics/sheets/characters/mara_sheet_v2.md`. Preserve existing metadata and refresh the update date if present. In the relevant Spec update **Needed sheets** and affected references. Mark the new picture as pending. Keep earlier sheets.
 
 Show the full saved prompt in the reply. For prompts alone or without an image tool, say the prompt is ready to paste and go to Finish. Before making multiple pictures, state the count, explain that each uses the author's image allowance and wait for a yes.
 
-Generate with the previous picture and matching sheets as references when supported. Save or copy the result to the new page path or beside the new sheet prompt with its base name and actual image extension. Open the saved picture and check the correction and unchanged details. Only then link it in the Spec if present and tick a revised page. If no new file can be verified, report that and leave the revision pending.
+Generate with the previous picture and matching sheets as references when supported. Save or copy the result to the new page path or beside the new sheet prompt with its base name and actual image extension. Open the saved picture and check the correction and unchanged details. Only then record the verified path in **Picture** and tick a revised page, or link the sheet in **Needed sheets** if present. If no new file can be verified, report that and leave the revision pending.
 
 ## Finish
 

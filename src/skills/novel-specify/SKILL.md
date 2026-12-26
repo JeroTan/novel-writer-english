@@ -10,7 +10,7 @@ Take whatever the author has, in any order and over as many messages as they lik
 
 ## Read
 
-Use `[user_agent]/information/guide/story-files.md` for file locations, templates and title changes. Check `./novels/[novel-name]/` first. Ask which novel if unclear. For a new story without a title, use `untitled`. Never merge it with another untitled novel.
+Use `[user_agent]/information/guide/story-files.md` for file locations, templates and title changes. Check `./novels/[novel-name]/` first. Ask which novel if unclear. For a new story without a title, follow the guide to choose a free `untitled` folder.
 
 Read `./novels/[novel-name]/specification/premise.md` if present and just the entries the new material touches. Prefer Story Lookup for focused reads when available, or read the files under `knowledge/` directly.
 
@@ -22,6 +22,7 @@ As each message arrives, separate settled details from possibilities. If two det
 
 Offer help where it fits.
 
+- For a detail or promise left hanging, use `[user_agent]/information/checks/forgotten-elements.md`.
 - For a missing name or title, offer choices from `[user_agent]/information/writing/namecraft.md`.
 - For a character's motives, use `[user_agent]/information/writing/character-depth.md`. Suggest /novel-authentic-voice to develop how they speak.
 - For clever wins, offer to record Strategies. Ask what the character can do and where it stops working. For a surprise turn, use `[user_agent]/information/writing/reversal-techniques.md`.
@@ -31,9 +32,9 @@ Offer help where it fits.
 
 Create the Premise from `[user_agent]/templates/specification/premise.md` on the first story input. Update it in place thereafter. Preserve the year started and refresh the last update. Follow the guide's title change procedure even when naming an untitled novel. Show changes to existing writing and get a yes before replacing it.
 
-Keep the logline to one sentence and the core premise to the central choice, conflict and stakes. Put genre under Theme. Use Notes bullets for scene ideas and open questions. If the author supplies a full scene, offer to keep the wording intact in `./draft/` with /novel-drafter. Keep suggestions out until the author chooses them.
+Keep the logline to one sentence and the core premise to the central choice, conflict and stakes. Put genre under Theme. Use Notes bullets for scene ideas and open questions. For a full scene, outline or chapter notes, offer **Keep as is** in /novel-drafter. On a yes, link the verified draft from Premise Notes. Keep suggestions out until the author chooses them.
 
-Create other files only when there's material for them. Use the guide's file map and linked templates for `./novels/[novel-name]/knowledge/`. Split a single thought across entries when needed. “Len whispers in the tower because the bells wake the dead” gives Len a voice cue, the tower a hazard and the world a rule. Put writing principles in `writing-style.md`. Preserve exact names, headings, required fields and existing detail. Run `validate_story_files` after Knowledge changes when available.
+Create other files only when there's material for them. Use the guide's file map and linked templates for `./novels/[novel-name]/knowledge/`. Split a single thought across entries when needed. “Len whispers in the tower because the bells wake the dead” gives Len a voice cue, the tower a hazard and the world a rule. Put writing principles in `writing-style.md`. Preserve exact names, headings, required fields and existing detail. Follow the guide's rule for unsettled fields. Run `validate_story_files` after Knowledge changes when available.
 
 When publication details come up, create `./novels/[novel-name]/meta.json` from `[user_agent]/templates/meta.json` if missing. Fill in known details, preserving existing values and types. Leave unknowns open.
 

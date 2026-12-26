@@ -1,12 +1,14 @@
 # Story files
 
-Work in `./novels/[novel-name]/`. If more than one novel fits, ask which one. Use `untitled` until there is a title. Check for an existing novel before creating a folder. Keep source drafts in `./draft/` at the project root.
+Work in `./novels/[novel-name]/`. If more than one novel fits, ask which one. Check for an existing novel before creating a folder. For a new story without a title, use `untitled`. If taken, try `untitled-2`, `untitled-3` and so on. Keep source drafts in `./draft/` at the project root.
 
 The links below open templates. Write in the novel's own files. Create only the files needed. Preserve existing detail, headings and field names. Show proposed changes to the author's writing and get a yes before replacing it.
 
+Omit optional fields until they are settled. In a required text field, write `[TBD]` instead of guessing.
+
 ## Where each fact goes
 
-| In the novel | Contents |
+| File or folder | Contents |
 | --- | --- |
 | [specification/premise.md](../../templates/specification/premise.md) | Title, description, year started, last update, logline, core premise, theme including genre, and brief bullet notes for ideas and open questions. |
 | [Chapter Spec](../../templates/specification/spec.md) in `specification/` | One batch of chapters with dates, scope, optional arc goals, a checklist and each chapter's pacing tag, summary, flow, Strategy if relevant and continuity notes. Tick each chapter when written. |
@@ -18,11 +20,12 @@ The links below open templates. Write in the novel's own files. Create only the 
 | [knowledge/strategies.md](../../templates/knowledge/strategies.md) | A technique or ability, who uses it, what it does and its limit or cost. Separate possible uses from actual uses. |
 | [knowledge/writing-style.md](../../templates/knowledge/writing-style.md) | The author's voice, pacing, promises to readers, taboos, limits and examples. |
 | `knowledge/journal/` | Changes that actually occur on the page. Use the three files below. |
+| `./draft/contents/` at the project root | Outlines for future chapters, arcs and sagas. Read these when planning. |
 | `content/` | Written chapters. Keep existing numbering and search inside saga, arc and other subfolders. |
 | [Comics Spec](../../templates/comics/spec.md) in `comics/` | Adaptation or original story, page checklist, continuity, beats, lettering, layout and prompts. Tick each page when its picture exists. |
 | `comics/sheets/` | Reference prompts and pictures grouped under `characters/`, `npc/`, `objects/` and `settings/`. |
 | `comics/chapter_0001/` | Page pictures such as `page_001.png`. Keep revisions beside the original as `page_001_v2.png`, `page_001_v3.png` and so on. |
-| `assets/` | Cover prompt and picture. |
+| `assets/` | Cover prompt and picture. Keep chapter illustration prompts and pictures together in `assets/illustrations/`. |
 | [meta.json](../../templates/meta.json) | Publication details when they come up. |
 
 Name a new Spec `spec-YYYY-MM-DD.md` in its own folder. For another batch on the same date append `-2`, `-3` and so on before `.md`. For a change to the same batch, update its existing Spec.
@@ -31,8 +34,9 @@ Name a new Spec `spec-YYYY-MM-DD.md` in its own folder. For another batch on the
 
 1. Confirm the target novel, new display title and folder name. Follow the project's naming convention. For a new name, use a short lowercase name with hyphens between words. Keep it a single folder directly under `./novels/`.
 2. Before writing, check the destination, including links. If a different destination name already exists, stop. Never merge folders. If the name stays the same, leave the folder in place.
-3. Find local paths and links that point to the old folder, including references outside it. Prepare the Premise title and last update, the `title` in `meta.json` if present, the folder rename and all affected path changes together. Show the changes. Leave occurrences of the title in story prose alone.
-4. After a yes, apply the whole change and verify the folder, titles and links. If any part fails, restore the previous state from the originals and report anything still out of place.
+3. Find live project paths and links to the old folder, including those outside it. Skip `.novel-writer-backup/`, version control data and dependencies. Prepare the Premise title and last update, the `title` in `meta.json` if present, the folder rename and all affected path changes together. Show the changes. Leave occurrences of the title in story prose alone.
+4. After a yes, keep exact copies of every file you will change until verification is complete. Check the destination again just before moving the folder. Stop if it is taken.
+5. Apply only the changes shown. Verify the folder, titles and links. If any part fails, restore the previous state from the originals and report anything still out of place.
 
 ## Write the Journal
 
@@ -44,13 +48,19 @@ Record one event per distinct change for that name. Combine details of the same 
 - `chapter` is the integer chapter number. Write `3` for chapter 00003.
 - `description` is a short string in present tense naming the actor, action and result.
 
-Add `storyTime` as a string when the text establishes a time in the story. Keep a relative time like “Day 2, dusk” if that is all the text gives. Omit unknown optional fields. Keep the fields shown for each kind below. Order events by chapter number, then by their occurrence on the page within that chapter, even for a flashback.
+Add `storyTime` as a string when the text establishes a time in the story. Keep a relative time like “Day 2, dusk” if that is all the text gives. Order events by chapter number, then by their occurrence on the page within that chapter.
+
+In all three files, set the optional boolean `flashback` to `true` when an event shows an earlier time. Keep it in reading order with its own place and `storyTime` where known. For a character's current state, skip flashbacks entirely. Use the chapter of the last present-day event. With only flashbacks, there is no current state.
 
 In chapter 3 at dusk on day 2, Ilya shows Mara where he hid a dagger in the Old Chapel. She takes it out of the recess under the altar, leaving the recess empty and nicking her left hand. She no longer trusts him with the key. Why did he hide a weapon there?
 
 ### [character-journal.json](../../templates/knowledge/journal/character-journal.json)
 
-`location` and `condition` are optional strings. Record gains and losses in `items` as objects with a name and a nonzero integer change in quantity. Use a negative quantity for an item spent, dropped or given away. For a transfer, record the matching gain for the recipient. In `relationships`, give the other person's name in `with` and the new state from this character's side in `now`. Both are strings.
+`location` and `condition` are optional strings. Record gains and losses in `items` as objects with a name and a nonzero integer change in quantity. Use a negative quantity for an item spent, dropped or given away. For a transfer, record the matching gain for the recipient.
+
+When the text first shows something a character already owns, enter it once as a gain in that chapter, before any loss. Say in the description that they already had it. If the amount is unknown, describe it there and leave it out of `items`.
+
+In `relationships`, give the other person's name in `with` and the new state from this character's side in `now`. Both are strings.
 
 ```json
 {
@@ -71,7 +81,7 @@ In chapter 3 at dusk on day 2, Ilya shows Mara where he hid a dagger in the Old 
 }
 ```
 
-To answer what someone carries, sum quantities by exact item name through the requested chapter. Show only positive totals. Use the last stated location, condition and state for each relationship separately. An omitted field leaves the earlier value in effect.
+To answer what someone carries, sum quantities by exact item name through the requested chapter. Show only positive totals. If a total drops below zero, flag the file, character, item and chapter. Use the last stated `storyTime`, location, condition and state for each relationship separately. An omitted field leaves the earlier value in effect.
 
 ### [location-journal.json](../../templates/knowledge/journal/location-journal.json)
 
@@ -117,6 +127,8 @@ Give every plot event a `type`. Use `planted` to introduce a promise, `hint` to 
 
 ## Refresh a chapter
 
-Read and parse all three files before changing any. If one is unreadable, preserve it and report the problem. For a rewrite or edit, work on copies. Remove that chapter's events from **every** entry in all three files, then insert events from the full revised chapter in order. This includes changes that survived the edit. Keep all other chapters intact.
+Read and parse all three files before changing any. If one is unreadable, preserve it and report the problem. Work on copies. Compare that chapter's events in all three files with the full text, including any proposed edits. Keep each event the text still supports exactly as written, including its wording, `timestamp` and `storyTime`. Add new events in reading order. Leave other chapters intact.
+
+Change or remove only events the text no longer supports. If a detail has no clear match, keep it and flag it for the author. Include removals and material changes when asking the author to confirm the edit or record update.
 
 Recheck affected plot statuses against the complete remaining sequence. Removing the only payoff can reopen a thread. Flag later events that now lack a cause. Compare the resulting state with Knowledge and correct affected facts without erasing unrelated detail. Check that the JSON parses, then run `validate_story_files` when Story Lookup is available. Report gaps and errors by file, name and field.

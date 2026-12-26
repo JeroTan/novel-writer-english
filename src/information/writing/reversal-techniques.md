@@ -1,6 +1,6 @@
 # Make a reversal feel fair
 
-Use this when the pleasure of a scene lies in spotting a move. A contest can be a trial, bargain, chase, fight, social trap, puzzle or game. Start from the author's idea for the turn. A [Strategy](../../templates/knowledge/strategies.md) can also drive a scene without a surprise.
+Use this when the pleasure of a scene lies in spotting a move. A contest can be a trial, bargain, chase, fight, social trap, puzzle or game. Start from the author's idea for the turn. A Strategy can also drive a scene without a surprise. Check `./novels/[novel-name]/knowledge/strategies.md` ([Strategy format](../../templates/knowledge/strategies.md)).
 
 ## Who could pull this off?
 
@@ -27,5 +27,6 @@ Let the reader learn the rules through pressure. Show a failed play, a correctio
 - Would the opponent spot an obvious counter? Give them a reason to miss it or make the plan survive it.
 - Does the tactic fit established abilities, terms, resources and world rules?
 - Did the result change the options, resources or balance of power? Who pays, loses face, acquires a debt or gains a new enemy?
+- What does the win change between people, or for the person who won?
 
 Keep reusable abilities and their limits in Knowledge. Put the intended contest in the chapter Spec and its actual consequences in the [Journal](../guide/story-files.md).

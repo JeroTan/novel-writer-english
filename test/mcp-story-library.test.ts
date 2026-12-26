@@ -89,7 +89,7 @@ Mara confronts Hale in the archive.
       {
         timestamp: '2026-12-26T10:00:00Z', chapter: 1, description: 'Buys supplies.',
         location: 'Brass Market', condition: 'Well',
-        items: [{ name: 'Coin', quantity: 3 }, { name: 'Map', quantity: 1 }],
+        items: [{ name: 'Coin', quantity: 3 }, { name: 'Map', quantity: 1 }, { name: 'Match', quantity: 1 }],
         relationships: [{ with: 'Inspector Hale', now: 'Strangers' }, { with: 'Ilya', now: 'Friends' }],
       },
       {
@@ -699,6 +699,76 @@ test('Story Lookup computes the same current state for character and item search
   assert.equal(JSON.parse(resultText(spent)).error, 'NOT_FOUND');
 });
 
+test('Story Lookup keeps flashbacks in all three Journals but out of present character states', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge', 'journal');
+  const past = {
+    timestamp: '2026-12-26T11:00:00Z', chapter: 4, storyTime: 'Ten years earlier',
+    description: 'Mara gives Hale the key.', flashback: true,
+  };
+  const memory = {
+    ...past, location: 'Docks', condition: 'Well', items: [{ name: 'Key', quantity: -1 }],
+    relationships: [{ with: 'Hale', now: 'Friends' }],
+  };
+  const present = {
+    timestamp: '2026-12-26T10:00:00Z', chapter: 3, storyTime: 'Dusk', flashback: false,
+    description: 'Mara still has the key.', location: 'Market', condition: 'Bruised',
+    items: [{ name: 'Key', quantity: 1 }], relationships: [{ with: 'Hale', now: 'Rivals' }],
+  };
+  fs.writeFileSync(path.join(folder, 'character-journal.json'), JSON.stringify({
+    Mara: { events: [present, memory] }, Hale: { events: [past] },
+  }));
+  fs.writeFileSync(path.join(folder, 'location-journal.json'), JSON.stringify({ Docks: { events: [past] } }));
+  fs.writeFileSync(path.join(folder, 'plot-journal.json'), JSON.stringify({
+    Key: { status: 'open', events: [{ ...past, type: 'hint' }] },
+  }));
+  const search = await client.callTool({ name: 'search_journal', arguments: { chapter: 4 } });
+  const { events } = JSON.parse(resultText(search));
+  assert.deepEqual(events.map((e: typeof past) => e.flashback), [true, true, true, true]);
+  assert.equal(events[0].location, 'Docks');
+  assert.equal(events[0].storyTime, past.storyTime);
+  const result = await client.callTool({ name: 'character_states', arguments: { query: 'Hale' } });
+  const { states, warnings } = JSON.parse(resultText(result));
+  assert.equal(warnings, undefined);
+  assert.equal(states.length, 1);
+  assert.equal(states[0].name, 'Mara');
+  assert.deepEqual(states[0].currentStatus, {
+    chapter: 3, timestamp: present.timestamp, storyTime: 'Dusk', location: 'Market', condition: 'Bruised',
+    items: present.items,
+  });
+  assert.deepEqual(states[0].relationships, present.relationships);
+  const report = await client.callTool({ name: 'validate_story_files', arguments: {} });
+  assert.equal(JSON.parse(resultText(report)).valid, true, resultText(report));
+});
+
+test('Story Lookup warns when an item total goes below zero even if it recovers later', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const file = path.join(root, 'novels', 'clockwork-city', 'knowledge', 'journal', 'character-journal.json');
+  const event = { timestamp: '2026-12-26T10:00:00Z', chapter: 1 };
+  fs.writeFileSync(file, JSON.stringify({ Mara: { events: [
+    { ...event, chapter: 2, description: 'Finds two coins.', items: [{ name: 'Coin', quantity: 2 }] },
+    { ...event, description: 'Already has one coin.', items: [{ name: 'Coin', quantity: 1 }] },
+    { ...event, description: 'Pays two coins.', items: [{ name: 'Coin', quantity: -2 }] },
+  ] } }));
+  const result = await client.callTool({ name: 'character_states', arguments: { query: 'Mara' } });
+  const { states, warnings } = JSON.parse(resultText(result));
+  assert.deepEqual(states[0].currentStatus.items, [{ name: 'Coin', quantity: 1 }]);
+  assert.match(warnings[0], /character-journal\.json.*Mara.*Coin.*chapter 1/);
+  const report = await client.callTool({ name: 'validate_story_files', arguments: {} });
+  assert.deepEqual(JSON.parse(resultText(report)).warnings, warnings);
+});
+
+test('Story Lookup accepts [TBD] in required Knowledge fields', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge');
+  for (const file of ['character-profiles.md', 'locations.md', 'glossary.md', 'strategies.md']) {
+    const source = path.join(folder, file);
+    fs.writeFileSync(source, fs.readFileSync(source, 'utf8').replace(/^(- \*\*.+?\*\*: ).+$/gm, '$1[TBD]'));
+  }
+  const report = await client.callTool({ name: 'validate_story_files', arguments: {} });
+  assert.equal(JSON.parse(resultText(report)).valid, true, resultText(report));
+});
+
 test('Story Lookup requires a Journal filter and pages matching events across all three kinds', async t => {
   const { client } = await connectStoryLookup(t);
   const search = (args: Record<string, unknown>) => client.callTool({ name: 'search_journal', arguments: args });
@@ -799,6 +869,7 @@ test('Story Lookup reports wrong types, missing fields and unknown Journal field
     ['character', { events: [event], inventory: [] }, 'inventory'],
     ['character', { events: [{ ...event, timestamp: 'dusk' }] }, 'events[0].timestamp'],
     ['character', { events: [{ ...event, chapter: 1.5 }] }, 'events[0].chapter'],
+    ['character', { events: [{ ...event, flashback: 'true' }] }, 'events[0].flashback'],
     ['character', { events: [{ ...event, description: ' ' }] }, 'events[0].description'],
     ['character', { events: [{ ...event, items: [{ name: 'Key', quantity: 0 }] }] }, 'events[0].items[0].quantity'],
     ['character', { events: [{ ...event, items: [{ name: 'Key', quantity: 1, cost: 2 }] }] }, 'events[0].items[0].cost'],
@@ -990,5 +1061,5 @@ test('Warnings remain short and visible when a search matches only skipped entri
   assert.deepEqual(strategies, []);
   assert.equal(warnings.length, 6);
   assert.match(warnings[0], /Trick 1.*strategies\.md.*What it does/);
-  assert.equal(warnings.at(-1), 'Skipped 2 more entries.');
+  assert.equal(warnings.at(-1), '2 more warnings.');
 });

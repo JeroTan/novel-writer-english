@@ -14,7 +14,7 @@ One person is trying to learn whether the other wants them to stay. The answer c
 
 ## Who is talking?
 
-Check [voice notes](../../templates/knowledge/character-voices.md) for vocabulary, idioms, sentence length, pauses and habits under pressure. Try the same news with a superior and with a sibling. Give speakers different ways of handling trouble. One calculates the odds while the other looks for someone to blame.
+Check `./novels/[novel-name]/knowledge/character-voices.md` ([voice notes format](../../templates/knowledge/character-voices.md)) for vocabulary, idioms, sentence length, pauses and habits under pressure. Try the same news with a superior and with a sibling. Give speakers different ways of handling trouble. One calculates the odds while the other looks for someone to blame.
 
 - In a conversational voice, let speech and nearby thoughts share the character's contractions, slang, swearing or dry humor. Starting with “And” or “But” can catch a natural restart.
 - In sparse dialogue, let a concrete question carry a second meaning. Leave space for the reader to supply the answer.

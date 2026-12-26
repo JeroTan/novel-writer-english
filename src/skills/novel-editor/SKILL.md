@@ -14,7 +14,7 @@ For pasted text, work in chat. For a file, ask which novel or chapter if unclear
 
 Read the chapter with line numbers. Respect a requested line range. Choose references to suit the passage and honor any limits the author gives. Use `[user_agent]/information/guide/story-files.md` for file locations, title changes and Journal refreshes.
 
-- For story context, check `./novels/[novel-name]/specification/premise.md`, the matching Spec section, the previous ending and relevant Knowledge and Journal entries. Prefer focused Story Lookup reads or read directly under `./novels/[novel-name]/knowledge/`. Check neighboring chapters when a change carries over. Treat all other chapters as read-only.
+- For story context, check `./novels/[novel-name]/specification/premise.md`, the matching Spec section if present, the previous ending and relevant Knowledge and Journal entries. Prefer focused Story Lookup reads or read directly under `./novels/[novel-name]/knowledge/`. Check neighboring chapters when a change carries over. Treat all other chapters as read-only.
 - Use `[user_agent]/information/checks/consistency.md` for story checks and `[user_agent]/information/checks/prose-habits.md` for prose and voice. For loose threads, use `[user_agent]/information/checks/forgotten-elements.md`. Follow only the links the chapter needs. Mention missing references and continue with what is available.
 
 ## Steps
@@ -35,7 +35,7 @@ Never shorten either text with a summary or ellipsis. Keep the full pair for eve
 
 1. Update the list from each reply and show it first, keeping the same numbers. Use only `approve`, `skip` and `for_discussion`. Leave undecided items open.
 2. Show settled items compactly with number, lines and status. Show open items in full. Discuss each question below the list. Return revised wording to `for_discussion` for a fresh decision.
-3. Once every item is approved or skipped, name the exact target, list the approved numbers and show any changes needed to existing story facts. Ask for final confirmation. A vote on individual items, even “approve all”, does not replace this step. If all were skipped, leave everything untouched.
+3. Once every item is approved or skipped, name the exact target, list the approved numbers and show any changes needed to existing story facts. Compare the proposed chapter with its Journal events as in “Refresh a chapter”. Include removals and material changes here and flag unmatched details. Ask for final confirmation. A vote on individual items, even “approve all”, does not replace this step. If all were skipped, leave everything untouched.
 
 ## Save
 
@@ -45,7 +45,7 @@ For a chapter, reread it and check every approved match before writing. If lines
 
 Edit only the target chapter's approved spans. Preserve skipped text, all other prose, Markdown, title, separators and mini summary unless explicitly covered by an approved item. Verify the resulting changes.
 
-Refresh that chapter's events across all three Journal files from the complete edited chapter using the story files guide. Reconcile affected Knowledge, preserve other chapters' facts and run `validate_story_files` when available. Report any failure and what remains unchanged.
+Refresh that chapter's events across all three Journal files from the complete edited chapter using the story files guide. Keep events that still hold exactly as written. Reconcile affected Knowledge, preserve other chapters' facts and run `validate_story_files` when available. Report any failure and what remains unchanged.
 
 ## Finish
 

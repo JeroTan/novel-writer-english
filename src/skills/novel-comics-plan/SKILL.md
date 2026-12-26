@@ -14,7 +14,7 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel if uncle
 
 - Use `[user_agent]/templates/comics/spec.md` for the batch and `[user_agent]/information/pictures/comics.md` for adaptation, layout, continuity in and out, dialogue, bubbles and prompts.
 - Check existing Specs in `comics/` for chapter and page numbers, neighboring pages and established style. Look in `comics/sheets/` for named references and their pictures.
-- Read `specification/premise.md` for tone when present. For an adaptation, find the selected scenes throughout `content/`, including subfolders. For an original comic, start from the author's idea. No novel chapters are required.
+- Read `specification/premise.md` for tone when present. For an adaptation, find the selected scenes throughout `content/`, including subfolders. For genre expectations, follow the relevant link in `[user_agent]/information/genre/finding-your-genre.md`. For an original comic, start from the author's idea. No novel chapters are required.
 - Prefer Story Lookup for focused reads when available. Otherwise check the relevant entries in `knowledge/`, especially `knowledge/character-voices.md` for speakers and `knowledge/journal/` for changes by the source scene.
 
 ## Steps
@@ -27,7 +27,7 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel if uncle
 
 ## Save
 
-Save one `./novels/[novel-name]/comics/spec-YYYY-MM-DD.md` per batch. Keep every prompt in its page section. Match each new section to one unchecked checklist line by comic chapter and page. For the same batch update its Spec, preserving existing ticks, pictures and notes. Show proposed changes to existing writing and get a yes first. Route changes to a finished page through /novel-comics-revise.
+Save one `./novels/[novel-name]/comics/spec-YYYY-MM-DD.md` per batch. Keep every prompt in its page section. Match each new section to one unchecked checklist line by comic chapter and page. For the same batch update its Spec, preserving existing ticks, pictures and notes. Show proposed changes to existing writing and get a yes first. For prompt changes, keep the previous version as in /novel-comics-revise. Route changes to a finished page through that skill.
 
 Show each new or changed prompt in full in the reply. If the author wants only the plan or prompts, or there is no image tool, say the prompts are ready to paste and leave new pages unchecked. Otherwise use /novel-comics-generate for the requested pictures. Let it count the pages and ask before making multiple pictures.
 

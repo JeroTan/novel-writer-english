@@ -12,7 +12,7 @@ Give the author one Spec for the chosen stretch of story, with a checklist and a
 
 Work in `./novels/[novel-name]/`. Ask which novel if unclear. Use `[user_agent]/information/guide/story-files.md` for file locations and title changes.
 
-1. Look first in `./draft/` at the project root. Read the novel's drafts, including arc outlines and `./draft/chapters/`. Match chapter numbers across names such as `chapter_00001.md`, `1.md`, `ch1.md` and ranges like `[1-5].md`. Ask if a draft's novel or range is unclear.
+1. Look first in `./draft/` at the project root. Read the novel's drafts, including outlines in `./draft/contents/` and drafts in `./draft/chapters/`. Match chapter numbers across names such as `chapter_00001.md`, `1.md`, `ch1.md` and ranges like `[1-5].md`. A number on a file ending in `_scene_draft.md` identifies a scene, never a chapter. Ask if a draft's novel or range is unclear.
 2. Read `./novels/[novel-name]/specification/premise.md` and check existing Specs in `specification/` for coverage and open boxes. If the Premise, working title or genre is missing, offer /novel-specify and run it on a yes. Resume planning when all three are in place.
 3. Prefer Story Lookup when available. Use `list_chapters` in descending order or search `./novels/[novel-name]/content/` recursively, including saga, arc and custom folders. Read the last written chapter. Look up relevant Knowledge, writing style and Journal events or read them directly under `knowledge/`.
 

@@ -1,6 +1,6 @@
 ---
 name: novel-drafter
-description: "Turn an idea into a loose draft. Use when the author asks to sketch, continue, redo, inspect or revise a rough chapter, arc, fragment or idea dump. Not for planning a batch, drafting a single focused scene or writing a finished chapter."
+description: "Make a loose draft or save the author’s words unchanged. Use when the author asks to keep, sketch, continue, redo, inspect or revise a rough chapter, arc, fragment or idea dump. Not for planning a batch, drafting a single focused scene or writing a finished chapter."
 argument-hint: "[Optional: idea, file, chapter or arc and what to change]"
 ---
 
@@ -12,12 +12,15 @@ Start with the author's idea. Leave room for changes and keep the draft separate
 
 Find the target from the named path, the active draft or the project's draft layout. Follow existing conventions. If several novels fit, include `untitled` among the choices and ask which one. If the draft target is still unclear, ask one short question.
 
+Treat everything under `./novels/[novel-name]/content/` as read-only, even when a chapter is open. Continue it in a separate draft or offer /novel-writer to extend the manuscript.
+
 Read the target if it exists. Skim nearby drafts for continuity. For named people, places, terms or rules, prefer focused reads with Story Lookup (`novel-writer`) or read the matching entries in `./novels/[novel-name]/knowledge/`. For a continuation, check the relevant passages under `./novels/[novel-name]/content/`. Consult the Premise and matching Spec in `./novels/[novel-name]/specification/` only when the draft depends on them.
 
 For a change to the novel's title, follow `[user_agent]/information/guide/story-files.md`. A working title on a draft leaves the novel's title alone.
 
 ## Steps
 
+- **Keep as is.** Save the supplied text unchanged to a free draft path. Reopen it and compare it with the original, including every line break and tag. Report any mismatch and keep the original intact.
 - **New draft.** Follow the idea in the form the author wants. Default to plain story text. For a rough outline, use fragments, beats, bullets or scraps of dialogue.
 - **Redo.** Write a fresh take on the whole target as a separate version.
 - **Update.** Revise just the requested line, beat, sequence, point of view or tone. Keep the rest intact.
@@ -35,6 +38,7 @@ Use the chosen draft path. For a new project, use these defaults.
 | Material | Path |
 | --- | --- |
 | Chapter | `./draft/chapters/chapter_[N].md` |
+| Outline | `./draft/contents/[short-slug].md` |
 | Arc | `./draft/contents/saga_[NNN]/arc_[NNN].md` |
 | Idea dump | `./draft/ideas/[short-slug].md` |
 
