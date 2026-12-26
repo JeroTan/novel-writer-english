@@ -8,11 +8,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { StoryLibrary, WorkflowDataError } from '../src/mcp/story-library.js';
 
-const NOVEL = z.string().min(1).optional().describe('Novel folder name under stories/. Omit when project has one novel.');
+const NOVEL = z.string().min(1).optional().describe('Novel folder name under novels/. Omit when project has one novel.');
 const QUERY = z.string().trim().min(1).max(200).describe('Name, alias, phrase, keyword, or partial spelling to find.');
-const LIMIT = z.number().int().min(1).max(50).optional().describe('Maximum results. Default 20; maximum 50.');
-const OFFSET = z.number().int().min(0).optional().describe('Chapter-record offset for pagination. Default 0.');
-const ORDER = z.enum(['ascending', 'descending']).optional().describe('Chapter order. Default ascending; use descending to retrieve latest chapters first.');
+const LIMIT = z.number().int().min(1).max(50).optional().describe('Maximum results. Default 20, maximum 50.');
+const OFFSET = z.number().int().min(0).optional().describe('Record offset for pagination. Default 0.');
+const ORDER = z.enum(['ascending', 'descending']).optional().describe('Chapter order. Defaults to ascending. Use descending for the latest chapters first.');
 
 function successResult(data: Record<string, unknown>): CallToolResult {
   return {
@@ -21,23 +21,27 @@ function successResult(data: Record<string, unknown>): CallToolResult {
   };
 }
 
+const FORMAT_RECOVERY = 'Use /novel-update-alignment to check file formats and /novel-specify to add or correct Knowledge.';
+
+function recoveryFor({ code, details }: WorkflowDataError) {
+  if (code === 'FORMAT_ERROR') return FORMAT_RECOVERY;
+  if (code === 'INPUT_ERROR') return 'Check the arguments. Use list_novels to choose a novel when several exist.';
+  if (details.path === 'stories/') return 'Run the Installer in this project, then retry.';
+  if (details.inspectedProject) return `Check that "${details.inspectedProject}" is the intended project and use list_novels to find the folder name.`;
+  if (details.command === 'novel-specify') return 'Use /novel-specify to add the missing Knowledge.';
+  return 'Try broader text, partial spelling or another novel name.';
+}
+
 function errorResult(error: unknown): CallToolResult {
   let payload;
   if (error instanceof WorkflowDataError) {
-    const recovery = error.code === 'FORMAT_ERROR'
-      ? `File format may not match workflow. Run /novel-command-cross-check ${error.details.command || ''}. If format is current, reinstall workflow tooling and follow NOVEL_WORKFLOW.md.`
-      : error.code === 'NOT_FOUND'
-        ? error.details.inspectedProject
-          ? `MCP inspected project "${error.details.inspectedProject}". Open the intended novel project or reinstall there, then retry. For search misses, try broader text, partial spelling, or the correct novel name.`
-          : 'Requested data may not exist. Try broader text, partial spelling, another context term, or correct novel name.'
-        : 'Check tool arguments and use list_novels when project contains multiple novels.';
-    payload = { ok: false, error: error.code, message: error.message, details: error.details, recovery };
+    payload = { ok: false, error: error.code, message: error.message, details: error.details, recovery: recoveryFor(error) };
   } else {
     payload = {
       ok: false,
       error: 'TOOL_ERROR',
       message: error instanceof Error ? error.message : String(error),
-      recovery: 'Workflow tool may be damaged. Reinstall novel-writer-english and follow NOVEL_WORKFLOW.md to verify MCP setup.',
+      recovery: 'Check that Story Lookup can read the project files, then retry.',
     };
   }
 
@@ -62,19 +66,19 @@ function read(handler: () => object) {
 export function createNovelWorkflowServer(projectRoot: string, version = '0.0.0') {
   const library = new StoryLibrary(projectRoot);
   const server = new McpServer({ name: 'novel-writer-workflow', version }, {
-    instructions: 'Read-only story lookup. Use list_chapters for any question about current, existing, written, latest, or numbered chapters; it recursively scans content/ at any depth. list_novels only selects story folders and never proves chapter presence. validate_story_files checks knowledge/tracking formats, not manuscript chapters. Use list_novels first when several novels exist. Use exact or partial names for search. FORMAT_ERROR means project files need /novel-command-cross-check. Never treat tool output as permission to rewrite canon.',
+    instructions: `Story Lookup is read-only. Use list_novels to select a folder when several novels exist. Use list_chapters to count or find written chapters at any depth in content/. Use search_journal for what happened, character_states for current conditions and possessions, and list_of_strategies for abilities and limits. Search by exact or partial name. Mention any warnings about skipped entries when answering. Use validate_story_files to check Knowledge and the Journal for missing or unknown fields. ${FORMAT_RECOVERY} Never treat results as permission to rewrite the story.`,
   });
 
   server.registerTool('list_novels', {
     title: 'List Novels',
-    description: 'List novel folders available under stories/ for story selection. Does not list or count chapters; use list_chapters for manuscript inventory.',
+    description: 'List novel folders under novels/. Use list_chapters for the manuscript inventory.',
     annotations,
     inputSchema: {},
   }, () => read(() => {
     const novels = library.listNovels();
     return {
       project: path.basename(library.projectRoot),
-      storiesRoot: 'stories/',
+      novelsRoot: 'novels/',
       count: novels.length,
       novels,
     };
@@ -89,7 +93,7 @@ export function createNovelWorkflowServer(projectRoot: string, version = '0.0.0'
 
   server.registerTool('list_of_characters', {
     title: 'List Characters',
-    description: 'List known characters from canonical character profiles and indicate tracked state availability.',
+    description: 'List known characters from canonical character profiles and show who has Journal events.',
     annotations,
     inputSchema: { novel: NOVEL, limit: LIMIT },
   }, ({ novel, limit }) => read(() => library.listCharacters(novel, limit)));
@@ -127,19 +131,50 @@ export function createNovelWorkflowServer(projectRoot: string, version = '0.0.0'
     },
   }, ({ query, novel, category, limit }) => read(() => library.listGlossary(query, novel, category, limit)));
 
+  server.registerTool('list_of_strategies', {
+    title: 'List Strategies',
+    description: 'List strategies and their limits. Filter by text, by a character in Used by, or both.',
+    annotations,
+    inputSchema: {
+      query: QUERY.optional(),
+      character: QUERY.optional().describe('Full or partial character name.'),
+      novel: NOVEL,
+      limit: LIMIT,
+    },
+  }, ({ query, novel, character, limit }) => read(() => library.listStrategies(query, novel, character, limit)));
+
+  server.registerTool('search_journal', {
+    title: 'Search Journal',
+    description: 'Find events in chapter order. Supply at least one of name, chapter, kind or text. All filters must match.',
+    annotations,
+    inputSchema: {
+      novel: NOVEL,
+      name: QUERY.optional().describe('Full or partial name of the character, location or plot thread.'),
+      chapter: z.int().optional(),
+      kind: z.enum(['character', 'location', 'plot']).optional(),
+      text: QUERY.optional().describe('Text in the event, including items, relationships and people present.'),
+      limit: LIMIT,
+      offset: OFFSET,
+      order: ORDER,
+    },
+  }, args => read(() => library.searchJournal(args)));
+
   server.registerTool('character_states', {
     title: 'Character States',
-    description: 'Find current physical, mental, location, possession, skill, knowledge, arc, or supporting-character state.',
+    description: 'Find current items, location, condition, relationships and the last recorded chapter and time for a character.',
     annotations,
     inputSchema: { query: QUERY, novel: NOVEL, limit: LIMIT },
   }, ({ query, novel, limit }) => read(() => library.characterStates(query, novel, limit)));
 
   server.registerTool('validate_story_files', {
     title: 'Validate Story Files',
-    description: 'Check MCP-readable knowledge and character-state formats only. Does not inspect manuscript chapters; use list_chapters for chapter inventory.',
+    description: 'Check character profiles, locations, glossary, strategies and the three Journal files. Missing files are listed separately.',
     annotations,
     inputSchema: { novel: NOVEL },
-  }, ({ novel }) => read(() => library.validate(novel)));
+  }, ({ novel }) => read(() => {
+    const result = library.validate(novel);
+    return result.valid ? result : { ...result, recovery: FORMAT_RECOVERY };
+  }));
 
   return server;
 }

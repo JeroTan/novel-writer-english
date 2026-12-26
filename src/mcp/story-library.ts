@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import * as z from 'zod';
 
 const PLACEHOLDER_NAME = /^\[[^\]]+\]$/;
 const DEFAULT_LIMIT = 20;
@@ -17,8 +18,10 @@ export class WorkflowDataError extends Error {
       command?: string;
       path?: string;
       line?: number;
+      entry?: string;
+      field?: string;
       inspectedProject?: string;
-      expectedStoriesRoot?: string;
+      expectedNovelsRoot?: string;
       availableNovels?: string[];
     } = {},
   ) {
@@ -34,8 +37,8 @@ function toPortablePath(projectRoot: string, filePath: string) {
 function readRequiredFile(projectRoot: string, filePath: string, command: string) {
   if (!fs.existsSync(filePath)) {
     throw new WorkflowDataError(
-      'FORMAT_ERROR',
-      `Required file not found: ${toPortablePath(projectRoot, filePath)}`,
+      'NOT_FOUND',
+      `File not found: ${toPortablePath(projectRoot, filePath)}`,
       { command, path: toPortablePath(projectRoot, filePath) }
     );
   }
@@ -59,7 +62,27 @@ function parseFields(lines: string[]) {
   return fields;
 }
 
-function parseLevelTwoEntries(projectRoot: string, filePath: string, expectedTitle: string, requiredFields: string[], command: string) {
+// Reads collect skipped entries. Validation omits the collector and reports the first error per file.
+function skipEntry(error: WorkflowDataError, warnings?: string[]) {
+  if (!warnings) throw error;
+  warnings.push(error.message);
+}
+
+function warningSummary(warnings: string[]) {
+  if (!warnings.length) return {};
+  if (warnings.length <= 5) return { warnings };
+  return { warnings: [...warnings.slice(0, 5), `Skipped ${warnings.length - 5} more entries.`] };
+}
+
+function parseLevelTwoEntries(
+  projectRoot: string,
+  filePath: string,
+  expectedTitle: string,
+  requiredFields: string[],
+  optionalFields?: string[],
+  warnings?: string[],
+) {
+  const command = 'novel-specify';
   const source = readRequiredFile(projectRoot, filePath, command);
   const lines = source.split(/\r?\n/);
   const titleIndex = lines.findIndex(line => line.trim().startsWith('# '));
@@ -84,36 +107,47 @@ function parseLevelTwoEntries(projectRoot: string, filePath: string, expectedTit
     const heading = headings[index];
     if (isPlaceholder(heading.name)) continue;
 
+    const details = { command, path: toPortablePath(projectRoot, filePath), entry: heading.name, line: heading.index + 1 };
     const normalizedName = normalizeText(heading.name);
     if (seen.has(normalizedName)) {
-      throw new WorkflowDataError(
+      skipEntry(new WorkflowDataError(
         'FORMAT_ERROR',
-        `Duplicate entry "${heading.name}" in ${toPortablePath(projectRoot, filePath)}.`,
-        { command, path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
-      );
+        `Duplicate entry name "${heading.name}" in ${details.path}.`,
+        { ...details, field: 'name' }
+      ), warnings);
+      continue;
     }
-    seen.add(normalizedName);
 
     const endIndex = index + 1 < headings.length ? headings[index + 1].index : lines.length;
     const bodyLines = lines.slice(heading.index + 1, endIndex);
     const fields = parseFields(bodyLines);
+    if (!warnings && optionalFields) {
+      const allowed = [...requiredFields, ...optionalFields];
+      const unknown = Object.keys(fields).find(field => !allowed.includes(field));
+      if (unknown) {
+        throw new WorkflowDataError(
+          'FORMAT_ERROR',
+          `Entry "${heading.name}" in ${details.path} has an unknown field **${unknown}**. Expected ${allowed.join(', ')}.`,
+          { ...details, field: unknown }
+        );
+      }
+    }
     const missing = requiredFields.filter(field => !fields[field]);
     if (missing.length > 0) {
-      throw new WorkflowDataError(
+      skipEntry(new WorkflowDataError(
         'FORMAT_ERROR',
-        `Entry "${heading.name}" in ${toPortablePath(projectRoot, filePath)} is missing ${missing.map(field => `**${field}**`).join(', ')}.`,
-        { command, path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
-      );
+        `Entry "${heading.name}" in ${details.path} is missing ${missing.map(field => `**${field}**`).join(', ')}.`,
+        { ...details, field: missing.join(', ') }
+      ), warnings);
+      continue;
     }
 
+    seen.add(normalizedName);
     entries.push({
       name: heading.name,
       fields,
       text: bodyLines.join('\n').trim(),
-      source: {
-        path: toPortablePath(projectRoot, filePath),
-        line: heading.index + 1,
-      },
+      source: { path: details.path, line: details.line },
     });
   }
 
@@ -125,8 +159,7 @@ export function parseCharacterProfiles(projectRoot: string, storyRoot: string) {
     projectRoot,
     path.join(storyRoot, 'knowledge', 'character-profiles.md'),
     'Character Profiles',
-    ['Role'],
-    'novel-specify'
+    ['Role']
   );
 }
 
@@ -135,8 +168,18 @@ export function parseSettings(projectRoot: string, storyRoot: string) {
     projectRoot,
     path.join(storyRoot, 'knowledge', 'locations.md'),
     'Location Database',
-    ['Type', 'Significance'],
-    'novel-specify'
+    ['Type', 'Significance']
+  );
+}
+
+function parseStrategies(projectRoot: string, storyRoot: string, warnings?: string[]) {
+  return parseLevelTwoEntries(
+    projectRoot,
+    path.join(storyRoot, 'knowledge', 'strategies.md'),
+    'Strategies',
+    ['Used by', 'What it does', 'Limit or cost'],
+    ['Could be used for', 'Used in'],
+    warnings
   );
 }
 
@@ -177,11 +220,14 @@ export function parseGlossary(projectRoot: string, storyRoot: string) {
   for (let index = 0; index < headings.length; index++) {
     const heading = headings[index];
     if (isPlaceholder(heading.name)) continue;
+    const details = {
+      command: 'novel-specify', path: toPortablePath(projectRoot, filePath), entry: heading.name, line: heading.index + 1,
+    };
     if (!heading.category) {
       throw new WorkflowDataError(
         'FORMAT_ERROR',
-        `Glossary term "${heading.name}" must be nested under a level-2 category.`,
-        { command: 'novel-specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
+        `Glossary term "${heading.name}" in ${details.path} must be nested under a level-2 category.`,
+        { ...details, field: 'category' }
       );
     }
 
@@ -189,8 +235,8 @@ export function parseGlossary(projectRoot: string, storyRoot: string) {
     if (seen.has(identity)) {
       throw new WorkflowDataError(
         'FORMAT_ERROR',
-        `Duplicate glossary term "${heading.name}" in category "${heading.category}".`,
-        { command: 'novel-specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
+        `Duplicate glossary term "${heading.name}" in ${details.path}, category "${heading.category}".`,
+        { ...details, field: 'name' }
       );
     }
     seen.add(identity);
@@ -202,8 +248,8 @@ export function parseGlossary(projectRoot: string, storyRoot: string) {
     if (!definition) {
       throw new WorkflowDataError(
         'FORMAT_ERROR',
-        `Glossary term "${heading.name}" needs **Definition**, **Meaning**, **Description**, or **Full Name**.`,
-        { command: 'novel-specify', path: toPortablePath(projectRoot, filePath), line: heading.index + 1 }
+        `Glossary term "${heading.name}" in ${details.path} needs **Definition**, **Meaning**, **Description**, or **Full Name**.`,
+        { ...details, field: 'Definition, Meaning, Description or Full Name' }
       );
     }
 
@@ -213,105 +259,161 @@ export function parseGlossary(projectRoot: string, storyRoot: string) {
       definition,
       fields,
       text: bodyLines.join('\n').trim(),
-      source: {
-        path: toPortablePath(projectRoot, filePath),
-        line: heading.index + 1,
-      },
+      source: { path: details.path, line: details.line },
     });
   }
 
   return entries;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
+const journalText = z.string().regex(/\S/, 'Expected nonblank text.');
+const eventFields = {
+  timestamp: z.iso.datetime({ offset: true }),
+  chapter: z.int(),
+  description: journalText,
+  storyTime: journalText.optional(),
+};
+
+function journalFile<Kind extends string, Schema extends z.ZodType>(kind: Kind, schema: Schema) {
+  const file = `journal/${kind}-journal.json`;
+  return {
+    kind,
+    file,
+    read: (projectRoot: string, storyRoot: string, warnings?: string[]) =>
+      readJournal(projectRoot, path.join(storyRoot, 'knowledge', file), schema, warnings),
+  };
 }
 
-export function parseCharacterStates(projectRoot: string, storyRoot: string) {
-  const filePath = path.join(storyRoot, 'tracking', 'character-state.json');
-  const source = readRequiredFile(projectRoot, filePath, 'novel-track');
-  let data: unknown;
+function journalFiles(mode: 'read' | 'validate') {
+  const object = mode === 'validate' ? z.strictObject : z.object;
+  const characterJournal = journalFile('character', object({
+    events: z.array(object({
+      ...eventFields,
+      location: journalText.optional(),
+      condition: journalText.optional(),
+      items: z.array(object({
+        name: journalText,
+        quantity: z.int().refine(value => value !== 0, 'Expected a nonzero quantity.'),
+      })).optional(),
+      relationships: z.array(object({ with: journalText, now: journalText })).optional(),
+    })),
+  }));
 
+  return [
+    characterJournal,
+    journalFile('location', object({
+      events: z.array(object({
+        ...eventFields,
+        present: z.array(journalText).optional(),
+        condition: journalText.optional(),
+      })),
+    })),
+    journalFile('plot', object({
+      status: z.enum(['open', 'resolved']),
+      events: z.array(object({
+        ...eventFields,
+        type: z.enum(['planted', 'hint', 'payoff']),
+      })),
+    })),
+  ] as const;
+}
+
+const journals = journalFiles('read');
+const [characterJournal] = journals;
+const validationJournals = journalFiles('validate');
+
+interface JournalSearch {
+  novel?: string;
+  name?: string;
+  chapter?: number;
+  kind?: typeof journals[number]['kind'];
+  text?: string;
+  limit?: number;
+  offset?: number;
+  order?: 'ascending' | 'descending';
+}
+
+function readJournal<S extends z.ZodType>(projectRoot: string, filePath: string, schema: S, warnings?: string[]) {
+  if (!fs.existsSync(filePath)) return [];
+  const details = { command: 'novel-update-alignment', path: toPortablePath(projectRoot, filePath) };
+  const source = readRequiredFile(projectRoot, filePath, details.command);
+  let data: unknown;
   try {
     data = JSON.parse(source);
   } catch (error) {
     throw new WorkflowDataError(
       'FORMAT_ERROR',
-      `${toPortablePath(projectRoot, filePath)} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
-      { command: 'novel-track', path: toPortablePath(projectRoot, filePath) }
+      `${details.path} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+      details
     );
   }
 
-  if (!isRecord(data)) {
-    throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json root must be an object.', {
-      command: 'novel-track',
-      path: toPortablePath(projectRoot, filePath),
-    });
-  }
-  if (data.schemaVersion !== '1.0') {
-    throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires schemaVersion "1.0".', {
-      command: 'novel-track',
-      path: toPortablePath(projectRoot, filePath),
-    });
-  }
-  if (typeof data.novel !== 'string' || typeof data.lastUpdated !== 'string') {
-    throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires string novel and lastUpdated fields.', {
-      command: 'novel-track',
-      path: toPortablePath(projectRoot, filePath),
-    });
-  }
-  if (!isRecord(data.protagonist) || typeof data.protagonist.name !== 'string') {
-    throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires protagonist.name.', {
-      command: 'novel-track',
-      path: toPortablePath(projectRoot, filePath),
-    });
-  }
-  if (!data.protagonist.currentStatus || typeof data.protagonist.currentStatus !== 'object') {
-    throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires protagonist.currentStatus.', {
-      command: 'novel-track',
-      path: toPortablePath(projectRoot, filePath),
-    });
-  }
-  if (!isRecord(data.supportingCharacters)) {
-    throw new WorkflowDataError('FORMAT_ERROR', 'character-state.json requires supportingCharacters object.', {
-      command: 'novel-track',
-      path: toPortablePath(projectRoot, filePath),
-    });
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new WorkflowDataError('FORMAT_ERROR', `${details.path} must contain an object keyed by name.`, details);
   }
 
-  const sourceInfo = { path: toPortablePath(projectRoot, filePath) };
   const entries = [];
-  if (!isPlaceholder(data.protagonist.name)) {
-    entries.push({
-      name: data.protagonist.name,
-      role: 'Protagonist',
-      currentStatus: data.protagonist.currentStatus,
-      development: data.protagonist.development || {},
-      relationships: data.protagonist.relationships || {},
-      source: sourceInfo,
-    });
-  }
-
-  for (const [name, value] of Object.entries(data.supportingCharacters)) {
-    if (isPlaceholder(name)) continue;
-    if (!isRecord(value)) {
-      throw new WorkflowDataError('FORMAT_ERROR', `State for supporting character "${name}" must be an object.`, {
-        command: 'novel-track',
-        path: sourceInfo.path,
-      });
+  for (const [name, value] of Object.entries(data)) {
+    if (!name.trim()) {
+      skipEntry(new WorkflowDataError(
+        'FORMAT_ERROR', `${details.path} has a blank entry name.`, { ...details, entry: name, field: 'name' }
+      ), warnings);
+      continue;
     }
-    entries.push({
+    const result = z.safeParse(schema, value);
+    if (!result.success) {
+      const issue = result.error.issues[0];
+      const keys = issue.code === 'unrecognized_keys' ? issue.keys.slice(0, 1) : [];
+      const field = [...issue.path, ...keys].join('.').replace(/\.(\d+)/g, '[$1]') || 'entry';
+      skipEntry(new WorkflowDataError(
+        'FORMAT_ERROR',
+        `${details.path}, "${name}", ${field}: ${issue.message}`,
+        { ...details, entry: name, field }
+      ), warnings);
+      continue;
+    }
+    entries.push({ name, entry: result.data, source: { path: details.path } });
+  }
+  return entries;
+}
+
+export function parseCharacterStates(projectRoot: string, storyRoot: string, warnings: string[] = []) {
+  const states = [];
+  for (const { name, entry, source } of characterJournal.read(projectRoot, storyRoot, warnings)) {
+    const events = entry.events.toSorted((a, b) => a.chapter - b.chapter);
+    const last = events.at(-1);
+    if (!last) continue;
+
+    const quantities = new Map<string, number>();
+    const relationships = new Map<string, string>();
+    let location: string | undefined;
+    let condition: string | undefined;
+    let storyTime: string | undefined;
+    for (const event of events) {
+      storyTime = event.storyTime ?? storyTime;
+      location = event.location ?? location;
+      condition = event.condition ?? condition;
+      for (const item of event.items ?? []) {
+        quantities.set(item.name, (quantities.get(item.name) ?? 0) + item.quantity);
+      }
+      for (const change of event.relationships ?? []) relationships.set(change.with, change.now);
+    }
+
+    states.push({
       name,
-      role: value.role || 'Supporting Character',
-      currentStatus: value.status || {},
-      development: value.arc || {},
-      motivations: value.motivations || [],
-      secrets: value.secrets || [],
-      source: sourceInfo,
+      currentStatus: {
+        chapter: last.chapter,
+        timestamp: last.timestamp,
+        storyTime,
+        location,
+        condition,
+        items: [...quantities].filter(([, quantity]) => quantity > 0).map(([name, quantity]) => ({ name, quantity })),
+      },
+      relationships: [...relationships].map(([person, now]) => ({ with: person, now })),
+      source,
     });
   }
-
-  return entries;
+  return states;
 }
 
 export function normalizeText(value: string) {
@@ -350,6 +452,27 @@ function boundedLimit(limit?: number) {
   const numeric = Number(limit || DEFAULT_LIMIT);
   if (!Number.isFinite(numeric)) return DEFAULT_LIMIT;
   return Math.max(1, Math.min(MAX_LIMIT, Math.floor(numeric)));
+}
+
+function page<T>(records: T[], limit?: number, offset = 0) {
+  const start = Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0;
+  const selected = records.slice(start, start + boundedLimit(limit));
+  const next = start + selected.length;
+  return {
+    selected,
+    pagination: {
+      offset: start,
+      returned: selected.length,
+      truncated: selected.length < records.length,
+      hasMore: next < records.length,
+      nextOffset: next < records.length ? next : null,
+    },
+  };
+}
+
+function textValues(value: unknown): string {
+  if (value && typeof value === 'object') return Object.values(value).map(textValues).join(' ');
+  return String(value ?? '');
 }
 
 function readFileBeginning(filePath: string) {
@@ -583,12 +706,17 @@ function summarizeChapterNumbers(chapters: Chapter[]) {
   };
 }
 
-function searchEntries<T extends SearchEntry>(entries: T[], query: string, limit?: number) {
+function searchText(query: string) {
   const normalizedQuery = normalizeText(query);
   if (!normalizedQuery) {
     throw new WorkflowDataError('INPUT_ERROR', 'Search text cannot be empty.');
   }
 
+  return normalizedQuery;
+}
+
+function searchEntries<T extends SearchEntry>(entries: T[], query: string, limit?: number) {
+  const normalizedQuery = searchText(query);
   return entries
     .map(entry => ({ entry, score: scoreEntry(entry, normalizedQuery) }))
     .filter(result => result.score > 0)
@@ -598,10 +726,18 @@ function searchEntries<T extends SearchEntry>(entries: T[], query: string, limit
 }
 
 export function listNovels(projectRoot: string) {
-  const storiesRoot = path.join(projectRoot, 'stories');
-  if (!fs.existsSync(storiesRoot)) return [];
+  const novelsRoot = path.join(projectRoot, 'novels');
+  if (!fs.existsSync(novelsRoot)) {
+    if (fs.existsSync(path.join(projectRoot, 'stories'))) {
+      throw new WorkflowDataError('NOT_FOUND', 'Run the Installer to move stories/ to novels/.', {
+        path: 'stories/',
+        expectedNovelsRoot: 'novels/',
+      });
+    }
+    return [];
+  }
 
-  return fs.readdirSync(storiesRoot, { withFileTypes: true })
+  return fs.readdirSync(novelsRoot, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name)
     .sort((left, right) => left.localeCompare(right));
@@ -611,9 +747,9 @@ export function resolveStory(projectRoot: string, requestedNovel?: string) {
   const resolvedRoot = path.resolve(projectRoot);
   const novels = listNovels(resolvedRoot);
   if (novels.length === 0) {
-    throw new WorkflowDataError('NOT_FOUND', 'No novels found under stories/.', {
+    throw new WorkflowDataError('NOT_FOUND', 'No novels found under novels/.', {
       inspectedProject: path.basename(resolvedRoot),
-      expectedStoriesRoot: 'stories/',
+      expectedNovelsRoot: 'novels/',
     });
   }
 
@@ -645,7 +781,7 @@ export function resolveStory(projectRoot: string, requestedNovel?: string) {
     });
   }
 
-  return { novel, storyRoot: path.join(resolvedRoot, 'stories', novel) };
+  return { novel, storyRoot: path.join(resolvedRoot, 'novels', novel) };
 }
 
 export class StoryLibrary {
@@ -664,16 +800,13 @@ export class StoryLibrary {
     const { contentRoot, chapters } = discoverChapters(this.projectRoot, story.storyRoot);
     const chapterFileCount = chapters.length;
     const summary = summarizeChapterNumbers(chapters);
-    const numericOffset = Number(offset);
-    const boundedOffset = Number.isFinite(numericOffset) && numericOffset >= 0 ? Math.floor(numericOffset) : 0;
     const normalizedOrder = order === 'descending' ? 'descending' : 'ascending';
     const orderedChapters = normalizedOrder === 'descending'
       ? [...chapters].sort((left, right) => (right.endNumber ?? right.number) - (left.endNumber ?? left.number)
         || right.number - left.number
         || right.relativeContentPath.localeCompare(left.relativeContentPath, undefined, { numeric: true }))
       : chapters;
-    const selectedChapters = orderedChapters.slice(boundedOffset, boundedOffset + boundedLimit(limit));
-    const nextOffset = boundedOffset + selectedChapters.length;
+    const { selected, pagination } = page(orderedChapters, limit, offset);
 
     return {
       novel: story.novel,
@@ -681,47 +814,38 @@ export class StoryLibrary {
       count: summary.uniqueChapterCount,
       chapterFileCount,
       ...summary,
-      offset: boundedOffset,
       order: normalizedOrder,
-      returned: selectedChapters.length,
-      truncated: selectedChapters.length < chapterFileCount,
-      hasMore: nextOffset < chapterFileCount,
-      nextOffset: nextOffset < chapterFileCount ? nextOffset : null,
-      chapters: selectedChapters,
+      ...pagination,
+      chapters: selected,
     };
   }
 
   listCharacters(novel?: string, limit?: number) {
     const story = resolveStory(this.projectRoot, novel);
     const profiles = parseCharacterProfiles(this.projectRoot, story.storyRoot);
-    let states: ReturnType<typeof parseCharacterStates> = [];
-    try {
-      states = parseCharacterStates(this.projectRoot, story.storyRoot);
-    } catch (error) {
-      if (!(error instanceof WorkflowDataError) || error.code !== 'FORMAT_ERROR' || fs.existsSync(path.join(story.storyRoot, 'tracking', 'character-state.json'))) throw error;
-    }
-
-    const stateNames = new Map(states.map(entry => [normalizeText(entry.name), entry]));
-    const results: {
-      name: string;
-      role: unknown;
-      hasTrackedState: boolean;
-      source: { path: string; line?: number };
-    }[] = profiles.map(profile => ({
-      name: profile.name,
-      role: profile.fields.Role,
-      hasTrackedState: stateNames.has(normalizeText(profile.name)),
-      source: profile.source,
-    }));
-
-    for (const state of states) {
-      if (!results.some(entry => normalizeText(entry.name) === normalizeText(state.name))) {
-        results.push({ name: state.name, role: state.role, hasTrackedState: true, source: state.source });
-      }
-    }
+    const warnings: string[] = [];
+    const states = parseCharacterStates(this.projectRoot, story.storyRoot, warnings);
+    const stateNames = new Set(states.map(state => state.name));
+    const profileNames = new Set(profiles.map(profile => profile.name));
+    const results = [
+      ...profiles.map(profile => ({
+        name: profile.name,
+        role: profile.fields.Role,
+        hasState: stateNames.has(profile.name),
+        source: profile.source,
+      })),
+      ...states.filter(state => !profileNames.has(state.name)).map(state => ({
+        name: state.name, role: null, hasState: true, source: state.source,
+      })),
+    ];
 
     results.sort((left, right) => left.name.localeCompare(right.name));
-    return { novel: story.novel, count: results.length, characters: results.slice(0, boundedLimit(limit)) };
+    return {
+      novel: story.novel,
+      count: results.length,
+      characters: results.slice(0, boundedLimit(limit)),
+      ...warningSummary(warnings),
+    };
   }
 
   searchCharacters(query: string, novel?: string, limit?: number) {
@@ -730,15 +854,15 @@ export class StoryLibrary {
     const matches = searchEntries(profiles, query, limit);
     if (matches.length === 0) throw new WorkflowDataError('NOT_FOUND', `No character matched "${query}".`);
 
-    let states: ReturnType<typeof parseCharacterStates> = [];
-    const statePath = path.join(story.storyRoot, 'tracking', 'character-state.json');
-    if (fs.existsSync(statePath)) states = parseCharacterStates(this.projectRoot, story.storyRoot);
-    const stateMap = new Map(states.map(entry => [normalizeText(entry.name), entry]));
+    const warnings: string[] = [];
+    const states = parseCharacterStates(this.projectRoot, story.storyRoot, warnings);
+    const stateMap = new Map(states.map(state => [state.name, state]));
 
     return {
       novel: story.novel,
       count: matches.length,
-      characters: matches.map(match => ({ ...match, state: stateMap.get(normalizeText(match.name)) || null })),
+      characters: matches.map(match => ({ ...match, state: stateMap.get(match.name) || null })),
+      ...warningSummary(warnings),
     };
   }
 
@@ -776,31 +900,83 @@ export class StoryLibrary {
     return { novel: story.novel, count: glossary.length, glossary };
   }
 
+  listStrategies(query?: string, novel?: string, character?: string, limit?: number) {
+    const story = resolveStory(this.projectRoot, novel);
+    const warnings: string[] = [];
+    let entries = parseStrategies(this.projectRoot, story.storyRoot, warnings);
+    if (character) {
+      const name = searchText(character);
+      entries = entries.filter(entry => normalizeText(entry.fields['Used by']).includes(name));
+    }
+    const strategies = query ? searchEntries(entries, query, limit) : entries.slice(0, boundedLimit(limit));
+    if (!strategies.length && !warnings.length) throw new WorkflowDataError('NOT_FOUND', 'No strategies matched the request.');
+    return { novel: story.novel, count: strategies.length, strategies, ...warningSummary(warnings) };
+  }
+
+  searchJournal({ novel, name, chapter, kind, text, limit, offset, order = 'ascending' }: JournalSearch) {
+    if (!name && chapter === undefined && !kind && !text) {
+      throw new WorkflowDataError('INPUT_ERROR', 'Filter the Journal by name, chapter, kind or text.');
+    }
+    const story = resolveStory(this.projectRoot, novel);
+    const subject = name && searchText(name);
+    const phrase = text && searchText(text);
+    const matches = [];
+    const warnings: string[] = [];
+    for (const journal of journals) {
+      if (kind && journal.kind !== kind) continue;
+      for (const record of journal.read(this.projectRoot, story.storyRoot, warnings)) {
+        if (subject && !normalizeText(record.name).includes(subject)) continue;
+        const { entry, source } = record;
+        for (const [index, event] of entry.events.entries()) {
+          if (chapter !== undefined && event.chapter !== chapter) continue;
+          if (phrase && !normalizeText(textValues(event)).includes(phrase)) continue;
+          matches.push({
+            kind: journal.kind,
+            name: record.name,
+            ...('status' in entry ? { status: entry.status } : {}),
+            ...event,
+            source: { ...source, index },
+          });
+        }
+      }
+    }
+
+    // Stable sort keeps the order of events within each chapter.
+    matches.sort((a, b) => order === 'descending' ? b.chapter - a.chapter : a.chapter - b.chapter);
+    const { selected, pagination } = page(matches, limit, offset);
+    return { novel: story.novel, count: matches.length, order, ...pagination, events: selected, ...warningSummary(warnings) };
+  }
+
   characterStates(query: string, novel?: string, limit?: number) {
     const story = resolveStory(this.projectRoot, novel);
-    const states = parseCharacterStates(this.projectRoot, story.storyRoot);
-    const matches = searchEntries(states.map(entry => ({ ...entry, text: JSON.stringify(entry) })), query, limit);
-    if (matches.length === 0) throw new WorkflowDataError('NOT_FOUND', `No character state matched "${query}".`);
-    return { novel: story.novel, count: matches.length, states: matches };
+    const warnings: string[] = [];
+    const states = parseCharacterStates(this.projectRoot, story.storyRoot, warnings);
+    const searchable = states.map(state => ({ ...state, text: textValues([state.currentStatus, state.relationships]) }));
+    const matches = searchEntries(searchable, query, limit);
+    if (!matches.length && !warnings.length) throw new WorkflowDataError('NOT_FOUND', `No character state matched "${query}".`);
+    return { novel: story.novel, count: matches.length, states: matches, ...warningSummary(warnings) };
   }
 
   validate(novel?: string) {
     const story = resolveStory(this.projectRoot, novel);
-    const checks = ([
-      ['character-profiles.md', () => parseCharacterProfiles(this.projectRoot, story.storyRoot)],
-      ['locations.md', () => parseSettings(this.projectRoot, story.storyRoot)],
-      ['glossary.md', () => parseGlossary(this.projectRoot, story.storyRoot)],
-      ['character-state.json', () => parseCharacterStates(this.projectRoot, story.storyRoot)],
-    ] as const).map(([file, check]) => {
+    const check = (relativePath: string, parse: () => unknown[]) => {
+      const file = path.basename(relativePath);
+      if (!fs.existsSync(path.join(story.storyRoot, 'knowledge', relativePath))) return { file, status: 'missing' };
       try {
-        const entries = check();
-        return { file, status: 'valid', entries: entries.length };
+        return { file, status: 'valid', entries: parse().length };
       } catch (error) {
         if (!(error instanceof WorkflowDataError)) throw error;
         return { file, status: 'invalid', code: error.code, message: error.message, details: error.details };
       }
-    });
+    };
 
-    return { novel: story.novel, valid: checks.every(check => check.status === 'valid'), checks };
+    const checks = [
+      check('character-profiles.md', () => parseCharacterProfiles(this.projectRoot, story.storyRoot)),
+      check('locations.md', () => parseSettings(this.projectRoot, story.storyRoot)),
+      check('glossary.md', () => parseGlossary(this.projectRoot, story.storyRoot)),
+      check('strategies.md', () => parseStrategies(this.projectRoot, story.storyRoot)),
+      ...validationJournals.map(journal => check(journal.file, () => journal.read(this.projectRoot, story.storyRoot))),
+    ];
+    return { novel: story.novel, valid: checks.every(check => check.status !== 'invalid'), checks };
   }
 }
