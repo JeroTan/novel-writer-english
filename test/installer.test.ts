@@ -1918,19 +1918,19 @@ COLOR = "blue"
     assert.deepEqual(rest, custom, key);
     assert.notEqual(command, 'old');
     assert.ok(args.includes('mcp'));
-    assert.equal(cwd, fs.realpathSync.native(root));
+    assert.equal(fs.realpathSync.native(cwd), fs.realpathSync.native(root));
   }
   const { command, cwd, ...rest } = JSON.parse(read('opencode')).mcp['novel-writer'];
   assert.deepEqual(rest, { type: 'local', environment: custom.env, enabled: false, timeout: 12345 });
   assert.ok(command.includes('mcp'));
-  assert.equal(cwd, fs.realpathSync.native(root));
+  assert.equal(fs.realpathSync.native(cwd), fs.realpathSync.native(root));
   const codex = codexLookup(parseToml(read('codex')));
   assert.deepEqual(codex.env, custom.env);
   assert.equal(codex.enabled, false);
   assert.deepEqual(codex.disabled_tools, custom.disabled_tools);
   assert.equal(codex.startup_timeout_sec, 12);
   assert.ok(codex.args.includes('mcp'));
-  assert.equal(codex.cwd, fs.realpathSync.native(root));
+  assert.equal(fs.realpathSync.native(String(codex.cwd)), fs.realpathSync.native(root));
 });
 
 for (const tool of ['gemini', 'codex']) {
