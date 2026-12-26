@@ -2,7 +2,9 @@
 
 Work in `./novels/[novel-name]/`. If more than one novel fits, ask which one. Check for an existing novel before creating a folder. For a new story without a title, use `untitled`. If taken, try `untitled-2`, `untitled-3` and so on. Keep source drafts in `./draft/` at the project root.
 
-The links below open templates. Write in the novel's own files. Create only the files needed. Preserve existing detail, headings and field names. Show proposed changes to the author's writing and get a yes before replacing it.
+The links below open templates. Write in the novel's own files. Replace bracketed examples and remove the guidance before saving. Create only the files needed. Preserve existing detail, headings and field names. Show proposed changes to the author's writing and get a yes before replacing it.
+
+Use plain names for Knowledge entries. If someone has no name yet, use a description such as `## The ferryman`. Story Lookup skips names in square brackets.
 
 Omit optional fields until they are settled. In a required text field, write `[TBD]` instead of guessing.
 
@@ -32,11 +34,12 @@ Name a new Spec `spec-YYYY-MM-DD.md` in its own folder. For another batch on the
 
 ## Change a title in one operation
 
-1. Confirm the target novel, new display title and folder name. Follow the project's naming convention. For a new name, use a short lowercase name with hyphens between words. Keep it a single folder directly under `./novels/`.
+1. Identify the novel and use the exact title the author gives. Follow the project's naming convention. For a new name, use a short lowercase name with hyphens between words. Keep it a single folder directly under `./novels/`.
 2. Before writing, check the destination, including links. If a different destination name already exists, stop. Never merge folders. If the name stays the same, leave the folder in place.
-3. Find live project paths and links to the old folder, including those outside it. Skip `.novel-writer-backup/`, version control data and dependencies. Prepare the Premise title and last update, the `title` in `meta.json` if present, the folder rename and all affected path changes together. Show the changes. Leave occurrences of the title in story prose alone.
-4. After a yes, keep exact copies of every file you will change until verification is complete. Check the destination again just before moving the folder. Stop if it is taken.
-5. Apply only the changes shown. Verify the folder, titles and links. If any part fails, restore the previous state from the originals and report anything still out of place.
+3. Find live project paths and links to the old folder, including those outside it. Skip `.novel-writer-backup/`, version control data and dependencies. Prepare the Premise title and last update, the `title` in `meta.json` if present, the folder rename and all affected path changes together. Leave occurrences of the title in story prose alone.
+4. When the author names a novel in `untitled`, `untitled-2` or a similar folder for the first time, go ahead without asking again. For a novel that already has a title, show the changes and wait for a yes.
+5. Keep exact copies of every file you will change until verification is complete. Check the destination again just before moving the folder. Stop if it is taken.
+6. Apply the changes together. Verify the folder, titles and links, then show what changed. If any part fails, restore the previous state from the originals and report anything still out of place.
 
 ## Write the Journal
 
@@ -56,11 +59,13 @@ In chapter 3 at dusk on day 2, Ilya shows Mara where he hid a dagger in the Old 
 
 ### [character-journal.json](../../templates/knowledge/journal/character-journal.json)
 
-`location` and `condition` are optional strings. Record gains and losses in `items` as objects with a name and a nonzero integer change in quantity. Use a negative quantity for an item spent, dropped or given away. For a transfer, record the matching gain for the recipient.
+Set `location` to the place name whenever the character arrives somewhere and in their first event if the text shows where they are. Use `condition` for a short description of their state.
 
-When the text first shows something a character already owns, enter it once as a gain in that chapter, before any loss. Say in the description that they already had it. If the amount is unknown, describe it there and leave it out of `items`.
+Each object in the `items` array has exactly two keys, `name` and `quantity`. Use the item's exact name. `quantity` is a nonzero integer, `1` for one gained and `-1` for one lost, spent or given away. For a transfer, record the matching gain for the recipient.
 
-In `relationships`, give the other person's name in `with` and the new state from this character's side in `now`. Both are strings.
+Items in flashbacks don't count toward present possessions. When the present-day story first shows a character carrying or using something they already own, record a gain once in that chapter, before any loss. Say in `description` that they already had it. If the amount is unknown, keep it in `description` alone.
+
+Each object in the `relationships` array has two strings, `with` for the other person's name and `now` for the new state from this character's side.
 
 ```json
 {
@@ -127,8 +132,12 @@ Give every plot event a `type`. Use `planted` to introduce a promise, `hint` to 
 
 ## Refresh a chapter
 
-Read and parse all three files before changing any. If one is unreadable, preserve it and report the problem. Work on copies. Compare that chapter's events in all three files with the full text, including any proposed edits. Keep each event the text still supports exactly as written, including its wording, `timestamp` and `storyTime`. Add new events in reading order. Leave other chapters intact.
+Before writing, parse all three Journal files with `validate_story_files` or a parser that detects duplicate keys at every level. An ordinary JSON read can silently discard the earlier value. If a key repeats or a file is unreadable, stop and show the author the problem.
+
+Work on copies. Compare that chapter's events in all three files with the full text, including any proposed edits. Keep each event the text still supports exactly as written, including its wording, `timestamp` and `storyTime`. Add new events in reading order. Leave other chapters intact.
 
 Change or remove only events the text no longer supports. If a detail has no clear match, keep it and flag it for the author. Include removals and material changes when asking the author to confirm the edit or record update.
 
-Recheck affected plot statuses against the complete remaining sequence. Removing the only payoff can reopen a thread. Flag later events that now lack a cause. Compare the resulting state with Knowledge and correct affected facts without erasing unrelated detail. Check that the JSON parses, then run `validate_story_files` when Story Lookup is available. Report gaps and errors by file, name and field.
+Recheck affected plot statuses against the complete remaining sequence. Removing the only payoff can reopen a thread. Flag later events that now lack a cause. Compare the resulting state with Knowledge and correct affected facts without erasing unrelated detail.
+
+Before saving, check that the JSON parses without duplicate keys. Without Story Lookup, compare the keys, types and nesting with the examples above. With Story Lookup, run `validate_story_files` after saving. Report gaps and errors by file, name and field.

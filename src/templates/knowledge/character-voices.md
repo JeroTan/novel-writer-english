@@ -1,6 +1,6 @@
 # Character Voices
 
-> Use the same names as in `character-profiles.md`. Keep the details that make each speaker recognizable.
+[Use the names in `character-profiles.md`. Keep the details that make each speaker recognizable.]
 
 ## [Character Name]
 

@@ -1,6 +1,6 @@
 # Writing style
 
-> Every section is optional. Keep only what fits this novel.
+[Every section is optional. Keep only what fits this novel.]
 
 ## Voice
 

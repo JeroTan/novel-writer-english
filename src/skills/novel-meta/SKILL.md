@@ -130,7 +130,7 @@ AI-generated
 
 ## Save
 
-Show the proposed listing or changed fields and get a yes before replacing anything. For a title change, follow `[user_agent]/information/guide/story-files.md` as part of the same operation. Never change the title in isolation.
+For a title change, follow `[user_agent]/information/guide/story-files.md`, including its rule for naming an untitled novel. Never change the title in isolation. Show any other changes to the listing and get a yes before replacing existing fields.
 
 Write `meta.json` in the novel folder. Preserve unrelated fields. Check that the JSON parses and the types, dates and list values match. Flag any remaining placeholders before publication.
 

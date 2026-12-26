@@ -1,10 +1,10 @@
 # Character Profiles
 
-> Keep this title and use one unique `## Character Name` heading per character. Include `- **Role**: value`. Add other fields or prose under the same heading as needed.
+[Keep this title and use one unique `## Character Name` heading per character. Include `- **Role**: value`. Add other fields or prose under the same heading as needed.]
 
 ## [Protagonist Name]
 
-- **Role**: Protagonist
+- **Role**: [Protagonist]
 - **Aliases and titles**: [Other names and who uses them]
 - **Age/Appearance**: [Age and details someone would recognize at a distance]
 - **Core Motivation**: [What they want and why it matters now]
@@ -16,7 +16,7 @@
 
 ## [Antagonist Name]
 
-- **Role**: Antagonist
+- **Role**: [Antagonist]
 - **Age/Appearance**: [Age and a distinguishing feature or mannerism]
 - **Core Motivation**: [What they stand to lose if the protagonist succeeds]
 - **Flaw/Weakness**: [What they consistently misjudge]

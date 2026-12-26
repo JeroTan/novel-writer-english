@@ -41,7 +41,7 @@ Never shorten either text with a summary or ellipsis. Keep the full pair for eve
 
 After confirmation, apply only approved replacements. For pasted text, return the edited passage in chat without touching files.
 
-For a chapter, reread it and check every approved match before writing. If lines moved, locate the exact current text in context. If a match is missing, ambiguous, overlaps another change or needs different wording, stop and ask. Resolve any affected items and confirm again. Check that the Journal files can be read safely.
+For a chapter, reread it and check every approved match before writing. If lines moved, locate the exact current text in context. If a match is missing, ambiguous, overlaps another change or needs different wording, stop and ask. Resolve any affected items and confirm again. Check the Journal files for duplicate keys before writing. If a key repeats in the same object, stop and show the author the file and both values.
 
 Edit only the target chapter's approved spans. Preserve skipped text, all other prose, Markdown, title, separators and mini summary unless explicitly covered by an approved item. Verify the resulting changes.
 

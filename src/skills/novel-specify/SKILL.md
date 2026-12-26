@@ -30,7 +30,7 @@ Offer help where it fits.
 
 ## Save
 
-Create the Premise from `[user_agent]/templates/specification/premise.md` on the first story input. Update it in place thereafter. Preserve the year started and refresh the last update. Follow the guide's title change procedure even when naming an untitled novel. Show changes to existing writing and get a yes before replacing it.
+Create the Premise from `[user_agent]/templates/specification/premise.md` on the first story input. Update it in place thereafter. Preserve the year started and refresh the last update. Follow the guide for title changes. When the author names an untitled novel, use that title without asking again. Show other changes to existing writing and get a yes before replacing it.
 
 Keep the logline to one sentence and the core premise to the central choice, conflict and stakes. Put genre under Theme. Use Notes bullets for scene ideas and open questions. For a full scene, outline or chapter notes, offer **Keep as is** in /novel-drafter. On a yes, link the verified draft from Premise Notes. Keep suggestions out until the author chooses them.
 

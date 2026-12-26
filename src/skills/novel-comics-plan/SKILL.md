@@ -29,8 +29,8 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel if uncle
 
 Save one `./novels/[novel-name]/comics/spec-YYYY-MM-DD.md` per batch. Keep every prompt in its page section. Match each new section to one unchecked checklist line by comic chapter and page. For the same batch update its Spec, preserving existing ticks, pictures and notes. Show proposed changes to existing writing and get a yes first. For prompt changes, keep the previous version as in /novel-comics-revise. Route changes to a finished page through that skill.
 
-Show each new or changed prompt in full in the reply. If the author wants only the plan or prompts, or there is no image tool, say the prompts are ready to paste and leave new pages unchecked. Otherwise use /novel-comics-generate for the requested pictures. Let it count the pages and ask before making multiple pictures.
+If the author wants only the plan or prompts, or there is no image tool, say the prompts are ready to paste and leave new pages unchecked. Otherwise use /novel-comics-generate for the requested pictures. Let it count the pages and ask before making multiple pictures.
 
 ## Finish
 
-Give the Spec path, chapter and page range and list missing sheets. Offer /novel-sheets for missing references or /novel-comics-generate for the planned pages, and continue on a yes.
+End with a reply that shows each new or changed prompt in full, not just a link, even when the picture is made. Give the Spec path, chapter and page range and list missing sheets. Offer /novel-sheets for missing references or /novel-comics-generate for the planned pages, and continue on a yes.

@@ -5,7 +5,9 @@
 - **Chapters covered**: [Chapter numbers or range]
 - **Position**: [Saga, arc, both or standalone]
 
-## Arc or saga (optional)
+## Arc or saga
+
+[Optional. Omit this section if the batch covers neither an arc nor a saga.]
 
 - **Purpose**: [What this part of the story changes and why it matters now]
 - **External goal**: [What the characters set out to achieve]
@@ -16,9 +18,9 @@
 
 ## Checklist
 
-- [ ] Chapter 1: [Title]
+- [ ] Chapter [N]: [Title]
 
-## Chapter 1: [Title]
+## Chapter [N]: [Title]
 
 - **Pacing tag**: [Setup, action, reflection, transition, climax, breather or another tag]
 - **Summary**: [Who acts, what gets in the way and what changes by the end]

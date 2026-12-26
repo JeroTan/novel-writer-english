@@ -1,6 +1,6 @@
 # Location Database
 
-> Keep this title and use one unique `## Location Name` heading per place. Include `- **Type**: value` and `- **Significance**: value`. Add other fields or prose under the same heading as needed.
+[Keep this title and use one unique `## Location Name` heading per place. Include `- **Type**: value` and `- **Significance**: value`. Add other fields or prose under the same heading as needed.]
 
 ## [Location Name 1]
 

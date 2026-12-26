@@ -7,9 +7,9 @@
 
 ## Checklist
 
-- [ ] Chapter 1, page 1: [Title]
+- [ ] Chapter [N], page [P]: [Title]
 
-## Chapter 1, page 1: [Title]
+## Chapter [N], page [P]: [Title]
 
 - **Source**: [Scene or scenes from the novel, or original]
 - **Purpose**: [What the reader discovers or feels by the last panel]

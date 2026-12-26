@@ -6,8 +6,8 @@
 
 ## Geography & Maps
 
-- **Region 1**: [Terrain, climate and what makes travel easy or difficult]
-- **Region 2**: [What separates the regions and how long it takes to cross between them]
+- **[Region name]**: [Terrain, climate and what makes travel easy or difficult]
+- **[Another region]**: [What separates the regions and how long it takes to cross between them]
 - **Key Landmarks**: [Names from locations.md and where they sit in relation to each other]
 
 ## Magic / Technology System

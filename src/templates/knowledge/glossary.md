@@ -1,8 +1,8 @@
 # Glossary
 
-> Keep character names and titles in `character-profiles.md`, places in `locations.md` and factions in `world-setting.md`.
->
-> Keep this title. Under each `## Category`, give each term its own `### Term Name` heading. Include one of `- **Definition**: value`, `- **Meaning**: value`, `- **Description**: value` or `- **Full Name**: value`.
+[Keep character names and titles in `character-profiles.md`, places in `locations.md` and factions in `world-setting.md`.]
+
+[Keep this title. Under each `## Category`, give each term its own `### Term Name` heading. Include one of `- **Definition**: value`, `- **Meaning**: value`, `- **Description**: value` or `- **Full Name**: value`.]
 
 ## World & Setting Terms
 

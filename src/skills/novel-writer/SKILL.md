@@ -12,7 +12,7 @@ Write as much as the author wants. Keep the Journal, Knowledge and any matching 
 
 Work in `./novels/[novel-name]/`. Ask which novel if unclear. Use `[user_agent]/information/guide/story-files.md` for title changes, Knowledge templates and Journal updates. Prefer Story Lookup for focused reads when available, or read the files directly.
 
-- Use `list_chapters` across all pages or search `content/` recursively. Compare written chapters with the checklists in `specification/`. Use the requested chapter or the next unchecked one. Ask about duplicate matches, missing text or a box that disagrees with the files before writing. Only a new chapter needs a Spec. If it lacks one, offer /novel-plan and continue on agreement.
+- Use `list_chapters` across all pages or search `content/` recursively. Skip entries marked `empty: true` when counting written chapters. When reading files directly, check for prose beyond the heading and summary. Compare written chapters with the checklists in `specification/`. Use the requested chapter or the next unchecked one. Ask about duplicate matches, missing text or a box that disagrees with the files before writing. Only a new chapter needs a Spec. If it lacks one, offer /novel-plan and continue on agreement.
 - Read `./novels/[novel-name]/specification/premise.md`. From the chapter's Spec section, take the title, summary, flow, pacing tag, Strategy, continuity notes and any arc or saga goals. For an existing chapter without a Spec section, use the chapter, its neighbors, the Premise, Knowledge and the Journal. Skip the checklist. Read `knowledge/writing-style.md` if present and any style guide the author supplies.
 - Read the preceding chapter, including across arc boundaries. For a numbered sequence, also read the previous part. Look up just the relevant profiles, voices, locations, world rules, glossary terms, Strategies and Journal events under `knowledge/`. For a rewrite, reconstruct the starting state through the preceding chapter. Check later chapters for consequences.
 - Before writing each chapter, check `./draft/`, especially `./draft/chapters/`. Accept `chapter_00001.md`, `0001.md`, `1.md`, `01.md`, `chapter-1.md`, `chapter 1.md`, `ch1.md`, number prefixes and ranges such as `[1-5].md`. A number on a file ending in `_scene_draft.md` identifies a scene, never a chapter. Tell the author which draft fits. Ask if ambiguous.
@@ -52,7 +52,7 @@ Decide what changes for the viewpoint character and what the reader should feel 
 
 Before saving, read your prose against `[user_agent]/information/checks/prose-habits.md`. Fix what weakens the chapter while keeping the author's style and wording from their draft.
 
-Keep an existing chapter's exact path. For a new chapter, use `chapter_[N].md` with five digits, such as `chapter_00001.md`. Use the matching saga, arc or custom folder when established or specified, otherwise write directly in `./novels/[novel-name]/content/`. Never flatten or relocate chapters.
+Save chapters only under `./novels/[novel-name]/content/`. Make extra copies, including combined chapters, only on request. Keep an existing chapter's exact path. For a new chapter, use `chapter_[N].md` with five digits, such as `chapter_00001.md`. Use the matching saga, arc or custom folder when established or specified, otherwise write directly in `content/`. Never flatten or relocate chapters.
 
 Use the chapter number in the heading and a thematic phrase if there is no title.
 
@@ -68,7 +68,7 @@ Use the chapter number in the heading and a thematic phrase if there is no title
 
 ### Record updates
 
-1. Prepare the Journal changes from the full chapter. Follow “Refresh a chapter” in the story files guide across all three files under `knowledge/journal/`. Keep events that still hold exactly as written. Flag unmatched details.
+1. Check for duplicate keys before writing. If a Journal key repeats in the same object, stop and show the author the file and both values. Prepare the Journal changes from the full chapter. Follow “Refresh a chapter” in the story files guide across all three files under `knowledge/journal/`. Keep events that still hold exactly as written. Flag unmatched details.
 2. Show proposed changes to existing writing and facts, including any removed or materially changed events. Get a yes before applying them. Recheck the files and destination just before saving. Stop if anything changed unexpectedly or is unreadable.
 3. Save the chapter unless the action is **Record**. Save its Journal changes and add settled facts to Knowledge, including new names and actual Strategy uses. Preserve unrelated detail. Run `validate_story_files` when available.
 4. If a Spec covers the chapter, tick only its box `- [x]`. Refresh the Spec date for prose changes. Verify the files before moving on. If an update fails, pause and say exactly what was saved and what remains.

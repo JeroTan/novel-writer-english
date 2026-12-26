@@ -53,7 +53,7 @@ Read the written chapters in order alongside `tracking/`. Build or reconcile all
 
 | Old evidence | Destination |
 | --- | --- |
-| `tracking/character-state.json` protagonist and supporting cast | `character-journal.json` for changes in condition, location and possessions. Check gains and losses against possession lists. For items already owned, follow the guide to record one opening gain at the first appearance in the text. Keep unknown amounts in the description. |
+| `tracking/character-state.json` protagonist and supporting cast | `character-journal.json` for changes in condition, location and possessions. Check gains and losses against possession lists. Skip flashbacks when totaling possessions. For items already owned, record one opening gain when the character first carries or uses the item in the present. Keep unknown amounts in the description. |
 | `tracking/relationships.json` history and key events | Changes in the character Journal. Keep initial ties in profiles and factions in world setting. |
 | `tracking/timeline.json` events, dates and participants, scenes in the chapters | `location-journal.json` for presence and changes to places. Use established story times across all three files. |
 | `tracking/plot-tracker.json` completed nodes, conflicts, foreshadowing and reveals | `plot-journal.json` for threads introduced, developed or resolved on the page. Keep future plans in the Spec. |
