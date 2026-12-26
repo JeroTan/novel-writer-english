@@ -25,7 +25,8 @@ Omit optional fields until they are settled. In a required text field, write `[T
 | `./draft/contents/` at the project root | Outlines for future chapters, arcs and sagas. Read these when planning. |
 | `content/` | Written chapters. Keep existing numbering and search inside saga, arc and other subfolders. |
 | [Comics Spec](../../templates/comics/spec.md) in `comics/` | Adaptation or original story, page checklist, continuity, beats, lettering, layout and prompts. Tick each page when its picture exists. |
-| `comics/sheets/` | Reference prompts and pictures grouped under `characters/`, `npc/`, `objects/` and `settings/`. |
+| `comics/sheets/` | Group sheets under `characters/`, `npc/`, `objects/` and `settings/`. Keep the prompts and finished sheet together, such as `characters/ines_sheet.md` and `characters/ines_sheet.png`. |
+| `comics/sheets/characters/ines_sheet/` | Keep originals in `references/` and each view's SVG and PNG beside the [canvas](../../templates/comics/sheet.svg) named `sheet.svg`. Use the same layout for other subjects. Give revisions a new matching base name such as `ines_sheet_v2`. |
 | `comics/chapter_0001/` | Page pictures such as `page_001.png`. Keep revisions beside the original as `page_001_v2.png`, `page_001_v3.png` and so on. |
 | `assets/` | Cover prompt and picture. Keep chapter illustration prompts and pictures together in `assets/illustrations/`. |
 | [meta.json](../../templates/meta.json) | Publication details when they come up. |

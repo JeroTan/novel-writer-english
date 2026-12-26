@@ -14,12 +14,13 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel or batch
 
 - Find the matching `comics/spec-YYYY-MM-DD.md`, including numbered batches from the same date. Read its format, **Needed sheets**, checklist and selected page sections. If the plan or a prompt is missing, offer /novel-comics-plan to fill the gap.
 - Read `[user_agent]/information/pictures/comics.md` for continuity and lettering checks. Compare neighboring sections and existing pictures. Open the named sheet pictures and prompts under `comics/sheets/`.
+- Use `[user_agent]/information/pictures/art-styles.md` to check the page look against **Format** and carry its style wording into every prompt.
 - If a detail is missing, prefer Story Lookup when available or read the relevant scene in `content/` and entries in `knowledge/`. If sources conflict, briefly ask which to follow.
 
 ## Steps
 
 1. Check every tick in the requested range, or the whole Spec if no range is given. Verify the file at **Picture** before counting a page as done. If the picture is missing, name the page and offer to clear the tick or draw it again. Wait for the choice. If all pictures are verified and checked, report that and stop.
-2. For each unchecked page in range, match the comic chapter and page number to its current **Prompt**. Ignore earlier versions. Check the destination of each picture. If a file already exists, verify it belongs to this prompt, record its path in **Picture** and only then tick the page. If unsure, ask. Never replace an existing picture or count an earlier version as a new one.
+2. For each unchecked page in range, match the comic chapter and page number to its current **Prompt**. Ignore earlier versions. If the style is missing or conflicts with **Format**, settle it with the author and show any prompt changes for a yes before drawing. Check the destination of each picture. If a file already exists, verify it belongs to this prompt, record its path in **Picture** and only then tick the page. If unsure, ask. Never replace an existing picture or count an earlier version as a new one.
 3. Show each remaining saved prompt in full in the reply, unless just shown during planning. For prompts alone or without an image tool, say they are ready to paste, leave those pages unchecked and go to Finish.
 4. Before making multiple pictures, state the number still needed and explain that each uses the author's image allowance. Wait for a yes unless this exact batch was just confirmed.
 5. For each page attach the matching sheet pictures as references for faces, costumes, props and places. Use the previous picture for a continuous scene when useful. If a reference is missing or the tool takes only text, say so and use the visual descriptions. Offer /novel-sheets for missing designs.

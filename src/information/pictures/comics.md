@@ -26,7 +26,7 @@ Write the lines by speaker in reading order. Give each a job in the scene and a 
 
 ## Write the prompt
 
-In the Spec's prompt block give the format, dimensions, reading order, page purpose, source and named sheet references. Include the incoming state, transition if needed, each panel's framing, action, expression, light, color or ink treatment, exact lettering and placement, then the outgoing state. Use plain directions that can be pasted into a picture tool. Keep planning commentary outside the prompt.
+In each prompt repeat the [style wording](art-styles.md) from **Format**. Give the dimensions, reading order, page purpose, source and named sheet references. Include the incoming state, transition if needed, each panel's framing, action, expression, light, color or ink treatment, exact lettering and placement, then the outgoing state. Use plain directions that can be pasted into a picture tool. Keep planning commentary outside the prompt.
 
 > Draw one narrow vertical strip in black ink with a single red accent. Match the courier and station sheets. Show why the courier misses a warning as the train pulls away. Continue from the previous page with the courier on the left, just inside the carriage, facing out through the closing doors. She holds a red envelope in her right hand. Top panel, wide view along the wet platform. A porter at the far end cups his mouth. Put “Wrong train!” in a small upper-right bubble with the tail toward him. A rush of steam fills the gap. Middle panel, close on her smiling at her reflection in the door glass. Bottom panel, wide view from outside as the train pulls away. She waves with her left hand behind the glass. Keep the red envelope visible in her right. No other lettering.
 

@@ -1,18 +1,18 @@
 ---
 name: novel-sheets
-description: "Creates a visual reference sheet and its prompt. Use when the author asks for a character turnaround, NPC or creature design, prop views, a setting sheet or missing comic references. Not for writing profiles, drawing comic pages or revising existing designs."
+description: "Builds a labeled reference sheet from separate views, each with its own prompt. Use when the author asks for a character turnaround, NPC or creature design, prop views, a setting sheet or missing comic references. Not for writing profiles, drawing comic pages or revising existing designs."
 argument-hint: "[Optional: subject, scene, visual direction or list of missing sheets]"
 ---
 
 # Make reference sheets
 
-Give the author a reusable prompt and, when possible, a picture of each subject as it should appear across scenes.
+Give the author a white sheet of labeled views they can correct one at a time. Never generate a whole sheet as one picture.
 
 ## Read
 
 Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel if unclear. For a title change follow `[user_agent]/information/guide/story-files.md`.
 
-Use the request or the comics Spec's **Needed sheets** to identify each subject. Ask about an ambiguous name. Read only the matching guide and entries under `knowledge/`.
+Use the request or the comics Spec's **Needed sheets** to identify each subject. Ask about an ambiguous name. Read the matching subject guide and entries under `knowledge/`.
 
 | Subject | Guide | Knowledge | Save in |
 | --- | --- | --- | --- |
@@ -23,19 +23,26 @@ Use the request or the comics Spec's **Needed sheets** to identify each subject.
 
 Prefer Story Lookup when available. Otherwise read the files, including relevant scenes in `content/` for the subject's state at that point. Check supplied references, existing sheets and relevant pages in `comics/spec-YYYY-MM-DD.md`, including numbered batches from the same date.
 
+For the look, use `[user_agent]/information/pictures/art-styles.md` to follow the author's direction or offer choices when none is settled.
+
+For every sheet, follow `[user_agent]/information/pictures/clean-illustration.md` to prepare the canvas, draw each part and check the result.
+
 ## Steps
 
 1. Match the visual style of the comic or the tone of `specification/premise.md` for a standalone sheet. If descriptions conflict, briefly ask which to use. Identify proposed details separately from story facts.
 2. Choose views and variants by importance. Give a lead expressions and costume changes that matter across scenes. Give a passing guard just enough detail to recognize the uniform. Show what stays fixed across every view.
-3. Write one self-contained prompt per subject. Describe the look directly, identify the references to attach and quote any labels. Keep explanations outside the prompt.
+3. In the matching folder choose a free base name for the prompts, finished sheet and parts folder, such as `ines_sheet.md`, `ines_sheet.png` and `ines_sheet/`. Reuse existing prompts and parts when resuming. Never overwrite existing work. For changes use /novel-comics-revise.
+4. Copy `[user_agent]/templates/comics/sheet.svg` into the parts folder. Set its size, slots, shared baseline and typed labels before drawing.
+5. Write one self-contained prompt per view. Repeat the chosen style and identifying details. Ask for the subject alone on a plain background, fully in frame, without labels. Name the references to attach.
 
 ## Save
 
-1. In the matching folder save `[subject]_sheet.md` with the subject, type and full prompt. Use a short, unique filename such as `mara_sheet.md`. Reuse an existing prompt for a missing picture. For changes to an existing sheet use /novel-comics-revise.
-2. Show each full prompt in the reply. For prompts alone or without an image tool, say the prompts are ready to paste and skip to step 4.
-3. Before making multiple pictures, state the count, explain that each uses the author's image allowance and wait for a yes. Generate with the relevant reference pictures if supported. Save or copy each result beside its prompt with the same base name and actual image extension. Never overwrite an existing picture. Open the saved file and check the identifying details across views.
-4. For a comics Spec, update **Needed sheets** with the prompt path and only verified picture paths. Show changes and get a yes before replacing the author's writing. Mark any picture still missing. Leave page checkboxes alone.
+1. Save the subject, type, look and full prompts by view in the prompt file. Show each prompt in full. For prompts alone or if a needed picture tool is unavailable, give the prompts and canvas and go to step 5.
+2. Count the pictures to generate across all sheets. State the count, explain that each uses the author's image allowance and wait for a yes before making more than one.
+3. Make the front view first, or the main angle for a place. Show it and settle it with the author before continuing. Update the remaining prompts with its actual proportions. Generate one view at a time with that reference attached when supported. Keep the originals in `references/` inside the parts folder.
+4. Draw each view by hand in its own SVG, then render each to a transparent PNG. For painterly work or on request, use cut-outs instead. Place the parts at one scale and render the canvas to the finished sheet PNG. Open it and check every slot against the references. Without a renderer, give the SVGs and list missing outputs.
+5. If there's a comics Spec, update **Needed sheets** with the prompt path and only verified picture paths. Mark anything pending. Show changes and get a yes before replacing the author's writing. Leave page checkboxes alone.
 
 ## Finish
 
-Report the saved paths and any missing or inconsistent views. Offer /novel-comics-generate for planned pages or /novel-comics-plan to start a comic, and continue on a yes.
+Report the prompt, parts folder and finished sheet paths and any missing or inconsistent views. Offer /novel-comics-generate for planned pages or /novel-comics-plan to start a comic, and continue on a yes.

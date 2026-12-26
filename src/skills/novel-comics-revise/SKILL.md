@@ -15,6 +15,8 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel, page or
 - Read the feedback, current prompt, picture if present and supplied references. Find the matching `comics/spec-YYYY-MM-DD.md` by chapter and page or **Needed sheets**, including numbered batches from the same date. A standalone sheet needs no Spec.
 - For a page, read both neighboring sections, their pictures if available and the sheets in use. Follow `[user_agent]/information/pictures/comics.md` for continuity, dialogue and bubble placement.
 - For a sheet in `comics/sheets/`, check the pages that use it and read only the relevant guide, `[user_agent]/information/pictures/character.md`, `[user_agent]/information/pictures/npc.md`, `[user_agent]/information/pictures/object.md` or `[user_agent]/information/pictures/setting.md`.
+- Use `[user_agent]/information/pictures/art-styles.md` to carry the settled look into each new prompt or offer options when the look is open.
+- For a sheet correction, follow `[user_agent]/information/pictures/clean-illustration.md` to change one part and render the canvas again.
 - For disputed details prefer Story Lookup when available or check the source scene in `content/` and relevant entries in `knowledge/`. Briefly ask which version to follow if facts conflict.
 
 ## Steps
@@ -27,11 +29,14 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel, page or
 ## Save
 
 - **Page.** Keep the previous prompt in full with its picture path in that page section under a version label such as `### Version 1`. Put only the current prompt under `### Prompt`. Update affected fields and set **Picture** to the pending path, for example `comics/chapter_0001/page_001_v2.png`. Clear the tick until the new picture is verified.
-- **Sheet.** Save a new prompt beside the original, for example `comics/sheets/characters/mara_sheet_v2.md`. Preserve existing metadata and refresh the update date if present. In the relevant Spec update **Needed sheets** and affected references. Mark the new picture as pending. Keep earlier sheets.
+- **Sheet.** Copy the prompt file and parts folder to unused matching names such as `ines_sheet_v2.md` and `ines_sheet_v2/`. Preserve the originals, metadata and other views. Update the affected prompt and date if present. If there's a Spec, mark the new sheet pending in **Needed sheets**. If the parts are missing, offer /novel-sheets to build them.
 
-Show the full saved prompt in the reply. For prompts alone or without an image tool, say the prompt is ready to paste and go to Finish. Before making multiple pictures, state the count, explain that each uses the author's image allowance and wait for a yes.
+Show each changed prompt in full. For prompts alone, say they are ready to paste and go to Finish. Before generating, state how many pictures need making. For more than one, explain that each uses the author's image allowance and wait for a yes.
 
-Generate with the previous picture and matching sheets as references when supported. Save or copy the result to the new page path or beside the new sheet prompt with its base name and actual image extension. Open the saved picture and check the correction and unchanged details. Only then record the verified path in **Picture** and tick a revised page, or link the sheet in **Needed sheets** if present. If no new file can be verified, report that and leave the revision pending.
+- For a page, generate from the current prompt with the previous picture and matching sheets as references when supported. Save to the new page path.
+- For a sheet, edit just the affected SVG in the new folder, or change the typed label in `sheet.svg`. If a fresh reference or cut-out is needed, make only that view using the settled front as reference. Keep each reference under a free name. Render any changed drawing to its PNG in the copy, then render the canvas to the new sheet path, such as `ines_sheet_v2.png` beside its prompt. Never regenerate the whole sheet.
+
+Open the saved picture and check the correction and unchanged details. Only then record the verified path in **Picture** and tick a revised page, or, for a sheet with a Spec, link it in **Needed sheets** and update affected references. If a tool is missing or the result is unverified, give the available files and leave the revision pending.
 
 ## Finish
 

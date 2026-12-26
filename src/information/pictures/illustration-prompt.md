@@ -4,6 +4,8 @@ Read the chapter and the Premise. Find the beat the picture should hold. Check t
 
 If a sheet is missing, say which details are established and which are proposed. Use the text to offer a consistent design. Describe visible features directly. For recurring subjects, offer /novel-sheets.
 
+For people, use the [art styles guide](art-styles.md) to match the chosen look or offer options. For clean line art, a vector look or an editable file, follow [clean illustration](clean-illustration.md).
+
 ## Choose a look
 
 Take the tone, medium and palette from the Premise and the author's visual direction. Where the text leaves room, offer looks suited to the story. Try the same subject, a child waiting at a ferry landing, in different moods.
