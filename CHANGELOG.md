@@ -7,10 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-26
+
+### Changed
+
+- **Updating a 1.x project takes two steps.** The Installer renames `stories/` to `novels/` when it finds a novel. Then run `novel-update-alignment` for each book. It shows the conversion, backs up originals after you confirm and leaves your chapters alone. Follow the [steps for a 1.x novel](version_history.md#moving-a-1x-novel).
+- Four steps replace eight. Use `novel-specify` to organize your notes, `novel-plan` to make one Spec with a chapter checklist, `novel-writer` to write or record a chapter and `novel-editor` to review changes.
+- The [name tables](version_history.md#names-from-160) map all 1.6.0 commands and skills to the 17 Novel Skills, shared guides or retired steps.
+- The Installer updates workflow files you never edited without asking, including those from 1.4 and 1.5. It asks about files you changed and saves a copy before replacing them. The interactive tidy-up now defaults to Yes. Unattended updates leave retired files in place by default.
+- The Installer creates `AGENTS.md` and, for Claude Code, `CLAUDE.md` only when missing.
+
+### Added
+
+- Use `novel-brainstorm` anytime to test an idea or review the book. It saves only what you choose.
+- Choose **Record** in `novel-writer` to update the Journal, Knowledge and any matching checklist without changing a chapter you wrote.
+- Story Lookup searches Journal events and Strategies. Flashbacks stay in the Journal without changing a character’s current state.
+- Ask `novel-guide-me` for a chapter illustration. Plan comic pages and prompts together, generate pictures from the plan and keep revisions beside the originals.
+- Choose manga, manhwa or anime for people and comics, or describe your own look.
+- `novel-sheets` draws each view separately, redraws it as an editable SVG and places it on a white canvas with typed labels. A correction changes one view.
+
 ## [1.6.0] - 2026-12-26
 ### Changed
 - **Node.js 22.12.0 or newer is required.** Run `node --version` before updating. Older versions now show the requirement at startup.
-- All 29 Novel Commands now start with `novel-` and drop the old `utility-` prefix. Use `$novel-planner` in Codex CLI and `/novel-planner` everywhere else. See the [full list of renamed commands](README.md#command-names) to update saved prompts.
+- All 29 Novel Commands now start with `novel-` and drop the old `utility-` prefix. Use `$novel-planner` in Codex CLI and `/novel-planner` everywhere else. See the [1.6.0 command names](https://github.com/JeroTan/novel-writer-english/blob/v1.6.0/README.md#command-names) to update saved prompts.
 - The Installer asks whether to add Story Lookup. Choose No to leave existing lookup settings and the cache alone. The workflow can read your story files directly.
 - Novel Skills now sit directly inside each tool’s skills folder. Claude Code, Codex CLI and Antigravity also receive Novel Commands as skills. OpenCode and Gemini CLI receive command files.
 

@@ -49,16 +49,46 @@ export function checkDestination(projectRoot: string, filePath: string, overwrit
   }
   // A skipped file needs no write access. Prompt decisions are checked
   // again in replaceFile once the Author has chosen to overwrite.
-  if (!existing || overwrite) {
+  if (overwrite) {
     requireWritable(parent, true);
     if (existing?.isFile()) requireWritable(filePath);
   }
   return existing;
 }
 
+// Preserve a link as a link. Never read or write its target.
+export function snapshot(file: string, existing: fs.Stats | undefined) {
+  if (existing?.isSymbolicLink()) return fs.readlinkSync(file);
+  if (existing) return fs.readFileSync(file);
+}
+
+export interface Write {
+  filePath: string;
+  content: string;
+  previous: ReturnType<typeof snapshot>;
+}
+
+export function checkWrite(root: string, { filePath, previous }: Write) {
+  const current = snapshot(filePath, checkDestination(root, filePath));
+  if (current === previous || (Buffer.isBuffer(previous) && Buffer.isBuffer(current) && previous.equals(current))) return;
+  const change = previous === undefined ? 'appeared' : 'changed';
+  throw new Error(`${filePath} ${change} during installation. Run the Installer again.`);
+}
+
+function preserveMode(fd: number, mode: number) {
+  try {
+    fs.fchmodSync(fd, mode);
+  } catch (error) {
+    // Keep the private creation mode when a share cannot set POSIX permissions.
+    if (!(error instanceof Error && 'code' in error
+      && ['ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EPERM'].includes(String(error.code)))) throw error;
+  }
+}
+
 // Rename a completed file over the directory entry. Opening the destination
 // for writing would also modify any manuscript linked to that entry.
-export function replaceFile(projectRoot: string, filePath: string, content: string | Buffer) {
+export function replaceFile(projectRoot: string, write: Write) {
+  const { filePath, content, previous } = write;
   const existing = checkDestination(projectRoot, filePath);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const mode = existing?.isFile() ? existing.mode & 0o7777 : undefined;
@@ -67,13 +97,23 @@ export function replaceFile(projectRoot: string, filePath: string, content: stri
   try {
     try {
       fs.writeFileSync(fd, content);
-      if (mode !== undefined) fs.fchmodSync(fd, mode);
+      if (mode !== undefined) preserveMode(fd, mode);
     } finally {
       fs.closeSync(fd);
     }
+    checkWrite(projectRoot, write);
+    if (previous === undefined) {
+      // Prefer exclusive publication. Some volumes, including exFAT, lack hard links.
+      try {
+        fs.linkSync(temp, filePath);
+        return;
+      } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 'EEXIST') throw error;
+        checkWrite(projectRoot, write);
+      }
+    }
     fs.renameSync(temp, filePath);
-  } catch (error) {
+  } finally {
     fs.rmSync(temp, { force: true });
-    throw error;
   }
 }

@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkDestination, replaceFile } from './write-file.js';
-import { installMcpConfig, prepareMcpConfig, resetMcpCache } from './mcp-config.js';
-import { oldFiles, checkCleanup, moveOldFiles } from './cleanup.js';
+import { checkDestination, checkWrite, replaceFile, requireWritable, snapshot, type Write } from './write-file.js';
+import { prepareMcpConfig, resetMcpCache } from './mcp-config.js';
+import { oldFiles, checkCleanup, checkLinks, moveOldFiles, wasShipped } from './cleanup.js';
 import { packageVersion } from './package.js';
-import { installationPlan } from './plan.js';
+import { findStories } from './story-folders.js';
+import { installationPlan, uniqueWrites } from './plan.js';
 import { TOOLS, type Tool, type ToolKey } from './tools.js';
 
 export type ConflictChoice = 'skip' | 'overwrite' | 'skip-all' | 'overwrite-all';
@@ -22,80 +23,148 @@ interface InstallOptions {
   policy?: ConflictChoice;
   onDiscovery(files: { unknown: string[]; otherTools: string[] }): void;
   chooseCleanup(files: Iterable<string>, backup: string): boolean | Promise<boolean>;
-  onCleanup(count: number, backup: string): void;
-  askConflict(filePath: string): Promise<ConflictChoice>;
+  onCleanup(count: number, backup: string, copies: number): void;
+  onRename(): void;
+  askConflict(filePath: string, retired?: boolean): Promise<ConflictChoice>;
   onStart(tool: Tool): void;
   onComplete(report: InstallationReport): void;
 }
 
-function guideMatches(filePath: string, content: string | Buffer, existing?: fs.Stats) {
-  if (!existing?.isFile()) return false;
-  try {
-    return fs.readFileSync(filePath, 'utf8') === content;
-  } catch {
-    // A skipped guide may be unreadable. Do not recommend an unverified copy.
-    return false;
+function checkStoryFolders() {
+  const stories = findStories('.');
+  if (!stories) return;
+  if (fs.lstatSync('novels', { throwIfNoEntry: false })) {
+    throw new Error('Found a novel in stories/ and novels/ already exists. Move one aside without merging or replacing files, then run the Installer again.');
   }
+  if (stories === 'linked') return stories;
+  requireWritable('.', true);
+  // Shares without file IDs can still reveal a folder swap during prompts.
+  if (!stories.ino || !stories.dev) {
+    return JSON.stringify([stories.birthtimeMs, stories.mtimeMs, fs.readdirSync('stories').sort()]);
+  }
+  return `${stories.dev}:${stories.ino}`;
+}
+
+function renameStories(before: ReturnType<typeof checkStoryFolders>, destinations: string[]) {
+  if (before && before !== 'linked') checkLinks(destinations, new Set(['stories']), 'rename stories/');
+  if (checkStoryFolders() !== before) {
+    throw new Error('The stories/ folder changed during installation. Check the folder and run the Installer again.');
+  }
+  if (!before || before === 'linked') return false;
+  try {
+    fs.renameSync('stories', 'novels');
+  } catch (error) {
+    throw new Error(`Could not rename stories/ to novels/. Close programs using the folder, check that it is not locked, then run the Installer again. ${error}`);
+  }
+  return true;
 }
 
 export async function install(selectedTools: ToolKey[], options: InstallOptions) {
   const { lookup, onDiscovery, chooseCleanup, onCleanup, askConflict, onStart, onComplete } = options;
   let policy = options.policy;
   const root = process.cwd();
+  const stories = checkStoryFolders();
   const version = packageVersion();
   const plan = installationPlan(selectedTools, version);
-  const { recognised, unknown, otherTools } = oldFiles(selectedTools);
+  const destinations = plan.flatMap(step => step.files.map(file => file.filePath));
+  const { recognised, edited, policies, unknown, otherTools } = oldFiles(selectedTools, destinations);
+  const unique = uniqueWrites(plan);
   onDiscovery({ unknown, otherTools });
   const backup = path.join('.novel-writer-backup', new Date().toISOString().replaceAll(':', '-'));
-  const move = recognised.size && await chooseCleanup(recognised.keys(), backup);
+  // Codex policies that disable a retained skill belong to its upgrade.
+  const candidates = [...recognised.keys(), ...edited.keys()].filter(file => !policies.has(file));
+  const move = candidates.length && await chooseCleanup(candidates, backup);
 
   // Resolve every conflict before any changes, including moves and cache resets.
-  let kept = 0;
-  for (const { files } of plan) {
+  const skippedFiles: string[] = [];
+  if (!move) {
+    for (const file of candidates) recognised.delete(file);
+  }
+  const copies = new Map<string, Buffer | string>();
+  const steps = [];
+  for (const { files, ...step } of unique) {
+    const writes: Write[] = [];
+    let skipped = 0;
     for (const file of files) {
-      if (!checkDestination(root, file.filePath, false)) continue;
-      const action = policy ?? await askConflict(file.filePath);
-      if (action === 'skip-all' || action === 'overwrite-all') policy = action;
-      file.skip = action === 'skip' || action === 'skip-all';
-      if (file.skip) kept++;
+      const { filePath, content } = file;
+      const previous = snapshot(filePath, checkDestination(root, filePath, false));
+      if (Buffer.isBuffer(previous) && previous.equals(Buffer.from(content))) continue;
+      if (previous !== undefined && (typeof previous === 'string' || !wasShipped(filePath, previous))) {
+        const action = policy ?? await askConflict(filePath);
+        if (action === 'skip-all' || action === 'overwrite-all') policy = action;
+        if (action === 'skip' || action === 'skip-all') {
+          skippedFiles.push(filePath);
+          skipped++;
+          continue;
+        }
+        copies.set(filePath, previous);
+      }
+      writes.push({ ...file, previous });
     }
+    steps.push({ ...step, writes, skipped });
   }
 
-  // An Author may have changed files or settings while a prompt was open.
-  let outdatedGuide = false;
-  const destinations = [];
-  for (const { toolKey, files } of plan) {
-    for (const { filePath, skip, content } of files) {
-      destinations.push(filePath);
-      const existing = checkDestination(root, filePath, !skip);
-      if (!toolKey && skip) outdatedGuide = !guideMatches(filePath, content, existing);
-      if (existing && skip === undefined) {
-        throw new Error(`${filePath} appeared during installation. Run the Installer again.`);
+  // A retained skill keeps its invocation settings when the author skips it.
+  for (const [policyFile, skill] of policies) {
+    if (skippedFiles.includes(skill)) {
+      recognised.delete(policyFile);
+      if (edited.delete(policyFile)) skippedFiles.push(policyFile);
+    }
+  }
+  let cleanupPolicy = options.policy;
+  for (const [file, bytes] of edited) {
+    const action = move || policies.has(file) ? cleanupPolicy ?? await askConflict(file, true) : 'skip';
+    if (action === 'skip-all' || action === 'overwrite-all') cleanupPolicy = action;
+    if (action === 'skip' || action === 'skip-all') skippedFiles.push(file);
+    else recognised.set(file, bytes);
+  }
+
+  // Finish every prompt before checking settings or changing anything.
+  const configs = new Map<ToolKey, ReturnType<typeof prepareMcpConfig>>();
+  for (const { toolKey, writes } of steps) {
+    for (const write of writes) checkWrite(root, write);
+    if (lookup && toolKey) {
+      configs.set(toolKey, prepareMcpConfig(toolKey, root, version));
+      destinations.push(TOOLS[toolKey].settings);
+    }
+  }
+  const missing = [];
+  const agents = fs.lstatSync('AGENTS.md', { throwIfNoEntry: false });
+  if (!agents) missing.push(['AGENTS.md', '']);
+  if (selectedTools.includes('claude') && !fs.lstatSync('CLAUDE.md', { throwIfNoEntry: false })
+    && (!agents?.isSymbolicLink() || fs.existsSync('AGENTS.md'))) {
+    missing.push(['CLAUDE.md', '@AGENTS.md\n']);
+  }
+  destinations.push('AGENTS.md', 'CLAUDE.md');
+  for (const [file] of missing) checkDestination(root, file);
+  const cleanup = (recognised.size || copies.size) && checkCleanup(recognised, backup, destinations, copies);
+  const renamed = renameStories(stories, destinations);
+  try {
+    if (lookup) resetMcpCache(root);
+    if (cleanup) moveOldFiles(cleanup);
+  } catch (error) {
+    if (renamed) {
+      try {
+        if (fs.lstatSync('stories', { throwIfNoEntry: false })) throw new Error('stories/ already exists.');
+        fs.renameSync('novels', 'stories');
+      } catch (restoreError) {
+        throw new Error(`${error} Could not restore novels/ to stories/. Check both folders. ${restoreError}`);
       }
     }
-    if (lookup && toolKey) {
-      prepareMcpConfig(toolKey, root, version);
-      destinations.push(path.normalize(TOOLS[toolKey].settings));
-    }
+    throw error;
   }
-  const cleanup = move && checkCleanup(recognised, backup, destinations);
-  if (lookup) resetMcpCache(root);
-  if (cleanup) {
-    moveOldFiles(cleanup);
-    onCleanup(recognised.size, backup);
+  if (renamed) options.onRename();
+  if (cleanup) onCleanup(recognised.size, backup, copies.size);
+  for (const [file, content] of missing) {
+    replaceFile(root, { filePath: file, content, previous: undefined });
   }
-
-  for (const { toolKey, files, skillCount } of plan) {
+  for (const { toolKey, writes, skillCount, skipped } of steps) {
     const tool = toolKey && TOOLS[toolKey];
     if (tool) onStart(tool);
-    let copied = 0;
-    for (const { filePath, content, skip } of files) {
-      if (skip) continue;
-      replaceFile(root, filePath, content);
-      copied++;
-    }
-    const settings = lookup && toolKey ? path.relative(root, installMcpConfig(toolKey, root, version)) : undefined;
-    onComplete({ tool, skillCount, copied, skipped: files.length - copied, settings });
+    for (const write of writes) replaceFile(root, write);
+    const config = toolKey && configs.get(toolKey);
+    if (config && !config.previous?.equals(Buffer.from(config.content))) replaceFile(root, config);
+    onComplete({ tool, skillCount, copied: writes.length, skipped, settings: config && path.relative(root, config.filePath) });
   }
-  return { kept, outdatedGuide };
+  return { skippedFiles, linked: stories === 'linked' };
 }

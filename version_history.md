@@ -474,3 +474,105 @@ Version 3 adds structural depth to every step of the workflow. Agents now use pr
 - Fixed Gemini CLI’s planner file and Claude Code’s discovery of nested writing guidance.
 - Protected customized files when skipping conflicts and preserved unrelated settings during Story Lookup updates.
 - Matched exact novel folder names before searching for similar names.
+
+---
+
+## v2.0.0 — 2026-12-26
+
+### Writing
+
+- Combined the 29 commands and 26 skills into 17 Novel Skills and shared Information. See the [names from 1.6.0](#names-from-160).
+- Shortened the workflow to `novel-specify`, `novel-plan`, `novel-writer` and `novel-editor`. The Premise describes the book. A dated Spec holds each batch of chapters and its checklist.
+- Added optional brainstorming and whole-book reviews. Use **Record** for chapters you wrote yourself.
+- Replaced tracking with a Journal for characters, locations and plot threads. Story Lookup searches events and Strategies and skips flashbacks when calculating a character’s present state.
+- Added chapter illustrations, combined reference sheets and a comics Spec with page prompts. You can generate pages and keep earlier versions when revising.
+- Added drawing guides for manga, manhwa and anime. Sheets are drawn one view at a time, redrawn as editable SVG and placed on a white canvas.
+
+### Updating
+
+- The Installer moves `stories/` to `novels/` when it finds a novel and stops if the destination already exists. It creates missing project instructions and keeps existing ones.
+- Files unchanged since 1.4, 1.5 or 1.6 update automatically. The Installer backs up any edited file before replacing it. Moving retired files to backup defaults to Yes interactively and No without a terminal.
+- Added `novel-update-alignment` to preview and convert each novel separately, keep originals and resume interrupted conversions.
+
+### Moving a 1.x novel
+
+1. Save your work. Run `npx novel-writer-english@latest` in the project folder and select every AI Tool you use. If `stories/` contains a novel, the Installer renames the whole folder to `novels/`. If both folders exist, it stops before changing anything. Move one aside without merging them and run it again. If `stories/` is a link or only contains links, rename it yourself.
+2. Accept the tidy-up to move the old commands and skills to `.novel-writer-backup/<timestamp>/`. For a file you edited, choose whether to move or replace it. Review any skipped files listed at the end, since they may still use old names. Restart your AI Tool.
+3. Enter `/novel-update-alignment` (or `$novel-update-alignment` in Codex CLI) and name a novel. Review the changes and give the go-ahead. The originals are saved first.
+
+- Writing principles become writing style. The old specification becomes a Premise and Knowledge.
+- The creative plan and tasks become one Spec for unwritten chapters. Tracking records and written chapters supply the Journal. Chapters and drafts stay untouched.
+- Comic plans, tasks and page prompts become a comics Spec. Reference sheets move under `comics/sheets/`.
+
+Check the report for open questions. If the conversion is interrupted, ask the same Novel Skill to resume. To restore something, open the dated backup folder. `conversion.md` lists where each file went, and the originals are under `originals/`.
+
+### Names from 1.6.0
+
+Add `/` to a new name, or `$` in Codex CLI. Paths starting with `information/` are shared guides that Novel Skills read as needed. You can ask `novel-guide-me` about those topics.
+
+For prompts from before 1.6.0, drop any `utility-` prefix and add `novel-` to find the command in the first table.
+
+#### Commands
+
+| Old name | Use in 2.0 | What changed |
+| --- | --- | --- |
+| `novel-constitution` | `novel-specify` | Save writing principles with your story facts. Use `novel-brainstorm` to explore them first. |
+| `novel-specify` | `novel-specify` | Start with any notes. |
+| `novel-clarify` | `novel-brainstorm` | Explore gaps or contradictions. |
+| `novel-planner` | `novel-plan` | Plan a batch of chapters. |
+| `novel-task-manager` | `novel-plan` | Find the checklist in the Spec. |
+| `novel-writer` | `novel-writer` | Write or record a chapter. |
+| `novel-editor` | `novel-editor` | Review specific changes before applying them. |
+| `novel-reviewer` | `novel-brainstorm` | Request a whole-book review. |
+| `novel-guide-me` | `novel-guide-me` | Ask about your story or the next step. |
+| `novel-drafter` | `novel-drafter` | Save or revise rough material. |
+| `novel-scene-maker` | `novel-scene-maker` | Draft a scene. |
+| `novel-checklist` | Retired | Ask `novel-brainstorm` for a review or `novel-editor` to check a chapter. |
+| `novel-track-init` | Retired | The Journal starts as chapters are written or recorded. |
+| `novel-track` | `novel-guide-me` | Ask about events. Use **Record** in `novel-writer` for updates. |
+| `novel-timeline` | `novel-guide-me` | Trace events in story time. |
+| `novel-relations` | `novel-guide-me` | Check how a relationship changed. |
+| `novel-meta` | `novel-meta` | Prepare publication details. |
+| `novel-expert` | `novel-brainstorm` | Ask for a specialist’s perspective. |
+| `novel-authentic-voice` | `novel-authentic-voice` | Refine prose or develop a character’s voice. |
+| `novel-authenticity-audit` | `novel-editor` | Check for clichés and repetitive phrasing. |
+| `novel-command-cross-check` | `novel-update-alignment` | Check formats or convert a novel. |
+| `novel-character-sheets-prompt` | `novel-sheets` | Make a character sheet. |
+| `novel-npc-sheets-prompt` | `novel-sheets` | Show extras or creatures. |
+| `novel-object-sheets-prompt` | `novel-sheets` | Show objects or vehicles. |
+| `novel-settings-sheets-prompt` | `novel-sheets` | Show places. |
+| `novel-comics-planner` | `novel-comics-plan` | Plan comic pages. |
+| `novel-comics-task` | `novel-comics-plan` | Find the page checklist in the comics Spec. |
+| `novel-comics-chapter-pages-prompt` | `novel-comics-plan` | Find prompts in each page section. |
+| `novel-comics-revise-prompt` | `novel-comics-revise` | Revise a page or sheet. |
+
+#### Skills
+
+| Old name | Use in 2.0 |
+| --- | --- |
+| `chapter-illustration-prompter` | `novel-guide-me` |
+| `novel-cover-art-creation` | `novel-cover-art` |
+| `novel-uploader-guidelines-r2` | `novel-uploader-guidelines` |
+| `consistency-checker` | `information/checks/consistency.md` |
+| `forgotten-elements` | `information/checks/forgotten-elements.md` |
+| `getting-started` | `information/guide/getting-started.md` |
+| `pre-write-checklist` | Retired. `novel-writer` reads the chapter context directly. |
+| `requirement-detector` | Retired. Give your preferences to `novel-specify`. |
+| `setting-detector` | `information/genre/finding-your-genre.md` |
+| `workflow-guide` | `information/guide/workflow.md` |
+| `genre-knowledge-fantasy` | `information/genre/fantasy.md` |
+| `genre-knowledge-horror` | `information/genre/horror.md` |
+| `genre-knowledge-mystery` | `information/genre/mystery.md` |
+| `genre-knowledge-romance` | `information/genre/romance.md` |
+| `genre-knowledge-scifi` | `information/genre/scifi.md` |
+| `genre-knowledge-thriller` | `information/genre/thriller.md` |
+| `character-depth` | `information/writing/character-depth.md` |
+| `comedic-banter-rhythm` | `information/writing/banter.md` |
+| `comics-prompting` | `information/pictures/comics.md` |
+| `dialogue-techniques` | `information/writing/dialogue.md` |
+| `emotional-interiority` | `information/writing/emotions.md` |
+| `namecraft` | `information/writing/namecraft.md` |
+| `pacing-rhythm` | `information/writing/pacing.md` |
+| `punctuation-emotional-effect` | `information/writing/punctuation.md` |
+| `scene-structure` | `information/writing/scene-structure.md` |
+| `strategic-reversal` | `information/writing/reversal-techniques.md` |

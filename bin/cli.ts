@@ -2,7 +2,8 @@ import { checkbox, confirm, select } from '@inquirer/prompts';
 import chalk from 'chalk';
 import fs from 'node:fs';
 import path from 'node:path';
-import { decodeProjectRoot } from '../src/installer/mcp-config.js';
+import { decodeProjectRoot, olderLookups } from '../src/installer/mcp-config.js';
+import { linkedStories } from '../src/installer/story-folders.js';
 import { packageVersion } from '../src/installer/package.js';
 import { install, type ConflictChoice, type InstallationReport } from '../src/installer/install.js';
 import { TOOLS, isToolKey } from '../src/installer/tools.js';
@@ -28,14 +29,16 @@ function header(msg: string) {
   console.log(chalk.cyan('─'.repeat(msg.length)));
 }
 
-function askConflict(filePath: string) {
+function askConflict(filePath: string, retired = false) {
   return select<ConflictChoice>({
-    message: `Conflict: ${filePath} already exists. What should I do?`,
+    message: retired
+      ? `Conflict: ${filePath} differs from the old installation. What should I do?`
+      : `Conflict: ${filePath} already exists. What should I do?`,
     choices: [
-      { name: 'Overwrite', value: 'overwrite' },
+      { name: retired ? 'Move to backup' : 'Overwrite', value: 'overwrite' },
       { name: 'Skip', value: 'skip' },
-      { name: 'Overwrite all remaining', value: 'overwrite-all' },
-      { name: 'Skip all remaining', value: 'skip-all' },
+      { name: retired ? 'Move all remaining old files to backup' : 'Overwrite all remaining', value: 'overwrite-all' },
+      { name: retired ? 'Skip all remaining old files' : 'Skip all remaining', value: 'skip-all' },
     ],
   });
 }
@@ -98,7 +101,7 @@ async function main() {
   }
 
   const lookup = mcp ? mcp === 'yes' : !interactive || await confirm({
-    message: 'Add the story lookup MCP? It lets your AI agent look up your characters, places, glossary and chapters directly instead of searching through files. It is read-only and never changes your story.',
+    message: 'Add or update Story Lookup? It lets your AI agent look up your characters, places, glossary and chapters directly instead of searching through files. It is read-only and never changes your story.',
     default: true,
   });
 
@@ -112,9 +115,18 @@ async function main() {
     log('');
   }
 
+  const selectedDirs = new Set(selectedTools.map(key => TOOLS[key].dir));
+  for (const entry of fs.readdirSync('.', { withFileTypes: true })) {
+    const dir = entry.name.toLowerCase();
+    if (selectedDirs.has(dir) && (entry.isSymbolicLink() || (entry.isDirectory() && dir !== entry.name))) {
+      warn(`Older files in ${entry.name}/ were not checked because the folder is linked or uses different capitalization.`);
+    }
+  }
+
   header('📦 Installing workflow...');
 
-  const { kept, outdatedGuide } = await install(selectedTools, {
+  const invocation = (name: string) => selectedTools.includes('codex') ? `/${name} ($${name} in Codex CLI)` : `/${name}`;
+  const { skippedFiles, linked } = await install(selectedTools, {
     lookup, policy, askConflict, onComplete: reportInstallation,
     onDiscovery({ unknown, otherTools }) {
       for (const name of otherTools) {
@@ -125,21 +137,28 @@ async function main() {
         for (const file of unknown) log(`  ${file}`);
       }
     },
-    chooseCleanup(files, backup) {
+    async chooseCleanup(files, backup) {
       log('Found files from an older installation:');
       for (const file of files) log(`  ${file}`);
       log(`Cleanup moves these files, including any edits, to ${backup}/ with their paths intact. It does not delete them.`);
       if (cleanup === 'yes') return true;
-      if (!cleanup && interactive) return confirm({ message: 'Move these files to the backup?', default: false });
-      log('Leaving the listed files in place.');
+      if (!cleanup && interactive && await confirm({ message: 'Move these files to the backup?', default: true })) return true;
+      warn('Leaving the listed files in place. Any old commands remain available. Run the Installer again with NOVEL_WRITER_CLEANUP=yes to move them.');
       return false;
     },
-    onCleanup: (count, backup) => success(`Moved ${count} file${count === 1 ? '' : 's'} to ${backup}/`),
+    onCleanup(count, backup, copies) {
+      if (count) success(`Moved ${count} file${count === 1 ? '' : 's'} to ${backup}/`);
+      if (copies) success(`Saved ${copies} edited file${copies === 1 ? '' : 's'} in ${backup}/ before replacement.`);
+    },
+    onRename: () => success(`Renamed stories/ to novels/. Run ${invocation('novel-update-alignment')} for each novel to update its files.`),
     onStart: tool => header(`Installing for ${tool.name}...`),
   });
 
   header('✅ Installation complete!');
-  if (!interactive || kept) {
+  if (linked) warn(linkedStories);
+  const kept = skippedFiles.length;
+  const outdatedGuide = skippedFiles.includes('NOVEL_WORKFLOW.md');
+  if (kept) {
     log(`Kept ${kept} existing file${kept === 1 ? '' : 's'}.`);
   }
   log('');
@@ -149,7 +168,16 @@ async function main() {
     log(`  ${chalk.green('✓')} ${tool.name} → ./${tool.dir}/`);
   }
   log('');
-  if (!lookup) log('Story Lookup was not added.');
+  if (!lookup) {
+    log('Story Lookup was not added.');
+    for (const tool of olderLookups(selectedTools, packageVersion())) {
+      warn(`Story Lookup in ${path.normalize(tool.settings)} still reads stories/ until updated. Run the Installer again for ${tool.name} and choose Yes for Story Lookup.`);
+    }
+  }
+  if (skippedFiles.length) {
+    warn('These skipped files may not match 2.0. Review them before using the new workflow.');
+    for (const file of skippedFiles) log(`  ${file}`);
+  }
   if (outdatedGuide) {
     warn('Kept your existing NOVEL_WORKFLOW.md. It may list old command names.');
     log('For the current guide, run the Installer again and choose Overwrite for NOVEL_WORKFLOW.md.');
@@ -157,10 +185,10 @@ async function main() {
   log('Next steps:');
   log('  1. Open your project in the selected AI tool');
   log(lookup
-    ? '  2. Restart the tool so commands, skills, and MCP tools are discovered'
-    : '  2. Restart the tool to discover commands and skills');
-  const start = selectedTools.includes('codex') ? '/novel-constitution ($novel-constitution in Codex CLI)' : '/novel-constitution';
-  log(`  3. Start with ${start}.${outdatedGuide ? '' : ' See NOVEL_WORKFLOW.md for tool help.'}`);
+    ? '  2. Restart the tool to load the skills and Story Lookup.'
+    : '  2. Restart the tool to load the skills.');
+  log(`  3. Start with ${invocation('novel-specify')}. Use ${invocation('novel-guide-me')} for help.`);
+  if (!outdatedGuide) log('See NOVEL_WORKFLOW.md for tool help.');
   log('');
   log('For more info: https://github.com/JeroTan/novel-writer-english');
   log('');

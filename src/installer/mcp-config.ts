@@ -12,6 +12,27 @@ const TOML_START = '# >>> novel-writer-english MCP >>>';
 const TOML_END = '# <<< novel-writer-english MCP <<<';
 const CACHE_NAMESPACE = 'novel-writer-english-mcp';
 
+export function olderLookups(selected: ToolKey[], version: string) {
+  const folders = new Set(selected.map(key => TOOLS[key].dir));
+  return Object.values(TOOLS).filter(tool => {
+    if (!folders.has(tool.dir)) return false;
+    try {
+      const file = fs.realpathSync.native(tool.settings);
+      if (!checkDestination(fs.realpathSync.native('.'), file, false)?.isFile()) return false;
+      const source = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+      const config = tool === TOOLS.codex ? parseToml(source) : parse(source);
+      const server = config.mcp_servers?.[SERVER_NAME] ?? config.mcpServers?.[SERVER_NAME]
+        ?? config.mcp?.[SERVER_NAME] ?? config.mcp?.servers?.[SERVER_NAME];
+      const args: unknown = server?.args ?? server?.command;
+      return Array.isArray(args) && args.some(arg => typeof arg === 'string'
+        && arg.startsWith('novel-writer-english@') && arg !== `novel-writer-english@${version}`);
+    } catch {
+      // Declining Story Lookup must also work with unreadable or invalid settings.
+      return false;
+    }
+  });
+}
+
 export function encodeProjectRoot(projectRoot: string) {
   return Buffer.from(path.resolve(projectRoot), 'utf8').toString('base64url');
 }
@@ -103,46 +124,30 @@ type McpCommand = ReturnType<typeof buildMcpCommand>;
 function mergeJsonc(toolKey: ToolKey, source: string, command: McpCommand) {
   if (!source.trim()) source = '{}\n';
   const config = parseJsonc(source);
-  if (toolKey === 'claude' || toolKey === 'antigravity') {
-    return editJsonc(source, ['mcpServers', SERVER_NAME], {
-      command: command.command,
-      args: command.args,
-    });
+  const openCode = toolKey === 'opencode';
+  const group = openCode ? 'mcp' : 'mcpServers';
+  const location = [group, SERVER_NAME];
+  const servers = (config as Record<string, Record<string, unknown>>)[group];
+  const legacy = openCode && servers?.servers;
+  let existing = servers?.[SERVER_NAME];
+  if (legacy && typeof legacy === 'object' && SERVER_NAME in legacy) {
+    if (existing !== undefined) throw new Error('Found two novel-writer entries in mcp and mcp.servers. Keep one and run the Installer again.');
+    existing = legacy[SERVER_NAME];
+    source = editJsonc(source, Object.keys(legacy).length === 1 ? ['mcp', 'servers'] : ['mcp', 'servers', SERVER_NAME], undefined);
+    source = editJsonc(source, location, existing);
   }
-  if (toolKey === 'gemini') {
-    return editJsonc(source, ['mcpServers', SERVER_NAME], { ...command, timeout: 30000, trust: false });
+  const launch = openCode
+    ? { command: [command.command, ...command.args], cwd: command.cwd }
+    : { command: command.command, args: command.args };
+  if (existing === undefined) {
+    if (openCode) return editJsonc(source, location, { type: 'local', ...launch, enabled: true });
+    if (toolKey === 'gemini') return editJsonc(source, location, { ...command, timeout: 30000, trust: false });
+    return editJsonc(source, location, launch);
   }
-
-  const mcp = 'mcp' in config && config.mcp;
-  const legacyServers = mcp && typeof mcp === 'object' && 'servers' in mcp && mcp.servers;
-  if (legacyServers && Object.hasOwn(legacyServers, SERVER_NAME)) {
-    const legacyPath = Object.keys(legacyServers).length === 1
-      ? ['mcp', 'servers']
-      : ['mcp', 'servers', SERVER_NAME];
-    source = editJsonc(source, legacyPath, undefined);
-  }
-
-  return editJsonc(source, ['mcp', SERVER_NAME], {
-    type: 'local',
-    command: [command.command, ...command.args],
-    cwd: command.cwd,
-    enabled: true,
-  });
-}
-
-function quoteToml(value: string) {
-  return JSON.stringify(value);
-}
-
-function buildCodexBlock(command: McpCommand) {
-  const args = command.args.map(quoteToml).join(', ');
-  return `${TOML_START}
-[mcp_servers.${SERVER_NAME}]
-command = ${quoteToml(command.command)}
-args = [${args}]
-cwd = ${quoteToml(command.cwd)}
-enabled = true
-${TOML_END}`;
+  if (!existing || typeof existing !== 'object' || Array.isArray(existing)) throw new Error('Expected a novel-writer settings object.');
+  if (toolKey === 'gemini' || 'cwd' in existing) launch.cwd = command.cwd;
+  for (const [key, value] of Object.entries(launch)) source = editJsonc(source, [...location, key], value);
+  return source;
 }
 
 function trailingComment(statement: string) {
@@ -157,12 +162,17 @@ function trailingComment(statement: string) {
   return '';
 }
 
-function removeExistingCodexEntry(source: string) {
+function mergeCodex(source: string, command: McpCommand) {
+  const config = parseToml(source);
+  const settings = typeof config.mcp_servers === 'object' && SERVER_NAME in config.mcp_servers
+    ? config.mcp_servers[SERVER_NAME] : undefined;
+  if (settings !== undefined && (typeof settings !== 'object' || Array.isArray(settings))) throw new Error('Expected a novel-writer TOML table.');
+  const fields = new Map(Object.entries(command).map(([key, value]) => [key, JSON.stringify(value)]));
   const kept = [];
-  let skipTable = false;
+  let inServer = false;
+  let found = false;
 
-  // The input already parses. Accumulate whole declarations so lines inside
-  // multiline strings and arrays cannot be mistaken for headers or markers.
+  // Parse whole declarations so headers inside multiline values stay untouched.
   let statement = '';
   for (const line of source.split(/(?<=\n)/)) {
     statement += line;
@@ -172,27 +182,37 @@ function removeExistingCodexEntry(source: string) {
     } catch {
       continue;
     }
-
     const trimmed = statement.trim();
     if (trimmed.startsWith('[')) {
-      skipTable = typeof parsed.mcp_servers === 'object' && Object.hasOwn(parsed.mcp_servers, SERVER_NAME);
+      const servers = parsed.mcp_servers;
+      const entry = typeof servers === 'object' && SERVER_NAME in servers && servers[SERVER_NAME];
+      inServer = !!entry && typeof entry === 'object' && Object.keys(entry).length === 0;
+      if (inServer) {
+        found = true;
+        if (!statement.endsWith('\n')) statement += '\n';
+        for (const [key, value] of fields) {
+          if (!settings || !Object.hasOwn(settings, key)) statement += `${key} = ${value}\n`;
+        }
+      }
+    } else if (inServer) {
+      const key = Object.keys(parsed)[0];
+      if (fields.has(key)) {
+        const comment = trailingComment(statement);
+        statement = `${key} = ${fields.get(key)}` + (comment ? ' ' + comment : '\n');
+      }
     }
-    if (trimmed !== TOML_START && trimmed !== TOML_END) {
-      const replace = skipTable && trimmed && !trimmed.startsWith('#');
-      kept.push(replace ? trailingComment(statement) : statement);
-    }
+    kept.push(statement);
     statement = '';
   }
   if (statement) throw new Error('Cannot safely separate Codex settings.');
-
-  return kept.join('');
-}
-
-function mergeCodex(source: string, command: McpCommand) {
-  parseToml(source);
-  const kept = removeExistingCodexEntry(source);
-  const separator = !kept || kept.endsWith('\n') ? '' : '\n';
-  const updated = `${kept}${separator}${buildCodexBlock(command)}\n`;
+  if (!found) {
+    if (source && !source.endsWith('\n')) kept.push('\n');
+    kept.push(`${TOML_START}\n[mcp_servers.${SERVER_NAME}]\n`);
+    for (const [key, value] of fields) kept.push(`${key} = ${value}\n`);
+    if (!settings) kept.push('enabled = true\n');
+    kept.push(TOML_END + '\n');
+  }
+  const updated = kept.join('');
   try {
     parseToml(updated);
   } catch {
@@ -215,19 +235,21 @@ export function prepareMcpConfig(toolKey: ToolKey, projectRoot: string, version:
 
   try {
     const initial = toolKey === 'codex' ? '' : '{}\n';
-    const raw = existing ? fs.readFileSync(filePath, 'utf8') : initial;
+    const previous = existing ? fs.readFileSync(filePath) : undefined;
+    const raw = previous?.toString('utf8') ?? initial;
+    if (previous && !previous.equals(Buffer.from(raw))) throw new Error('Save the settings file as UTF-8 before updating Story Lookup.');
     const bom = raw.startsWith('\uFEFF') ? '\uFEFF' : '';
     const source = raw.slice(bom.length);
     const content = toolKey === 'codex' ? mergeCodex(source, command) : mergeJsonc(toolKey, source, command);
     if (toolKey !== 'codex') parseJsonc(content);
-    return { filePath, content: bom + content };
+    return { filePath, content: bom + content, previous };
   } catch (error) {
     throw new Error(`Cannot configure MCP in ${filePath} safely: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 export function installMcpConfig(toolKey: ToolKey, projectRoot: string, version: string, platform = process.platform) {
-  const { filePath, content } = prepareMcpConfig(toolKey, projectRoot, version, platform);
-  replaceFile(projectRoot, filePath, content);
-  return filePath;
+  const write = prepareMcpConfig(toolKey, projectRoot, version, platform);
+  replaceFile(projectRoot, write);
+  return write.filePath;
 }

@@ -1,15 +1,17 @@
 # Character Voices
 
-Use this template to define how characters speak.
+[Use the names in `character-profiles.md`. Keep the details that make each speaker recognizable.]
 
 ## [Character Name]
-- **Vocabulary Level:** (High/academic, average, slang-heavy)
-- **Sentence Length:** (Short/punchy, rambling, measured)
-- **Catchphrases / Verbal Tics:**
-- **Pacing:** (Speaks fast, pauses often)
-- **Conflict Style:** (Defensive, aggressive, passive-aggressive, silent)
-- **Banter Role:** (Instigator, straight man, deadpan sniper, chaos speaker, teasing protector, etc.)
-- **Exposition Role:** (Explains, misunderstands, challenges, asks questions, mocks the explanation, translates for others)
-- **Humor Style:** (Dry, absurd, teasing, self-deprecating, shameless, formal irony, dark humor, etc.)
-- **Pressure Response:** (Talks faster, goes silent, jokes, becomes precise, deflects, snaps, overexplains)
-- **Status Behavior:** (Dominates, yields, tests, provokes, masks insecurity, flips from fool to competent, etc.)
+
+- **Vocabulary Level**: [Words they reach for, avoid or reserve for particular company]
+- **Sentence Length**: [Clipped replies, measured sentences or long detours]
+- **Catchphrases / Verbal Tics**: [A recurring turn of phrase and when it slips out]
+- **Pacing**: [Where they rush, pause or talk over others]
+- **Conflict Style**: [How they disagree, dodge a question or concede a point]
+- **Banter Role**: [Who they tease, play along with or quietly defend]
+- **Exposition Role**: [What they explain, misunderstand, question or translate for others]
+- **Humor Style**: [Dry understatement, absurd comparisons, self-mockery or another style]
+- **Pressure Response**: [What changes in their speech when they feel cornered]
+- **Status Behavior**: [How they speak to someone with more or less power]
+- **Sample line**: [A line that sounds like this character even without a dialogue tag]

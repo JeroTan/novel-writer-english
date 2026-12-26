@@ -1,0 +1,12 @@
+{
+  "title": "[Novel title]",
+  "author": "[Author name or pen name]",
+  "description": "[Two or three sentences for a listing, without spoilers]",
+  "status": "[ongoing, completed or hiatus]",
+  "genre": ["[Genre]"],
+  "tags": ["[Tag]"],
+  "work-type": ["[Work type]"],
+  "language": "[Language code, default en]",
+  "publishedAt": "[YYYY-MM-DD]",
+  "updatedAt": "[YYYY-MM-DD]"
+}
