@@ -29,7 +29,7 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel if uncle
 1. Save the concept, full prompt, placement note and any variations in `./novels/[novel-name]/assets/cover_art_prompt.md`. Before replacing existing work, show the changes, get a yes and preserve the previous files under unused names.
 2. Show each full prompt in the reply. For prompts alone or if a needed picture tool is unavailable, say the prompt is ready to paste and go to Finish.
 3. Before making multiple pictures, give the count, explain that each uses the author's image allowance and wait for a yes. Generate the cover with matching references when supported, unless drawing directly in SVG or reconstructing a supplied picture.
-4. Save or copy it to `./novels/[novel-name]/assets/cover_art.<ext>` using the actual image extension. Give alternatives distinct unused names. Open each saved file and check the focal point, title space and any lettering. If a picture cannot be verified, report the problem and keep the prompt.
+4. Save or copy it to `./novels/[novel-name]/assets/cover_art.<ext>` using the actual image extension. Give alternatives distinct unused names. Open each saved file and check the focal point, title space and any lettering. Compare the style at thumbnail and full size. If it misses, name the mismatch, tighten the wording and offer to draw it again. If a picture cannot be verified, report the problem and keep the prompt.
 
 ## Finish
 

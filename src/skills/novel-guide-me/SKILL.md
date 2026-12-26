@@ -52,7 +52,7 @@ For clean lines, a vector look or editable art, follow `[user_agent]/information
 1. Use `[user_agent]/information/pictures/illustration-prompt.md` for the chosen moment or chapter. Show the placement cue and each full prompt in chat. Distinguish proposed details from established ones. For a prompt in chat alone, stop here.
 2. To save a prompt or make a picture, save the full prompt in `./novels/[novel-name]/assets/illustrations/`, for example as `chapter_00003_altar.md`. Choose a free base name for all files. Never overwrite existing work.
 3. For a saved prompt alone or if a needed picture tool is unavailable, say the prompt is ready to paste and stop. Before making more than one picture, state the count, explain that each uses the author's image allowance and wait for a yes.
-4. Generate with matching references when supported, unless drawing directly in SVG or reconstructing a supplied picture. Save each picture beside its prompt with the same base name and actual image extension. Open it and check the moment and identifying details against the chapter. Report the saved paths and any missing or unverified pictures.
+4. Generate with matching references when supported, unless drawing directly in SVG or reconstructing a supplied picture. Save each picture beside its prompt with the same base name and actual image extension. Open it and check the moment and identifying details against the chapter. Compare the style at thumbnail and full size. If it misses, name the mismatch, tighten the wording and offer to draw it again. Report the saved paths and any missing or unverified pictures.
 
 ## Finish
 

@@ -1,6 +1,6 @@
 # Comics spec
 
-- **Format**: [Page or vertical scroll, reading direction, dimensions and visual style]
+- **Format**: [Page or vertical scroll, reading direction and dimensions. Include the chosen wording for eyes, nose, mouth, jaw, skin, hands, hair, proportions, line, shading or tone, palette, background and what to leave out.]
 - **Source chapters**: [Novel chapter numbers or original story]
 - **Adaptation notes**: [How scenes split, combine or change order across comic chapters]
 - **Needed sheets**: [Character, NPC, object and setting sheets. Mark any missing ones.]
@@ -23,7 +23,7 @@
 ### Prompt
 
 ```text
-Draw one [comic page or vertical scroll segment] at [dimensions]. Use [reading direction, linework, palette and mood]. Match [distinctive features of people, places and objects] to [attached sheets or visual descriptions].
+Draw one [comic page or vertical scroll segment] at [dimensions]. Use [reading direction and mood]. [Repeat the full style wording from Format.] Match [distinctive features of people, places and objects] to [attached sheets or visual descriptions].
 
 Open on [place, light, positions and action]. Arrange [panel sizes and spacing] in reading order. [Describe each panel in sequence, including framing, movement, expressions and reactions.]
 

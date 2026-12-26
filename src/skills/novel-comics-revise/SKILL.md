@@ -33,10 +33,10 @@ Work in `./novels/[novel-name]/`, including `untitled`. Ask which novel, page or
 
 Show each changed prompt in full. For prompts alone, say they are ready to paste and go to Finish. Before generating, state how many pictures need making. For more than one, explain that each uses the author's image allowance and wait for a yes.
 
-- For a page, generate from the current prompt with the previous picture and matching sheets as references when supported. Save to the new page path.
+- For a page, generate from the current prompt. Attach settled sheets in the chosen style when supported. Use the previous picture only if it supports the correction. Save to the new page path.
 - For a sheet, edit just the affected SVG in the new folder, or change the typed label in `sheet.svg`. If a fresh reference or cut-out is needed, make only that view using the settled front as reference. Keep each reference under a free name. Render any changed drawing to its PNG in the copy, then render the canvas to the new sheet path, such as `ines_sheet_v2.png` beside its prompt. Never regenerate the whole sheet.
 
-Open the saved picture and check the correction and unchanged details. Only then record the verified path in **Picture** and tick a revised page, or, for a sheet with a Spec, link it in **Needed sheets** and update affected references. If a tool is missing or the result is unverified, give the available files and leave the revision pending.
+Open the saved picture and check the correction and unchanged details. Compare the style at thumbnail and full size. If it misses, explain where, tighten the wording and offer a redraw. After verification, record the path in **Picture** and tick a revised page. For a sheet with a Spec, link it in **Needed sheets** and update affected references. If a tool is missing or the result is unverified, give the available files and leave the revision pending.
 
 ## Finish
 
