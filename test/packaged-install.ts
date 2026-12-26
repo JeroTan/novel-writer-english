@@ -77,7 +77,9 @@ test('the packed Installer and Story Lookup work with production dependencies al
   assert.ok(launch.args.includes(pin));
   const flag = launch.args.indexOf('--project-root-base64');
   assert.ok(flag > 0);
-  assert.equal(Buffer.from(launch.args[flag + 1], 'base64url').toString(), fs.realpathSync.native(cwd));
+  const projectRoot = Buffer.from(launch.args[flag + 1], 'base64url').toString();
+  // Windows can give the same folder a short name.
+  assert.equal(fs.realpathSync.native(projectRoot), fs.realpathSync.native(cwd));
   const codex = parseToml(read('.codex/config.toml')).mcp_servers as Record<string, typeof launch>;
   for (const server of [codex['novel-writer'], ...['.agents/mcp_config.json', '.gemini/settings.json']
     .map(file => JSON.parse(read(file)).mcpServers['novel-writer'])]) {
