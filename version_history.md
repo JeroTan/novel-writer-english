@@ -486,9 +486,10 @@ Version 3 adds structural depth to every step of the workflow. Agents now use pr
 - Added optional brainstorming and whole-book reviews. Use **Record** for chapters you wrote yourself.
 - Replaced tracking with a Journal for characters, locations and plot threads. Story Lookup searches events and Strategies and skips flashbacks when calculating a character’s present state.
 - Added chapter illustrations, combined reference sheets and a comics Spec with page prompts. You can generate pages and keep earlier versions when revising.
+- Added drawing guides for manga, manhwa and anime. Sheets are drawn one view at a time, redrawn as editable SVG and placed on a white canvas.
 
 ### Updating
 
 - The Installer moves `stories/` to `novels/` when it finds a novel and stops if the destination already exists. It creates missing project instructions and keeps existing ones.
-- Unchanged 1.6.0 files update automatically. The Installer backs up edited 1.6.0 files before replacement. Moving retired files to backup defaults to Yes interactively and No without a terminal.
+- Files unchanged since 1.4, 1.5 or 1.6 update automatically. The Installer backs up any edited file before replacing it. Moving retired files to backup defaults to Yes interactively and No without a terminal.
 - Added `novel-update-alignment` to preview and convert each novel separately, keep originals and resume interrupted conversions. See the [update guide](README.md#update-an-existing-project).

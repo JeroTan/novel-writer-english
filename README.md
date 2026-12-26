@@ -56,7 +56,11 @@ Save your finished chapter in the novel’s `content/` folder, for example `cont
 
 ## Pictures and comics
 
-Ask `novel-guide-me` to save a chapter illustration prompt or draw a scene. Prompts and pictures go together in `assets/illustrations/`. For a cover, use `novel-cover-art`. Use `novel-sheets` for reference pictures of characters, extras, creatures, objects or places.
+Ask `novel-guide-me` to save a chapter illustration prompt or draw a scene. Prompts and pictures go together in `assets/illustrations/`. For a cover, use `novel-cover-art`.
+
+Name the look you want, or choose between **manga**, **manhwa** and **anime**. Each has its own guide to line, faces, shading and layout.
+
+Use `novel-sheets` for reference pictures of characters, extras, creatures, objects or places. It draws each view on its own, redraws it as an editable SVG and places the result on a white canvas with typed labels. To correct one view later, only that view changes. A full sheet uses several pictures from your image allowance, so it tells you the number first.
 
 1. **`novel-comics-plan`** adapts scenes or starts an original comic. Comic chapters can split or combine novel chapters. One comics Spec holds the page checklist, layout, dialogue and prompts.
 2. **`novel-comics-generate`** draws unchecked pages from their prompts and reference sheets. It checks each picture before ticking the page.
@@ -96,7 +100,7 @@ Run this in the folder containing `stories/` or `novels/`.
 npx novel-writer-english@latest
 ```
 
-Select every AI Tool you want to update. Choose Yes for Story Lookup to refresh its settings. No leaves existing settings and the cache alone, and the Installer tells you if they still point to an older version.
+Select every AI Tool you want to update. Choose Yes for Story Lookup to refresh its settings. Your own options in those settings, such as timeouts, stay. No leaves existing settings and the cache alone, and the Installer tells you if they still point to an older version.
 
 - **Novel folders.** If `stories/` contains a novel, the Installer renames the whole folder to `novels/`. If `novels/` already exists too, it stops before changing anything. Move one folder aside without merging or replacing files, then run the Installer again. If `stories/` is a link or only contains links, rename it yourself.
 - **Tidy up.** Review the list of retired files. Press **Enter** for Yes to move them to `.novel-writer-backup/<timestamp>/` with their paths intact. No leaves old names available. For edited 1.6.0 files on that list, choose **Move to backup** or **Skip**. This choice is separate from replacing files.
@@ -131,7 +135,7 @@ If you move the project, rerun the Installer in the new folder, select Story Loo
 | Tool | Purpose |
 | --- | --- |
 | `list_novels` | List folders under `novels/`. |
-| `list_chapters` | Count and list written chapters at any depth in `content/`. |
+| `list_chapters` | List chapters at any depth in `content/` and count the written ones. |
 | `list_of_characters` | List characters and whether they have Journal events. |
 | `search_character` | Find characters by name, alias, role or profile text. |
 | `list_of_settings` | List places and their significance. |

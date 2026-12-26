@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Choose **Record** in `novel-writer` to update the Journal, Knowledge and any matching checklist without changing a chapter you wrote.
 - Story Lookup searches Journal events and Strategies. Flashbacks stay in the Journal without changing a character’s current state.
 - Ask `novel-guide-me` for a chapter illustration. Plan comic pages and prompts together, generate pictures from the plan and keep revisions beside the originals.
+- Choose manga, manhwa or anime for people and comics, or describe your own look.
+- `novel-sheets` draws each view separately, redraws it as an editable SVG and places it on a white canvas with typed labels. A correction changes one view.
 
 ## [1.6.0] - 2026-12-26
 ### Changed
