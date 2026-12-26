@@ -1,6 +1,6 @@
 {
   "name": "novel-writer-english",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "AI-assisted novel writing workflow for Claude Code, Codex CLI, Antigravity, OpenCode, and Gemini CLI",
   "type": "module",
   "main": "dist/bin/install.js",

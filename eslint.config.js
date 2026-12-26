@@ -1,7 +1,7 @@
 import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['src/skills/', 'src/commands/', 'src/templates/', '.claude/', '.agents/', '.old/'] },
+  { ignores: ['src/skills/', 'src/commands/', 'src/templates/', '.claude/', '.agents/'] },
   {
     files: ['**/*.{js,ts}'],
     rules: {

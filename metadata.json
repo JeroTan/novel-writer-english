@@ -2,7 +2,7 @@
   "id": "jerotan-novel-writer-english-skill-md",
   "name": "novel-writer-english",
   "author": "JeroTan",
-  "description": "Eight-step novel writing workflow with 29 Novel Commands (including novel-planner) and 26 Novel Skills for Claude Code, Codex CLI, Antigravity, OpenCode, and Gemini CLI. English translation of novel-writer-skills by wordflowlab.",
+  "description": "Four steps to organize your ideas, plan chapters, write and edit. Includes 17 Novel Skills for Claude Code, Codex CLI, Antigravity, OpenCode and Gemini CLI.",
   "githubUrl": "https://github.com/JeroTan/novel-writer-english",
   "stars": 0,
   "forks": 0,

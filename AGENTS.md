@@ -18,6 +18,6 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/doma
 
 - Run `npm run check` before calling work done.
 - Ship Novel Skills from `src/skills/`. Never ship Dev Skills from `.claude/skills/` or `.agents/skills/`.
-- Keep one source for each Novel Skill and Novel Command. Let the Installer generate each AI Tool’s format.
-- Start every Novel Command name with `novel-`.
+- Keep one source for each Novel Skill. Let the Installer generate each AI Tool’s format, including command files where needed.
+- Start every Novel Skill name with `novel-`.
 - Protect the Author’s files. If a change could lose their work, stop before writing.
