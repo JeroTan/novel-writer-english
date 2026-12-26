@@ -5,20 +5,22 @@ description: "Use when user starts a novel project, asks how to organize their w
 
 # Novel Writer — Eight-Step Methodology Reference
 
-This skill contains the core knowledge of a proven eight-step methodology for writing novels with AI assistance. It covers the workflow structure, project file conventions, and how the companion sub-skills relate to each step.
+Novel Writer English provides 29 Novel Commands and 26 Novel Skills for Claude Code, Codex CLI, Antigravity, OpenCode and Gemini CLI. The Installer requires Node.js 22.12.0 or newer.
 
 ## The Eight Steps
 
-| Step | Name | Purpose | Output File |
+Type `/novel-planner plan next 5 chapters` to pass instructions to the planner. In Codex CLI, use `$novel-planner plan next 5 chapters`. The same `$` prefix works for every Novel Command in Codex CLI. Use `/` in the other tools. Use `/novel-guide-me` for help choosing a step.
+
+| Step | Novel Command | Purpose | Output File |
 |------|------|---------|-------------|
-| 1 | Constitution | Define creative principles and non-negotiables | `memory/constitution.md` |
-| 2 | Specify | Build a lean story specification and knowledge map | `stories/[name]/specification.md` or split `specification/` |
-| 3 | Clarify | Resolve ambiguities in the specification | Updated spec file or shard |
-| 4 | Plan | Design chapter structure, pacing, foreshadowing, arcs | `stories/[name]/creative-plan.md` or split `creative-plan/` |
-| 5 | Tasks | Break the plan into prioritized, dependency-tracked tasks | `stories/[name]/tasks.md` or split `tasks/` |
-| 6 | Write | Draft chapters using the pre-write checklist | `stories/[name]/content/**/chapter_*.md` |
-| 7 | Edit | Review one chapter, propose line-level fixes, approve/skip items, apply approved edits after confirmation | Updated chapter |
-| 8 | Review | Run broad QA on framework, cross-chapter continuity, tracking, knowledge, and final readiness | Review report |
+| 1 | `/novel-constitution` | Define creative principles and non-negotiables | `memory/constitution.md` |
+| 2 | `/novel-specify` | Build a lean story specification and knowledge map | `stories/[name]/specification.md` or split `specification/` |
+| 3 | `/novel-clarify` | Resolve ambiguities in the specification | Updated spec file or shard |
+| 4 | `/novel-planner` | Design chapter structure, pacing, foreshadowing, arcs | `stories/[name]/creative-plan.md` or split `creative-plan/` |
+| 5 | `/novel-task-manager` | Break the plan into prioritized, dependency-tracked tasks | `stories/[name]/tasks.md` or split `tasks/` |
+| 6 | `/novel-writer` | Draft chapters using the pre-write checklist | `stories/[name]/content/**/chapter_*.md` |
+| 7 | `/novel-editor` | Review one chapter, propose line-level fixes, approve/skip items, apply approved edits after confirmation | Updated chapter |
+| 8 | `/novel-reviewer` | Run broad QA on framework, cross-chapter continuity, tracking, knowledge, and final readiness | Review report |
 
 ## Project File Structure
 
@@ -33,7 +35,7 @@ project-root/
 │       ├── tasks.md             ← Step 5 output (checkbox checklist)
 │       ├── comics-plan.md       ← optional comics adaptation plan
 │       ├── comics-task.md       ← optional comics prompt checklist
-│       ├── meta.json            ← optional `/utility-meta` output
+│       ├── meta.json            ← optional `/novel-meta` output
 │       ├── knowledge/           ← Created by Step 2
 │       │   ├── character-profiles.md
 │       │   ├── character-voices.md
@@ -65,9 +67,10 @@ project-root/
 ├── memory/
 │   ├── constitution.md          ← Step 1 output
 │   └── personal-voice.md        ← optional voice reference
-├── templates/                   ← bundled templates for tracking and knowledge
-└── knowledge-base/              ← genre, style, and requirement references
+└── NOVEL_WORKFLOW.md            ← installed command and Story Lookup guide
 ```
+
+The Installer puts `skills/` and `templates/` under `.claude/` for Claude Code, `.agents/` for Codex CLI and Antigravity, `.opencode/` for OpenCode and `.gemini/` for Gemini CLI. OpenCode and Gemini CLI have separate `commands/` folders. The other tools use `skills/` for Novel Commands too.
 
 ## Large Document Split Mode
 
@@ -108,29 +111,33 @@ Breaks the plan into actionable one-line chapter tasks with markers: `[P]` (para
 Drafts chapters one at a time. **The pre-write checklist must be followed before every chapter** — this is the key mechanism that prevents AI context degradation over long manuscripts. The expanded 13-item checklist reloads the constitution, specification, plan, character context, and previous chapter before generating new text, ensuring emotional goals, pacing verification, and internal reactions are covered. *Note: Features write mode selection, draft detection, draft tags, and chapter output format with a mini summary.*
 
 ### Step 7: Edit
-Runs after `/writer` and before `/reviewer`. The editor checks one chapter at a time, shows a selectable reference checklist, outputs a numbered list of line-specific suggested changes, and tracks each item as `approve`, `skip`, or `for_discussion`. It applies nothing until all items are resolved and the user confirms.
+Runs after `/novel-writer` and before `/novel-reviewer`. The editor checks one chapter at a time, shows a selectable reference checklist, outputs a numbered list of line-specific suggested changes, and tracks each item as `approve`, `skip`, or `for_discussion`. It applies nothing until all items are resolved and the user confirms.
 
 **Run frequency**: After each chapter that needs refinement, or whenever the user wants to double-check a specific chapter.
 
 ### Step 8: Review
-Runs broad project QA after chapter-level edits. Two main modes: **Framework Analysis** (validates planning documents before writing) and **Content/Final Analysis** (validates written chapters against constitution, specification, plan, tracking, knowledge, and internal consistency). It can recommend `/editor Chapter [N]` for line-level fixes, but it does not rewrite prose.
+Runs broad project QA after chapter-level edits. Two main modes: **Framework Analysis** (validates planning documents before writing) and **Content/Final Analysis** (validates written chapters against constitution, specification, plan, tracking, knowledge, and internal consistency). It can recommend `/novel-editor Chapter [N]` for line-level fixes, but it does not rewrite prose.
 
 **Run frequency**: After chapter edits, after the first 3 chapters, every 5 chapters, and after completing the full draft.
 
 ### Utility: Meta
-Records the novel's bibliographic metadata. `/utility-meta` creates or updates `stories/[novel-name]/meta.json` with title, author, description, allowed genre values, Royal Road-style tags, `work-type`, status (ongoing/completed/hiatus), language, and publication dates.
+Records the novel's bibliographic metadata. `/novel-meta` creates or updates `stories/[novel-name]/meta.json` with title, author, description, allowed genre values, Royal Road-style tags, `work-type`, status (ongoing/completed/hiatus), language, and publication dates.
 
 ### Utility: Drafter
-Creates, extends, redoes, or lightly revises loose draft material under `draft/` from a user's idea. Drafts are editable idea dumps, not canon. Use `/utility-drafter` before `/planner`, `/task-manager`, or `/writer` when the user wants to explore intent first.
+Creates, extends, redoes, or lightly revises loose draft material under `draft/` from a user's idea. Drafts are editable idea dumps, not canon. Use `/novel-drafter` before `/novel-planner`, `/novel-task-manager`, or `/novel-writer` when the user wants to explore intent first.
 
 ### Utility: Scene Maker
-Creates focused scene drafts under `draft/` for a chapter, arc, or impromptu idea. Use `/utility-scene-maker` for flashbacks, fights, traps, dramatic tension, consequence scenes, explanations, or one-off moments that need only relevant constitution, knowledge, draft, and chapter context.
+Creates focused scene drafts under `draft/` for a chapter, arc, or impromptu idea. Use `/novel-scene-maker` for flashbacks, fights, traps, dramatic tension, consequence scenes, explanations, or one-off moments that need only relevant constitution, knowledge, draft, and chapter context.
+
+### Other Novel Commands
+
+Use `/novel-checklist` for quality checks, `/novel-expert` for a specialist review, `/novel-authenticity-audit` to find repetitive prose and `/novel-authentic-voice` to revise it. Use `/novel-track-init` to set up tracking, `/novel-track` to query or update it, `/novel-timeline` for chronology and `/novel-relations` for relationships.
 
 ### Story Lookup MCP
-Installer configures read-only `novel-writer` MCP tools for supported local agents. Use `list_chapters` for written chapter inventory; it recursively discovers direct chapters and chapters grouped under saga, arc, or custom folders. Use `list_novels` only to select a story folder. Use `list_of_characters`, `search_character`, `list_of_settings`, `search_settings`, `list_of_glossary`, `character_states`, and `validate_story_files` for canonical knowledge and tracking lookup. Pass novel name when multiple novels exist. On `FORMAT_ERROR`, use `/utility-command-cross-check specify` or `/utility-command-cross-check utility-track`; on `TOOL_ERROR`, reinstall workflow and check `NOVEL_WORKFLOW.md`.
+If the Author chooses Story Lookup, the Installer configures the read-only `novel-writer` MCP server. When it is unavailable, read story files directly. Use `list_chapters` for written chapter inventory; it recursively discovers direct chapters and chapters grouped under saga, arc, or custom folders. Use `list_novels` only to select a story folder. Use `list_of_characters`, `search_character`, `list_of_settings`, `search_settings`, `list_of_glossary`, `character_states`, and `validate_story_files` for canonical knowledge and tracking lookup. Pass novel name when multiple novels exist. On `FORMAT_ERROR`, use `/novel-command-cross-check novel-specify` or `/novel-command-cross-check novel-track`; on `TOOL_ERROR`, reinstall workflow and check `NOVEL_WORKFLOW.md`.
 
 ### Bonus: Comics Prompt Workflow
-After novel chapters exist, `/comics-planner` can adapt them into manga, manhwa, manhua, or webtoon chapter/page plans. `/comics-task` creates page checklist tracking. `/comics-chapter-pages-prompt` creates clean page prompt files. `/comics-revise-prompt` revises page or sheet prompts. Sheet utilities create character, setting/place, object, and NPC/general reference sheet prompts.
+After novel chapters exist, `/novel-comics-planner` can adapt them into manga, manhwa, manhua, or webtoon chapter/page plans. `/novel-comics-task` creates page checklist tracking. `/novel-comics-chapter-pages-prompt` creates clean page prompt files. `/novel-comics-revise-prompt` revises page or sheet prompts. Create reference sheet prompts with `/novel-character-sheets-prompt`, `/novel-settings-sheets-prompt`, `/novel-object-sheets-prompt` or `/novel-npc-sheets-prompt`.
 
 ## Companion Sub-Skills
 
@@ -141,12 +148,11 @@ These skills activate automatically based on context when installed:
 | `pre-write-checklist` | Writing a chapter — ensures context is loaded |
 | `consistency-checker` | Reviewing or analyzing text — catches contradictions |
 | `forgotten-elements` | Analyzing chapters — finds dropped plot threads |
-| `style-detector` | User specifies a prose style — enforces style rules |
 | `setting-detector` | User describes a setting — loads location knowledge |
 | `requirement-detector` | User states preferences — maps to requirement guides |
 | `getting-started` | User is stuck or facing blank-page syndrome |
 | `workflow-guide` | User asks about the process or which step to do next |
-| `genre-knowledge/*` | User mentions a genre — loads tropes, conventions, pitfalls |
+| `genre-knowledge-*` | User mentions a genre — loads tropes, conventions, pitfalls |
 | `dialogue-techniques` | Writing dialogue — provides subtext, voice, pacing rules |
 | `comedic-banter-rhythm` | Writing, editing, or reviewing witty banter, comedic escalation, argument exposition, or humor under pressure |
 | `comics-prompting` | Adapting novel chapters into manga, manhwa, manhua, webtoon, comic page prompts, revision prompts, or visual reference sheets |
@@ -155,46 +161,55 @@ These skills activate automatically based on context when installed:
 | `scene-structure` | Writing a scene — provides beat structure and pacing guidance |
 | `strategic-reversal` | Planning, writing, editing, or reviewing contests, tactics, bluffs, hidden rules, clever wins, or fair reversals |
 
-### Sub-Skill Locations
+### Novel Skill locations
 
-**Quality Assurance** (`skills/quality-assurance/`):
+Read the following paths relative to the selected tool’s folder.
 
-| File | Skill Name | Description |
-|------|-----------|-------------|
-| `skills/quality-assurance/pre-write-checklist/SKILL.md` | `pre-write-checklist` | Ensures the AI loads constitution, spec, plan, and character context before every chapter |
-| `skills/quality-assurance/consistency-checker/SKILL.md` | `consistency-checker` | Checks for plot holes, character inconsistencies, timeline errors, constitution violations |
-| `skills/quality-assurance/forgotten-elements/SKILL.md` | `forgotten-elements` | Identifies dropped plot threads and forgotten characters or items |
-| `skills/quality-assurance/style-detector/SKILL.md` | `style-detector` | Detects the requested writing style and enforces it |
-| `skills/quality-assurance/setting-detector/SKILL.md` | `setting-detector` | Detects the genre setting and loads the appropriate knowledge base |
-| `skills/quality-assurance/requirement-detector/SKILL.md` | `requirement-detector` | Detects and enforces specific plot or content requirements (e.g., fast-paced, high emotion) |
-| `skills/quality-assurance/getting-started/SKILL.md` | `getting-started` | Helps users overcome blank page syndrome with prompts and hooks |
-| `skills/quality-assurance/workflow-guide/SKILL.md` | `workflow-guide` | Provides the eight-step methodology overview and step navigation |
-
-**Genre Knowledge** (`skills/genre-knowledge/`):
+**Quality Assurance**:
 
 | File | Skill Name | Description |
 |------|-----------|-------------|
-| `skills/genre-knowledge/fantasy/SKILL.md` | `genre-knowledge-fantasy` | Magic systems, worldbuilding, fantasy tropes and conventions |
-| `skills/genre-knowledge/romance/SKILL.md` | `genre-knowledge-romance` | Romance arcs, tropes, emotional beats, HEA/HFN structures |
-| `skills/genre-knowledge/thriller/SKILL.md` | `genre-knowledge-thriller` | Suspense mechanics, pacing, stakes escalation, misdirection |
-| `skills/genre-knowledge/horror/SKILL.md` | `genre-knowledge-horror` | Dread, atmosphere, fear mechanics, horror subgenres |
-| `skills/genre-knowledge/mystery/SKILL.md` | `genre-knowledge-mystery` | Clue planting, red herrings, fair-play rules, reveal structure |
-| `skills/genre-knowledge/scifi/SKILL.md` | `genre-knowledge-scifi` | Speculative worldbuilding, technology consistency, hard vs soft sci-fi |
+| `skills/pre-write-checklist/SKILL.md` | `pre-write-checklist` | Ensures the AI loads constitution, spec, plan, and character context before every chapter |
+| `skills/consistency-checker/SKILL.md` | `consistency-checker` | Checks for plot holes, character inconsistencies, timeline errors, constitution violations |
+| `skills/forgotten-elements/SKILL.md` | `forgotten-elements` | Identifies dropped plot threads and forgotten characters or items |
+| `skills/setting-detector/SKILL.md` | `setting-detector` | Detects the genre setting and loads the appropriate knowledge base |
+| `skills/requirement-detector/SKILL.md` | `requirement-detector` | Detects and enforces specific plot or content requirements (e.g., fast-paced, high emotion) |
+| `skills/getting-started/SKILL.md` | `getting-started` | Helps users overcome blank page syndrome with prompts and hooks |
+| `skills/workflow-guide/SKILL.md` | `workflow-guide` | Provides the eight-step methodology overview and step navigation |
 
-**Writing Techniques** (`skills/writing-techniques/`):
+**Genre Knowledge**:
 
 | File | Skill Name | Description |
 |------|-----------|-------------|
-| `skills/writing-techniques/dialogue-techniques/SKILL.md` | `dialogue-techniques` | Subtext-heavy, distinctive, character-driven dialogue |
-| `skills/writing-techniques/comedic-banter-rhythm/SKILL.md` | `comedic-banter-rhythm` | Witty banter, comedic escalation, argument-driven exposition, and humor under pressure |
-| `skills/writing-techniques/comics-prompting/SKILL.md` | `comics-prompting` | Manga, manhwa, manhua, webtoon, comic page, revision, and visual reference sheet prompting |
-| `skills/writing-techniques/namecraft/SKILL.md` | `namecraft` | Names for characters, factions, places, titles, abilities, systems, artifacts, arcs, and concepts |
-| `skills/writing-techniques/scene-structure/SKILL.md` | `scene-structure` | Scene/sequel framework (Goal, Conflict, Disaster, Reaction, Dilemma, Decision) |
-| `skills/writing-techniques/character-depth/SKILL.md` | `character-depth` | Psychological backstory, Wound/Ghost, internal contradictions, defense mechanisms |
-| `skills/writing-techniques/emotional-interiority/SKILL.md` | `emotional-interiority` | Internal reactions, sensory-emotional responses, flags report-style narration |
-| `skills/writing-techniques/pacing-rhythm/SKILL.md` | `pacing-rhythm` | Pacing archetypes, sentence-level pacing, fragment detection, chapter pacing tags |
-| `skills/writing-techniques/punctuation-emotional-effect/SKILL.md` | `punctuation-emotional-effect` | Punctuation for emotion, rhythm, silence, hesitation, interruption, intensity, and emphasis |
-| `skills/writing-techniques/strategic-reversal/SKILL.md` | `strategic-reversal` | Contest, tactic, bluff, hidden-rule, clever-win, and strategic reversal scene design |
+| `skills/genre-knowledge-fantasy/SKILL.md` | `genre-knowledge-fantasy` | Magic systems, worldbuilding, fantasy tropes and conventions |
+| `skills/genre-knowledge-romance/SKILL.md` | `genre-knowledge-romance` | Romance arcs, tropes, emotional beats, HEA/HFN structures |
+| `skills/genre-knowledge-thriller/SKILL.md` | `genre-knowledge-thriller` | Suspense mechanics, pacing, stakes escalation, misdirection |
+| `skills/genre-knowledge-horror/SKILL.md` | `genre-knowledge-horror` | Dread, atmosphere, fear mechanics, horror subgenres |
+| `skills/genre-knowledge-mystery/SKILL.md` | `genre-knowledge-mystery` | Clue planting, red herrings, fair-play rules, reveal structure |
+| `skills/genre-knowledge-scifi/SKILL.md` | `genre-knowledge-scifi` | Speculative worldbuilding, technology consistency, hard vs soft sci-fi |
+
+**Writing Techniques**:
+
+| File | Skill Name | Description |
+|------|-----------|-------------|
+| `skills/dialogue-techniques/SKILL.md` | `dialogue-techniques` | Subtext-heavy, distinctive, character-driven dialogue |
+| `skills/comedic-banter-rhythm/SKILL.md` | `comedic-banter-rhythm` | Witty banter, comedic escalation, argument-driven exposition, and humor under pressure |
+| `skills/comics-prompting/SKILL.md` | `comics-prompting` | Manga, manhwa, manhua, webtoon, comic page, revision, and visual reference sheet prompting |
+| `skills/namecraft/SKILL.md` | `namecraft` | Names for characters, factions, places, titles, abilities, systems, artifacts, arcs, and concepts |
+| `skills/scene-structure/SKILL.md` | `scene-structure` | Scene/sequel framework (Goal, Conflict, Disaster, Reaction, Dilemma, Decision) |
+| `skills/character-depth/SKILL.md` | `character-depth` | Psychological backstory, Wound/Ghost, internal contradictions, defense mechanisms |
+| `skills/emotional-interiority/SKILL.md` | `emotional-interiority` | Internal reactions, sensory-emotional responses, flags report-style narration |
+| `skills/pacing-rhythm/SKILL.md` | `pacing-rhythm` | Pacing archetypes, sentence-level pacing, fragment detection, chapter pacing tags |
+| `skills/punctuation-emotional-effect/SKILL.md` | `punctuation-emotional-effect` | Punctuation for emotion, rhythm, silence, hesitation, interruption, intensity, and emphasis |
+| `skills/strategic-reversal/SKILL.md` | `strategic-reversal` | Contest, tactic, bluff, hidden-rule, clever-win, and strategic reversal scene design |
+
+**Illustration and publishing**
+
+| File | Skill Name | Description |
+|------|-----------|-------------|
+| `skills/chapter-illustration-prompter/SKILL.md` | `chapter-illustration-prompter` | Chapter illustration prompts |
+| `skills/novel-cover-art-creation/SKILL.md` | `novel-cover-art-creation` | Cover art prompts |
+| `skills/novel-uploader-guidelines-r2/SKILL.md` | `novel-uploader-guidelines-r2` | File preparation for Cloudflare R2 |
 
 ## Specification Markers Reference
 

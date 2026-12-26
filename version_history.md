@@ -74,7 +74,7 @@ Translated and re-architected the original Chinese [novel-writer-skills](https:/
 
 ---
 
-## v2.0.0 — 2026-04-11
+## v2.0.0 — 2026-04-11 (old numbering before the npm package)
 
 **Reader Feedback Overhaul — Emotional Depth, Character Psychology, Pacing Control & Forced Skill Usage**
 
@@ -165,7 +165,7 @@ Replaced passive "Before Starting: Skill Check" sections in all 16 agents (8 VS 
 
 ---
 
-## v3.0.0 — 2026-04-11
+## v3.0.0 — 2026-04-11 (old numbering before the npm package)
 
 **Workflow Depth Upgrade — Templates, Knowledge Scaffolding, Tracking, Draft Processing & Novel Metadata**
 
@@ -443,3 +443,34 @@ Version 3 adds structural depth to every step of the workflow. Agents now use pr
 - Shell-proofed bound Windows project paths through base64url transport and strict absolute-path decoding.
 - Made core writing commands preserve existing flat, saga, arc, or custom chapter grouping instead of assuming direct `content/chapter_*.md` paths.
 - Clarified that `list_novels` selects story folders and `validate_story_files` checks knowledge/tracking formats; neither reports chapter inventory.
+
+---
+
+## v1.5.1 — 2026-08-09
+
+### Changed
+
+- Gave Story Lookup its own npm cache for each project and reset that cache on reinstall.
+- Updated the installation instructions to request the latest package with `--prefer-online`.
+
+---
+
+## v1.6.0 — 2026-12-26
+
+### Changed
+
+- Raised the minimum Node.js version to 22.12.0.
+- Renamed all 29 Novel Commands with the `novel-` prefix. Use `$novel-planner` in Codex CLI and `/novel-planner` in the other four tools.
+- Installed all 26 Novel Skills directly under each tool’s skills folder. Converted Novel Commands to skills for Claude Code, Codex CLI and Antigravity, and to command files for OpenCode and Gemini CLI.
+- Made read-only Story Lookup optional and added unattended choices for lookup, conflicts and cleanup.
+
+### Added
+
+- Added Antigravity support and a shared workflow folder for Antigravity and Codex CLI.
+- Added a prompt to move recognized files from older installs to a dated backup, preserving their original paths.
+
+### Fixed
+
+- Fixed Gemini CLI’s planner file and Claude Code’s discovery of nested writing guidance.
+- Protected customized files when skipping conflicts and preserved unrelated settings during Story Lookup updates.
+- Matched exact novel folder names before searching for similar names.

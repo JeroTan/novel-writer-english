@@ -1,373 +1,185 @@
-# Novel Writer English — Open-Source AI Novel Writing Assistant
+# Novel Writer English
 
-> A free, open-source AI novel writing system that helps authors plan, draft, edit, review, and complete novels using a structured eight-step workflow.
->
-> Works with **Claude Code**, **Gemini CLI**, **OpenCode**, **Codex CLI**, ChatGPT, and any AI chat assistant.
+Plan a novel, draft one chapter at a time, and review it against earlier chapters. Your manuscript, plans and character notes stay together in a folder you choose. You can open and edit them yourself.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![npm version](https://img.shields.io/npm/v/novel-writer-english.svg)](https://www.npmjs.com/package/novel-writer-english)
+The Installer supports **Claude Code, Codex CLI, Antigravity, OpenCode and Gemini CLI**. You need at least one of these AI tools and [Node.js](https://nodejs.org/) **22.12.0 or newer**.
 
-## What is Novel Writer English?
+[Install](#install) · [Update an existing project](#update-an-existing-project) · [Find a renamed command](#command-names) · [Story Lookup](#story-lookup)
 
-Novel Writer English is an AI-powered novel writing assistant for authors who want more structure than a single prompt can provide. Instead of asking AI to generate an entire book at once, it guides you through a complete fiction-writing workflow: creative principles, story specification, clarification, chapter planning, task management, drafting, chapter editing, and broad review.
+## Install
 
-This project is designed for writers using AI tools such as **Claude Code**, **Gemini CLI**, **OpenCode**, **Codex CLI**, ChatGPT, or any copy-paste AI assistant. It helps maintain story consistency, character depth, pacing, worldbuilding, and prose quality across long-form fiction projects.
+1. Create a folder for your novel or open your existing project folder. Open a terminal in that folder. On Windows, you can right-click the folder and choose **Open in Terminal**.
+2. Run `node --version`. If the command is missing or the version is older than 22.12.0, install a current version of Node.js and reopen your terminal.
+3. Run this command in the same folder.
 
-Novel Writer English is completely free, open-source, platform-agnostic, and based on an eight-step methodology adapted from the original [novel-writer-skills](https://github.com/wordflowlab/novel-writer-skills) project by [wordflowlab](https://github.com/wordflowlab).
+   ```sh
+   npx novel-writer-english@latest
+   ```
 
-## Key Features
+4. If npm asks to install the package, confirm. Use the arrow keys to move, **Space** to select or clear a tool and **Enter** to continue. Leave only the tools you use selected. Gemini CLI starts unchecked.
+5. Choose whether to add **Story Lookup**. Press **Enter** for Yes. It lets your AI tool look up details in your story without changing anything. If you choose No, the writing commands can still read your files directly.
+6. Open that same folder in your AI tool and restart the tool so it finds the new commands. You’ll also find a short guide called `NOVEL_WORKFLOW.md` in the folder.
 
-- **Eight-step AI novel writing workflow** from concept to completed manuscript
-- **AI-assisted chapter drafting** with a 13-item pre-write checklist
-- **Loose draft jumpstart utility** for chapter ideas, arcs, idea dumps, and draft revisions
-- **Focused scene draft utility** for flashbacks, fights, traps, tension beats, explanations, and impromptu moments
-- **Built-in editor workflow** for one-chapter line fixes, approval tracking, and controlled revisions
-- **Built-in reviewer workflow** for broad consistency, tracking, story health, and final readiness
-- **Bonus comics prompt workflow** for manga, manhwa, manhua, webtoon page plans, page prompts, and visual reference sheets
-- **Anti-God-File split mode** for specification, creative plan, and task files that would exceed about 500 lines
-- **Character, plot, timeline, and relationship tracking**
-- **Read-only story lookup MCP** for character, setting, glossary, and current-state search
-- **Genre-specific writing knowledge** for fantasy, horror, mystery, romance, sci-fi, and thriller
-- **Works with Claude Code, Gemini CLI, OpenCode, Codex CLI, ChatGPT, and any AI chat tool**
-- **Free, open-source, and platform-agnostic**
+## Start writing
 
-## Quick Install
+Type Novel Commands in **your AI tool’s chat**. In **Codex CLI**, start every command with `$`. In **Claude Code, Antigravity, OpenCode and Gemini CLI**, use `/`.
 
-Run this in your novel project root:
+| What you want to do | Codex CLI | Other tools |
+|---|---|---|
+| Start a project | `$novel-constitution` | `/novel-constitution` |
+| Find your next step | `$novel-guide-me` | `/novel-guide-me` |
+| Give the planner instructions | `$novel-planner plan next 5 chapters` | `/novel-planner plan next 5 chapters` |
 
-```bash
-npx --yes --prefer-online novel-writer-english@latest
-```
+For your first request, try “I’m writing a quiet mystery set in a seaside hotel. Help me decide how much to reveal in each chapter.” Put that sentence after the constitution command.
 
-The interactive installer asks which AI tools you use, then sets up commands, skills, templates, project MCP configuration, and a concise `NOVEL_WORKFLOW.md` guide automatically. MCP uses an isolated project-bound npm cache that is rebuilt when the installer runs again, while managed agent configuration is updated in place. Restart the selected AI tool after installation; it starts the read-only MCP server automatically from project configuration.
+### The eight steps
 
-## Story Lookup MCP
+| Step | Command | What you’ll do |
+|---|---|---|
+| 1 | `/novel-constitution` | Set the tone, pacing and rules you want the story to follow. |
+| 2 | `/novel-specify` | Describe the premise, characters and world. |
+| 3 | `/novel-clarify` | Answer questions about gaps or contradictions. |
+| 4 | `/novel-planner` | Map out chapters, turning points and character arcs. |
+| 5 | `/novel-task-manager` | Turn the plan into a chapter checklist. |
+| 6 | `/novel-writer` | Draft a chapter using the plan and any draft material you provide. |
+| 7 | `/novel-editor` | Review suggested edits to one chapter. Approve or skip each change, then confirm before applying edits. |
+| 8 | `/novel-reviewer` | Check continuity across chapters, open plot threads and the state of the manuscript. |
 
-Installed server `novel-writer` gives supported agents deterministic, read-only access to canonical story data. Installer binds server to exact project directory where installation runs, so agent launch directory cannot redirect lookup into another workspace. Rerun installer after moving or renaming project folder.
+Repeat steps 6–8 as you write. You can return to the planner when the story changes. The 26 Novel Skills provide guidance on topics such as pacing, dialogue and genre as you work. You don’t have to start them yourself.
+
+## Update an existing project
+
+1. Save your work and make a separate copy of any templates, commands, skills or guides you’ve customized. The cleanup backup covers **only the older files listed for moving**. It won’t recover files you choose to overwrite.
+2. In the original project folder, run `npx novel-writer-english@latest` again. Select each tool you want to update. Choose Yes for Story Lookup to refresh its settings, especially if you moved or renamed the project. Choosing No leaves any existing lookup in place.
+3. Review the list of older files, if shown. Choose Yes to move them, including your edits, to `.novel-writer-backup/<timestamp>/`. Press **Enter** to leave them in place. Old commands may still appear if you keep them. The Installer leaves unrecognized files alone.
+4. For an existing file, choose **Skip** to keep your copy or **Overwrite** to replace it. **Skip all remaining** and **Overwrite all remaining** apply across the selected tools. If you keep an old guide, use the [table below](#command-names) for the new names. To refresh just the guide, skip other conflicts and choose Overwrite for `NOVEL_WORKFLOW.md`.
+5. Restart your AI tool and update any saved prompts that use old names.
+
+### Restore an older file
+
+Show hidden files in your file manager. Open `.novel-writer-backup/` in your project and choose the folder dated for that update. Copy the file back to the same location relative to your project, recreating folders if needed.
+
+For example, copy `.novel-writer-backup/<timestamp>/.claude/commands/planner.md` to `.claude/commands/planner.md`. If a file already exists there, save a copy and compare the two before replacing it. To keep using the new command, you can instead copy just your edits into its new file. Restart your AI tool afterward.
+
+## Command names
+
+All 29 names now start with `novel-`. The first column shows the old name without any tool prefix. The second shows what to type now. **In Codex CLI, replace the leading slash with a dollar sign**, as in `$novel-planner`.
+
+| Old name | Current command | Use it to |
+|---|---|---|
+| constitution | `/novel-constitution` | Set creative principles |
+| specify | `/novel-specify` | Define your story |
+| clarify | `/novel-clarify` | Resolve open questions |
+| planner | `/novel-planner` | Plan chapters |
+| task-manager | `/novel-task-manager` | Make a chapter checklist |
+| writer | `/novel-writer` | Write a chapter |
+| editor | `/novel-editor` | Edit a chapter |
+| reviewer | `/novel-reviewer` | Review the project |
+| utility-guide-me | `/novel-guide-me` | Find the next step |
+| utility-drafter | `/novel-drafter` | Explore an idea in a rough draft |
+| utility-scene-maker | `/novel-scene-maker` | Draft one scene |
+| utility-checklist | `/novel-checklist` | Run a quality checklist |
+| utility-track-init | `/novel-track-init` | Set up tracking files |
+| utility-track | `/novel-track` | Look up or update details in your tracking files |
+| utility-timeline | `/novel-timeline` | Check the order of events |
+| utility-relations | `/novel-relations` | Track relationships |
+| utility-meta | `/novel-meta` | Record the title, author, genre and tags |
+| utility-expert | `/novel-expert` | Ask for a specialist’s perspective |
+| utility-authentic-voice | `/novel-authentic-voice` | Remove clichés, vary sentence rhythm and add sensory detail |
+| utility-authenticity-audit | `/novel-authenticity-audit` | Find clichés and repetitive phrasing |
+| utility-command-cross-check | `/novel-command-cross-check` | Check whether a file created by a Novel Command still matches its current format |
+| comics-planner | `/novel-comics-planner` | Adapt chapters into a comic page plan |
+| comics-task | `/novel-comics-task` | Track work on comic pages |
+| comics-chapter-pages-prompt | `/novel-comics-chapter-pages-prompt` | Create image prompts for comic pages |
+| comics-revise-prompt | `/novel-comics-revise-prompt` | Revise a page or reference sheet prompt |
+| utility-character-sheets-prompt | `/novel-character-sheets-prompt` | Describe a character for a reference sheet |
+| utility-settings-sheets-prompt | `/novel-settings-sheets-prompt` | Describe a place for a reference sheet |
+| utility-object-sheets-prompt | `/novel-object-sheets-prompt` | Describe an object for a reference sheet |
+| utility-npc-sheets-prompt | `/novel-npc-sheets-prompt` | Describe background characters or creatures |
+
+## Where your writing goes
+
+The Installer sets up the writing tools. The commands create story files as you work. In these examples, replace `[name]` with your novel’s folder name.
+
+| Location | Contents |
+|---|---|
+| `memory/constitution.md` | Your creative principles |
+| `draft/chapters/` | Optional rough drafts you want the writer to use |
+| `stories/[name]/specification.md` | Premise and a map of your story notes |
+| `stories/[name]/creative-plan.md` | Chapter plan |
+| `stories/[name]/tasks.md` | Chapter checklist and review log |
+| `stories/[name]/content/` | Manuscript chapters, sometimes grouped in subfolders |
+| `stories/[name]/knowledge/` | Characters, locations, world rules and glossary |
+| `stories/[name]/tracking/` | Character states, plot threads, relationships and timeline |
+
+For a long book, a plan, specification or task list may become an index. Open the matching folder and read `_main.md` to find the section you need.
+
+## Story Lookup
+
+If you choose Yes, the Installer adds a read-only connection named `novel-writer` using the Model Context Protocol (MCP). Ask your AI tool a question like “Where was Mara last seen?” or “How many chapters have I written?” If you have several novels, include the exact folder name. Story Lookup treats `A-B` and `A_B` as separate books.
+
+You can check for `novel-writer` in your tool’s MCP settings after restarting. If you move the project, run the Installer again in the new folder and select Story Lookup. This updates the saved project location and rebuilds the lookup cache.
+
+<details>
+<summary>What Story Lookup can read</summary>
 
 | Tool | Purpose |
-|------|---------|
-| `list_novels` | Lists novel folders under `stories/` for story selection; does not inspect chapters. |
-| `list_chapters` | Recursively counts and lists written chapters under `content/`, including saga, arc, and custom nested folders. |
-| `list_of_characters` | Lists canonical characters and tracked-state availability. |
-| `search_character` | Searches character names, aliases, roles, traits, and profile text. |
-| `list_of_settings` | Lists canonical locations with type and significance. |
-| `search_settings` | Searches location names and setting details. |
-| `list_of_glossary` | Lists or filters glossary terms and categories. |
-| `character_states` | Finds current character location, condition, possessions, knowledge, or arc state. |
-| `validate_story_files` | Checks MCP-readable knowledge and state file formats. |
+|---|---|
+| `list_novels` | List novel folders under `stories/`. |
+| `list_chapters` | Count and list chapters in `content/`, including nested folders. |
+| `list_of_characters` | List characters and whether they have tracking records. |
+| `search_character` | Find characters by name, alias, role or profile text. |
+| `list_of_settings` | List places and their significance. |
+| `search_settings` | Search location details. |
+| `list_of_glossary` | Find terms by text or category. |
+| `character_states` | Look up a character’s condition, location or possessions. |
+| `validate_story_files` | Check knowledge and character tracking file formats. |
 
-Pass `novel` when a project contains multiple story folders. Use `list_chapters` for current, existing, written, latest, or chapter-count questions; it reports total count independently of result limit. Use `offset` for later pages or `order: "descending"` for latest chapter records first. Search tools accept partial spelling and context terms. Tool results include source paths and lines when available. See `NOVEL_WORKFLOW.md` for connection checks and error recovery.
+</details>
 
-## AI Novel Writing Workflow
+## Where the Installer puts files
 
-```mermaid
-flowchart TD
-    subgraph GUIDE["/guide-me — Main Orchestrator"]
-        direction LR
-        GLEFT[" "] ~~~ GTEXT["Detects project state, guides you through every step"] ~~~ GRIGHT[" "]
-    end
+These folders may be hidden. Each tool’s templates sit in a `templates/` folder beside its `skills/` folder. Each Novel Skill has its own folder containing `SKILL.md`.
 
-    B["/constitution"] --> C["/specify"]
-    C --> D["/clarify"]
-    D --> E["/planner"]
-    E --> F["/task-manager"]
-    F --> WC
+| AI tool | Novel Commands | Novel Skills | Optional Story Lookup settings |
+|---|---|---|---|
+| Claude Code | `.claude/skills/novel-*/SKILL.md` | `.claude/skills/` | `.mcp.json` |
+| Codex CLI | `.agents/skills/novel-*/SKILL.md` | `.agents/skills/` | `.codex/config.toml` |
+| Antigravity | `.agents/skills/novel-*/SKILL.md` | `.agents/skills/` | `.agents/mcp_config.json` |
+| OpenCode | `.opencode/commands/novel-*.md` | `.opencode/skills/` | `opencode.json` |
+| Gemini CLI | `.gemini/commands/novel-*.toml` | `.gemini/skills/` | `.gemini/settings.json` |
 
-    subgraph WC["Writing Cycle"]
-        direction TB
-        W1["/writer"] --> E1{"/editor"}
-        E1 -->|"approved edits applied"| R1{"/reviewer"}
-        R1 -->|"needs chapter fixes"| E1
-        R1 -->|"approved"| W2["/writer"]
-        W2 --> E2{"/editor"}
-        E2 -->|"approved edits applied"| R2{"/reviewer"}
-        R2 -->|"needs chapter fixes"| E2
-    end
+Codex CLI and Antigravity share one copy of the commands, skills and templates. If you select both, you’ll only be asked once about each shared file.
 
-    R2 -->|"approved"| DONE(("🎉 Done!"))
+## Unattended installation
 
-    WC -.->|"add new chapters?"| E
-    DONE -.->|"comic adaptation bonus"| CP["/comics-planner"]
-    CP --> CT["/comics-task"]
-    CT --> CPP["/comics-chapter-pages-prompt"]
-    CPP --> CRP["/comics-revise-prompt"]
+Set these environment variables before running `npx --yes novel-writer-english@latest` to skip the npm confirmation and answer the Installer’s questions without a terminal.
 
-    style GUIDE fill:#4f46e5,color:#fff,stroke-width:2px
-    style GLEFT fill:#4f46e5,stroke:#4f46e5,color:#4f46e5
-    style GRIGHT fill:#4f46e5,stroke:#4f46e5,color:#4f46e5
-    style GTEXT fill:#4f46e5,stroke:#4f46e5,color:#fff
+| Variable | Values | Default without a terminal |
+|---|---|---|
+| `NOVEL_WRITER_TOOLS` | Comma-separated list of `claude`, `codex`, `antigravity`, `opencode`, `gemini` | Required |
+| `NOVEL_WRITER_MCP` | `yes` to add Story Lookup or `no` to leave settings and cache alone | `yes` |
+| `NOVEL_WRITER_CONFLICTS` | `skip` or `overwrite` existing workflow files | `skip` |
+| `NOVEL_WRITER_CLEANUP` | `yes` to move listed files from older installs to `.novel-writer-backup/<timestamp>/` or `no` to keep them in place | `no` |
 
-    style B fill:#6366f1,color:#fff
-    style C fill:#6366f1,color:#fff
-    style D fill:#6366f1,color:#fff
-    style E fill:#6366f1,color:#fff
-    style F fill:#6366f1,color:#fff
-    style WC fill:#1e1b4b,color:#fff,stroke:#818cf8
-    style DONE fill:#22c55e,color:#fff
+## Development
+
+Use Node.js 22.12.0 or newer and npm. On macOS and Linux, the interactive prompt tests also need Python 3.9 or newer.
+
+From the repository root, run these commands after cloning.
+
+```bash
+npm ci
+npm run check
 ```
 
-### Step-by-Step Workflow
+`npm run check` runs ESLint, checks types, runs the tests, then packs and installs the package in a temporary project and calls Story Lookup. It needs npm registry access. Use `npm test` for the quicker test suite.
 
-| # | Command | Purpose |
-|---|---------|---------|
-| 0 | `/guide-me` | **Main orchestrator** — start here. Detects your project state and guides you through every step. |
-| 1 | `/constitution` | Define core creative principles, pacing strategy, and character depth approach. |
-| 2 | `/specify` | Build a lean story specification and map details into knowledge files. |
-| 3 | `/clarify` | Resolve ambiguities in the spec with targeted questions. |
-| 4 | `/planner` | Create chapter structure, pacing, foreshadowing plan, and character arc mapping. |
-| 5 | `/task-manager` | Break the plan into prioritized, dependency-tracked writing tasks. |
-| 6 | `/writer` | Write chapters with a 13-item pre-write checklist to maintain consistency. |
-| 7 | `/editor` | Check one chapter, propose line-level fixes, track approvals, and apply approved edits only after confirmation. |
-| 8 | `/reviewer` | Run broad QA for project health, cross-chapter consistency, tracking accuracy, and final readiness. |
+`npm run build` compiles the Installer, Story Lookup and tests into `dist/`. Both `npm test` and `npm pack` rebuild automatically.
 
-The writing cycle, steps 6–8, repeats for each chapter or chapter batch. You can loop back to `/planner` or `/task-manager` at any time to add new chapters or restructure your novel.
+The Node.js 22.12.0 minimum requires ESLint 9 and the `eslint-visitor-keys` 4 override for TypeScript linting. ESLint 10 and visitor keys 5 require at least 22.13.0 on Node 22. [ESLint 9 reached end of life on August 6, 2026](https://eslint.org/version-support/).
 
-For long projects, `/specify`, `/planner`, and `/task-manager` can switch large files into split mode: the root `.md` becomes a short index, `_main.md` maps read order, and saga/arc/batch/chapter details live in focused shard files.
-
-## All AI Novel Writing Commands
-
-### Core Workflow
-
-| Command | Description |
-|---------|-------------|
-| `/guide-me` | Main orchestrator. Walks you through the eight-step AI novel writing methodology from concept to completed manuscript. |
-| `/constitution` | Step 1 — Creates or updates the creative constitution, including core values, quality baseline, style principles, pacing, and character depth. |
-| `/specify` | Step 2 — Builds a lean story specification and initializes detailed knowledge files. |
-| `/clarify` | Step 3 — Reviews the spec, identifies up to five ambiguities, and asks targeted questions. |
-| `/planner` | Step 4 — Creates chapter structure, pacing, foreshadowing plan, and character arc mapping. |
-| `/task-manager` | Step 5 — Breaks the creative plan into prioritized, dependency-tracked writing tasks. |
-| `/writer` | Step 6 — Provides AI-assisted writing with Write Mode, Draft Detection, and a 13-item pre-write checklist. |
-| `/editor` | Step 7 — Reviews one chapter, proposes line-specific edits, tracks approval status, and applies approved changes only after confirmation. |
-| `/reviewer` | Step 8 — Performs broad QA for framework consistency, cross-chapter continuity, tracking accuracy, and final readiness. |
-
-### Bonus Comics Prompt Workflow
-
-| Command | Description |
-|---------|-------------|
-| `/comics-planner` | Adapts written novel chapters into manga, manhwa, manhua, or webtoon chapter/page plans saved to `comics-plan.md`. |
-| `/comics-task` | Converts `comics-plan.md` into short page and sheet checklist tasks saved to `comics-task.md`. |
-| `/comics-chapter-pages-prompt` | Generates clean AI image prompt files for comic pages under `comic/chapter_0001/`. |
-| `/comics-revise-prompt` | Revises comic page or sheet prompt files after feedback or generated image review. |
-| `/utility-character-sheets-prompt` | Generates character model sheet prompts under `sheets/characters/`. |
-| `/utility-settings-sheets-prompt` | Generates setting/place reference sheet prompts under `sheets/place/`. |
-| `/utility-object-sheets-prompt` | Generates object, prop, weapon, artifact, tool, or vehicle sheet prompts under `sheets/object/`. |
-| `/utility-npc-sheets-prompt` | Generates NPC, race, monster, bestiary, crowd, guard, or general archetype sheet prompts under `sheets/npc/`. |
-
-### Utilities
-
-| Command | Description |
-|---------|-------------|
-| `/utility-drafter` | Creates, extends, redoes, or lightly revises loose draft files from user ideas. |
-| `/utility-scene-maker` | Creates focused scene drafts under `draft/` for chapter, arc, or impromptu scene ideas. |
-| `/meta` | Records novel metadata, including title, author, genre, Royal Road-style tags, work type, status, and publication dates, to `meta.json`. |
-| `/checklist` | Runs a quality checklist against the current context or chapter. |
-| `/expert` | Activates expert mode for deep, specialized analysis, such as editor, sensitivity reader, or logic checker. |
-| `/track-init` | Initializes the JSON tracking system for a new novel. |
-| `/track` | Updates or queries the comprehensive tracking system. |
-| `/timeline` | Manages the story timeline and verifies chronological consistency. |
-| `/relations` | Manages and analyzes character relationships. |
-| `/authenticity-audit` | Audits text for AI-generated stylistic patterns and clichés. |
-| `/authentic-voice` | Rewrites a passage to remove AI clichés and enforce authentic human voice. |
-| `/utility-command-cross-check` | Compares a project file created by a command against the current workflow format and suggests revision when stale. |
-
-## Auto-Activating AI Writing Skills
-
-Skills are passive knowledge files that the AI loads automatically when your prompt matches their domain. No manual invocation is needed.
-
-### Writing Techniques
-
-| Skill | Description |
-|-------|-------------|
-| `character-depth` | Ensures deep psychological backstory, Wound/Ghost, internal contradictions, defense mechanisms, and vulnerability triggers. |
-| `comedic-banter-rhythm` | Shapes witty banter, comedic escalation, argument-driven exposition, and humor under pressure. |
-| `comics-prompting` | Converts novel chapters into comic plans, page prompts, revision prompts, and visual reference sheet prompts for manga, manhwa, manhua, and webtoon workflows. |
-| `dialogue-techniques` | Makes dialogue subtext-heavy, distinctive, and character-driven. |
-| `emotional-interiority` | Ensures internal reactions, sensory-emotional responses, and prevents report-style narration. |
-| `namecraft` | Suggests names for characters, factions, places, titles, abilities, systems, artifacts, arcs, and concepts using genre, faction, symbolism, humor, and source links. |
-| `pacing-rhythm` | Enforces chosen pacing archetypes, manages sentence-level rhythm, and detects fragment overuse. |
-| `punctuation-emotional-effect` | Uses punctuation deliberately for emotion, rhythm, hesitation, interruption, silence, and intensity. |
-| `scene-structure` | Ensures scenes follow strong structural principles: Goal, Conflict, Disaster, Reaction, Dilemma, and Decision. |
-| `strategic-reversal` | Designs contests, tactics, bluffs, hidden rules, clever wins, and fair-but-surprising reversals. |
-
-### Quality Assurance
-
-| Skill | Description |
-|-------|-------------|
-| `consistency-checker` | Checks for plot holes, character inconsistencies, timeline errors, and constitution violations. |
-| `forgotten-elements` | Identifies dropped plot threads and forgotten characters or items. |
-| `getting-started` | Helps overcome blank page syndrome by generating prompts and initial hooks. |
-| `pre-write-checklist` | Ensures the AI loads constitution, specification, plan, and context before drafting a chapter. |
-| `requirement-detector` | Detects and enforces specific plot or content requirements, such as fast-paced or high-emotion scenes. |
-| `setting-detector` | Detects the genre setting and loads the appropriate knowledge base. |
-| `workflow-guide` | Orchestrates the eight-step methodology and coordinates sub-skills. |
-
-### Genre Knowledge
-
-| Skill | Description |
-|-------|-------------|
-| `genre-knowledge/fantasy` | Fantasy tropes, magic systems, worldbuilding, and narrative structures. |
-| `genre-knowledge/horror` | Dread, atmosphere, psychological tension, fear escalation, and horror pacing. |
-| `genre-knowledge/mystery` | Mystery plotting, clue dropping, red herrings, reveal timing, and tension escalation. |
-| `genre-knowledge/romance` | Romance arcs, emotional intimacy, romantic tension, and genre-standard tropes. |
-| `genre-knowledge/scifi` | Science fiction worldbuilding, technology, speculative themes, and future societies. |
-| `genre-knowledge/thriller` | High-stakes pacing, suspense, ticking clocks, escalation, and tension. |
-
-### Specialized Skills
-
-| Skill | Description |
-|-------|-------------|
-| `novel-cover-art-creation` | Crafts detailed AI image generation prompts for novel cover art using ChatGPT Image, Midjourney, DALL-E, or similar tools. |
-| `chapter-illustration-prompter` | Generates chapter illustration prompt files with scene-specific prompts and technical notes. |
-| `novel-uploader-guidelines-r2` | Provides guidelines for formatting novel content for Cloudflare R2 upload and web novel viewer apps. |
-
-## Knowledge and Tracking Files
-
-These files are created automatically from templates during the workflow and updated as you write.
-
-### Memory Files
-
-| File | Purpose |
-|------|---------|
-| `memory/constitution.md` | Stores your creative principles, non-negotiables, and quality baseline. |
-| `memory/personal-voice.md` | Stores your unique writing voice preferences and stylistic patterns. |
-
-### Knowledge Files
-
-| File | Purpose |
-|------|---------|
-| `stories/[name]/knowledge/character-profiles.md` | Stores detailed character profiles with psychological depth. |
-| `stories/[name]/knowledge/character-voices.md` | Tracks speech patterns, banter roles, exposition roles, humor style, pressure response, and status behavior. |
-| `stories/[name]/knowledge/locations.md` | Stores setting descriptions, sensory details, and spatial relationships. |
-| `stories/[name]/knowledge/world-setting.md` | Tracks worldbuilding rules, magic systems, technology, and cultural details. |
-| `stories/[name]/knowledge/glossary.md` | Stores terms, titles, factions, items, magic/technology names, and in-world vocabulary. |
-| `stories/[name]/knowledge/strategic-reversals.md` | Tracks contest rules, tactics, opponent assumptions, hidden levers, and clever reversal setups. |
-
-MCP-readable files keep stable structure: characters and locations use unique level-2 headings with required bold fields; glossary terms use level-3 headings beneath level-2 categories. Rich detail stays inside each matching entry. `character-state.json` keeps installed canonical keys and `"schemaVersion": "1.0"`.
-
-### Tracking Files
-
-| File | Purpose |
-|------|---------|
-| `stories/[name]/tracking/character-state.json` | Tracks character arcs, emotional states, and physical conditions per chapter. |
-| `stories/[name]/tracking/plot-tracker.json` | Tracks plot threads, subplots, and resolution status. |
-| `stories/[name]/tracking/relationships.json` | Tracks character relationship dynamics and how they evolve. |
-| `stories/[name]/tracking/timeline.json` | Tracks chronological story events for consistency checking. |
-| `stories/[name]/tracking/validation-rules.json` | Stores custom validation rules derived from your constitution. |
-
-## Project File Structure
-
-After running `npx novel-writer-english` and starting your workflow, your project root looks like this:
-
-```text
-my-novel/
-├── .mcp.json                   # Claude Code MCP config, if selected
-├── .codex/config.toml          # Codex project MCP config, if selected
-├── opencode.json               # OpenCode MCP config, if selected
-├── NOVEL_WORKFLOW.md           # Concise command and MCP guide
-├── .claude/                    # Claude Code commands and skills, if selected
-│   ├── commands/
-│   └── skills/
-├── .gemini/                    # Gemini CLI commands and skills, if selected
-│   ├── settings.json           # Gemini MCP config
-│   ├── commands/novel/
-│   └── skills/
-├── .opencode/                  # OpenCode commands and skills, if selected
-│   ├── commands/novel/
-│   └── skills/
-├── .agents/                    # Codex CLI skills, if selected
-│   └── skills/
-├── memory/                     # Created by /constitution
-│   ├── constitution.md
-│   └── personal-voice.md
-├── stories/                    # Created by /specify
-│   └── [your-novel-name]/
-│       ├── specification.md
-│       ├── creative-plan.md
-│       ├── tasks.md
-│       ├── comics-plan.md
-│       ├── comics-task.md
-│       ├── meta.json
-│       ├── knowledge/          # Created by /specify
-│       │   ├── character-profiles.md
-│       │   ├── character-voices.md
-│       │   ├── glossary.md
-│       │   ├── locations.md
-│       │   ├── strategic-reversals.md
-│       │   └── world-setting.md
-│       ├── tracking/           # Created by /planner or /track-init
-│       │   ├── character-state.json
-│       │   ├── plot-tracker.json
-│       │   ├── relationships.json
-│       │   ├── timeline.json
-│       │   └── validation-rules.json
-│       ├── content/                 # Flat or recursively grouped; preserve established layout
-│       │   ├── chapter_00001.md
-│       │   └── saga_0001/
-│       │       └── arc_0001/
-│       │           └── chapter_00002.md
-│       ├── comic/              # Created by bonus comics prompt workflow
-│       │   └── chapter_0001/
-│       │       ├── ch_0001_page_001.md
-│       │       └── ch_0001_page_002.md
-│       └── sheets/             # Created by visual reference sheet utilities
-│           ├── characters/
-│           ├── place/
-│           ├── object/
-│           └── npc/
-```
-
-### Large Document Split Mode
-
-When `specification.md`, `creative-plan.md`, or `tasks.md` would grow beyond about 500 lines, the workflow may split it into a folder instead of making one huge file.
-
-| Compact File | Split Folder | Main Map | Example Shards |
-|--------------|--------------|----------|----------------|
-| `specification.md` | `specification/` | `specification/_main.md` | `core.md`, `cast.md`, `world.md`, `plot.md` |
-| `creative-plan.md` | `creative-plan/` | `creative-plan/_main.md` | `saga_0001.md`, `saga_0001_arc_0001.md`, `ch_00001-00005.md` |
-| `tasks.md` | `tasks/` | `tasks/_main.md` | `saga_0001_arc_0001.md`, `ch_00001-00005.md`, `review-editing-log.md` |
-
-Root `.md` files become index/dashboard files in split mode. Read `_main.md` first, then only relevant shard(s). Keep every active file or shard below about 500 lines; split again by saga, arc, batch, or chapter range when needed.
-
-> **Note:** You only need to create the project folder and run the installer. Everything else, including `memory/`, `stories/[name]/knowledge/`, `stories/[name]/tracking/`, and all generated `.md` and `.json` files, is created automatically by the commands as you work through the eight-step workflow.
-
-## Supported AI Writing Platforms
-
-| Platform | Commands | Skills | Project MCP Config |
-|----------|----------|--------|--------------------|
-| **Claude Code** | `.claude/commands/*.md` | `.claude/skills/` | `.mcp.json` |
-| **Gemini CLI** | `.gemini/commands/novel/*.toml` | `.gemini/skills/` | `.gemini/settings.json` |
-| **OpenCode** | `.opencode/commands/novel/*.md` | `.opencode/skills/` | `opencode.json` |
-| **Codex CLI** | `.agents/skills/commands/*/SKILL.md` | `.agents/skills/` | `.codex/config.toml` |
-| **Any AI Assistant** | Copy-paste from `src/commands/` | — | Manual MCP setup |
-
-## Who Is This For?
-
-Novel Writer English is built for fiction writers, indie authors, web novel creators, and AI-assisted writing workflows. It is especially useful if you want to:
-
-- Plan a novel before drafting
-- Keep characters, plot threads, and timelines consistent
-- Use AI without losing control of your creative direction
-- Write long-form fiction with Claude Code, Gemini CLI, OpenCode, Codex CLI, ChatGPT, or another AI assistant
-- Build repeatable workflows for novels, series, or web fiction projects
-
-## Use Cases
-
-Novel Writer English can help with:
-
-- AI-assisted novel planning
-- Chapter-by-chapter fiction drafting
-- Long-form story consistency tracking
-- Character arc management
-- Worldbuilding organization
-- Web novel production workflows
-- AI-assisted editing and review
-- Genre-aware fiction writing
-- Maintaining author voice while using AI
-
-## Keywords
-
-AI novel writing assistant, open-source novel writing tool, AI fiction writing workflow, Claude Code novel writing, Gemini CLI writing assistant, OpenCode writing workflow, Codex CLI writing assistant, AI story planner, AI chapter writer, novel planning tool, fiction writing system, AI-assisted writing, web novel writing tool, long-form fiction AI workflow.
+To release a version, merge the changes into `main` and publish a GitHub release tagged with `v` followed by the version in `package.json` (for example, `v1.6.0`). The workflow verifies the tag and commit, runs the full checks and publishes the package to npm.
 
 ## Attribution
 

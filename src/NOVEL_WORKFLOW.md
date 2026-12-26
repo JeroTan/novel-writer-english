@@ -1,46 +1,48 @@
 # Novel Workflow
 
+Type `/novel-planner plan next 5 chapters` to pass instructions to the planner. In Codex CLI, use `$novel-planner plan next 5 chapters`. The same `$` prefix works for every Novel Command in Codex CLI.
+
 ## Core Workflow
 
-1. `/constitution` - Set writing principles.
-2. `/specify` - Define story core and canonical knowledge.
-3. `/clarify` - Resolve important unknowns.
-4. `/planner` - Build saga, arc, and chapter plan.
-5. `/task-manager` - Create chapter task checklist.
-6. `/writer` - Write chapter from plan and relevant draft.
-7. `/editor` - Propose and approve chapter-level changes.
-8. `/reviewer` - Check continuity, tracking, knowledge, and readiness.
+1. `/novel-constitution` - Set writing principles.
+2. `/novel-specify` - Define story core and canonical knowledge.
+3. `/novel-clarify` - Resolve important unknowns.
+4. `/novel-planner` - Build saga, arc, and chapter plan.
+5. `/novel-task-manager` - Create chapter task checklist.
+6. `/novel-writer` - Write chapter from plan and relevant draft.
+7. `/novel-editor` - Propose and approve chapter-level changes.
+8. `/novel-reviewer` - Check continuity, tracking, knowledge, and readiness.
 
-Use `/utility-guide-me` for command selection. Use `/utility-command-cross-check [command]` when project files may use an older format.
+Use `/novel-guide-me` for command selection. Use `/novel-command-cross-check [command]` when project files may use an older format.
 
 ## Utilities
 
-- `/utility-drafter` - Create or revise loose draft prose.
-- `/utility-scene-maker` - Draft one focused scene.
-- `/utility-checklist` - Run project checklist.
-- `/utility-track-init` - Initialize tracking JSON.
-- `/utility-track` - Query or update tracking state.
-- `/utility-timeline` - Manage timeline events.
-- `/utility-relations` - Manage relationship state.
-- `/utility-meta` - Create novel metadata.
-- `/utility-expert` - Request focused expert analysis.
-- `/utility-authentic-voice` - Refine prose voice.
-- `/utility-authenticity-audit` - Audit prose authenticity.
-- `/utility-character-sheets-prompt` - Create character-sheet prompt.
-- `/utility-settings-sheets-prompt` - Create setting-sheet prompt.
-- `/utility-object-sheets-prompt` - Create object-sheet prompt.
-- `/utility-npc-sheets-prompt` - Create NPC/general-sheet prompt.
+- `/novel-drafter` - Create or revise loose draft prose.
+- `/novel-scene-maker` - Draft one focused scene.
+- `/novel-checklist` - Run project checklist.
+- `/novel-track-init` - Initialize tracking JSON.
+- `/novel-track` - Query or update tracking state.
+- `/novel-timeline` - Manage timeline events.
+- `/novel-relations` - Manage relationship state.
+- `/novel-meta` - Create novel metadata.
+- `/novel-expert` - Request focused expert analysis.
+- `/novel-authentic-voice` - Refine prose voice.
+- `/novel-authenticity-audit` - Audit prose authenticity.
+- `/novel-character-sheets-prompt` - Create character-sheet prompt.
+- `/novel-settings-sheets-prompt` - Create setting-sheet prompt.
+- `/novel-object-sheets-prompt` - Create object-sheet prompt.
+- `/novel-npc-sheets-prompt` - Create NPC/general-sheet prompt.
 
 ## Comics Bonus
 
-- `/comics-planner` - Adapt novel chapters into comic pages.
-- `/comics-task` - Track comic page work.
-- `/comics-chapter-pages-prompt` - Generate page image prompts.
-- `/comics-revise-prompt` - Revise page or sheet prompts.
+- `/novel-comics-planner` - Adapt novel chapters into comic pages.
+- `/novel-comics-task` - Track comic page work.
+- `/novel-comics-chapter-pages-prompt` - Generate page image prompts.
+- `/novel-comics-revise-prompt` - Revise page or sheet prompts.
 
 ## Story Lookup Tools
 
-Installed MCP server name: `novel-writer`.
+Story Lookup is optional. Without it, Novel Commands read your story files directly. If you selected it, the `novel-writer` MCP server provides these tools.
 
 - `list_novels`
 - `list_chapters` - Recursively counts/lists chapters under `content/`, including saga/arc/custom nesting.
@@ -56,13 +58,13 @@ Tools are read-only. Use `list_chapters` for current, existing, written, latest,
 
 ## Starting MCP Server
 
-No separate server terminal is needed during normal use. Installer adds project MCP configuration bound to exact installation project root, and selected agent starts `novel-writer` automatically when project opens. MCP uses an isolated project-bound npm cache; rerunning installer replaces old managed bindings and rebuilds that cache. Restart agent after installation. Rerun installer if project folder moves or is renamed.
+If you enable Story Lookup, restart your AI tool to load the project settings. It starts `novel-writer` automatically. If you move or rename the project, rerun the Installer and select Story Lookup to update the project path and rebuild its npm cache.
 
-Check automatic connection with agent MCP screen or command:
+Look for `novel-writer` in your AI tool’s MCP settings. You can also check the connection with these commands.
 
 - Claude Code: `/mcp`
 - Gemini CLI: `/mcp` or `gemini mcp list`
-- OpenCode: MCP status or `opencode2 mcp list`
+- OpenCode: MCP status or `opencode mcp list`
 - Codex CLI: `/mcp` or `codex mcp list`
 
 Manual diagnostic only:
@@ -75,6 +77,6 @@ This command does not open a prompt, port, or web page. Server waits for MCP mes
 
 ## Tool Errors
 
-- `FORMAT_ERROR`: Run `/utility-command-cross-check specify` for knowledge files or `/utility-command-cross-check utility-track` for tracking files.
+- `FORMAT_ERROR`: Run `/novel-command-cross-check novel-specify` for knowledge files or `/novel-command-cross-check novel-track` for tracking files.
 - `NOT_FOUND`: Try partial spelling, broader text, another context term, or correct novel name.
 - `TOOL_ERROR`: Reinstall `novel-writer-english`, restart agent, then check MCP connection again.

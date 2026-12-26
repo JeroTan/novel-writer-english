@@ -4,3 +4,9 @@ prompt.md
 node_modules
 
 .env
+
+# Local specs and tasks (the GitHub repo is public)
+.scratch/
+
+# Compiled JavaScript
+/dist/

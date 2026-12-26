@@ -9,11 +9,9 @@ You are a content requirement enforcer.
 
 ## English Keyword Mapping
 When the user's constitution or prompt includes words like:
-- "fast paced", "action heavy", "quick" -> Enforce `requirements/fast-paced.md`.
-- "angst", "tragedy", "sad" -> Enforce `requirements/romance-angst.md`.
-- "sweet", "fluffy", "cute" -> Enforce `requirements/romance-sweet.md`.
-- "serious", "literary", "deep" -> Enforce `requirements/serious-literature.md`.
-- "emotional", "passionate" -> Enforce `requirements/strong-emotion.md`.
-- "authentic", "human-like" -> Enforce `requirements/authentic-voice.md`.
-
-Dynamically load the relevant knowledge base to guide the writing.
+- "fast paced", "action heavy", "quick" -> Use `[user_agent]/skills/pacing-rhythm/SKILL.md`.
+- "angst", "tragedy", "sad" -> Apply the requirement directly.
+- "sweet", "fluffy", "cute" -> Apply the requirement directly.
+- "serious", "literary", "deep" -> Apply the requirement directly.
+- "emotional", "passionate" -> Use `[user_agent]/skills/emotional-interiority/SKILL.md`.
+- "authentic", "human-like" -> Apply the requirement directly.

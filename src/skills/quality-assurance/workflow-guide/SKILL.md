@@ -34,13 +34,13 @@ Check which files already exist:
 - `stories/[name]/creative-plan.md` or `stories/[name]/creative-plan/` exists -> Step 4 complete
 - `stories/[name]/tasks.md` or `stories/[name]/tasks/` exists -> Step 5 complete
 - `stories/[name]/content/` has chapters at any recursive depth -> Step 6 in progress
-- chapters need revision -> Step 7 (`/editor`)
-- chapters are edited or ready for broad QA -> Step 8 (`/reviewer`)
+- chapters need revision -> Step 7 (`/novel-editor`)
+- chapters are edited or ready for broad QA -> Step 8 (`/novel-reviewer`)
 
 Resume from the first incomplete step.
 
 ### Writing Additional Chapters
-If the project is set up and you're writing more chapters, go to Step 6 (`/writer`). After a chapter is drafted, use Step 7 (`/editor`) for chapter-level fixes, then Step 8 (`/reviewer`) for broad QA and approval.
+If the project is set up and you're writing more chapters, go to Step 6 (`/novel-writer`). After a chapter is drafted, use Step 7 (`/novel-editor`) for chapter-level fixes, then Step 8 (`/novel-reviewer`) for broad QA and approval.
 
 ## Key Principles
 
@@ -48,8 +48,8 @@ If the project is set up and you're writing more chapters, go to Step 6 (`/write
 2. **Lean specifications prevent scope creep** — keep core purpose in the spec and detailed canon in `knowledge/`
 3. **Avoid god files** — when `specification.md`, `creative-plan.md`, or `tasks.md` grows past about 500 lines, use a folder with `_main.md` plus focused shards
 3. **The pre-write checklist is mandatory** — it solves AI context degradation after 30+ chapters
-4. **Editor handles chapter fixes** — use `/editor` for one chapter, line-specific suggestions, and approved edits
-5. **Reviewer handles broad QA** — run `/reviewer` for project health, cross-chapter continuity, tracking accuracy, and final readiness
+4. **Editor handles chapter fixes** — use `/novel-editor` for one chapter, line-specific suggestions, and approved edits
+5. **Reviewer handles broad QA** — run `/novel-reviewer` for project health, cross-chapter continuity, tracking accuracy, and final readiness
 6. **Track everything** — use the tracking templates to maintain state across sessions
 
 ## Related Skills
