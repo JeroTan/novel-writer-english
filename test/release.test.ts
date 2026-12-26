@@ -16,14 +16,14 @@ test('the package, both lockfile versions and the newest changelog release agree
   assert.equal(release[1], version, 'Newest release in CHANGELOG.md');
 });
 
-test('the README maps every 1.6.0 command and skill to a current skill, guide or retirement', () => {
+test('the version history maps every 1.6.0 command and skill to a current skill, guide or retirement', () => {
   // Claude Code installed both kinds as skills, including the full genre-knowledge-* names.
   const previous = Object.keys(hashes)
     .filter(file => file.startsWith('.claude/skills/') && file.endsWith('/SKILL.md'))
     .map(file => file.split('/')[2]);
-  const readme = fs.readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
-  const tables = readme.split('## Command names')[1]?.split(/^## /m)[0];
-  assert.ok(tables, 'Missing README name tables');
+  const history = fs.readFileSync(new URL('../../version_history.md', import.meta.url), 'utf8');
+  const tables = history.split('### Names from 1.6.0')[1]?.split(/^#{2,3} /m)[0];
+  assert.ok(tables, 'Missing name tables in version_history.md');
   const rows = tables.matchAll(/^\| `([\w-]+)` \| (?:`([^`]+)`|Retired\b[^|]*) *\|/gm);
   const names = Array.from(rows, ([, oldName, target]) => {
     if (['novel-checklist', 'novel-track-init', 'pre-write-checklist', 'requirement-detector'].includes(oldName)) {

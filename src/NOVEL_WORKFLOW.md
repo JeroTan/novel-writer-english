@@ -28,4 +28,4 @@ Keep rough drafts in `draft/` at the project root. Each book has its own folder 
 
 ## Get help
 
-Ask `novel-guide-me` “Where did I leave off?” or “Who had the key at the end of chapter 3?” It can read your files with or without Story Lookup. For a 1.x novel, use `novel-update-alignment` to preview the conversion. See the [README](https://github.com/JeroTan/novel-writer-english#update-an-existing-project) for update and backup instructions.
+Ask `novel-guide-me` “Where did I leave off?” or “Who had the key at the end of chapter 3?” It can read your files with or without Story Lookup. For a novel made with an older version, use `novel-update-alignment` to preview the conversion. See the [README](https://github.com/JeroTan/novel-writer-english#update) for update and backup instructions.

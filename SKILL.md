@@ -29,7 +29,7 @@ Suggest one step that fits and continue if the author agrees. For existing writi
 - **Work on a draft.** Use `novel-drafter` for rough material, `novel-scene-maker` for one scene or `novel-authentic-voice` for a passage or character’s voice.
 - **Make pictures.** Use `novel-cover-art` for a cover and `novel-sheets` for visual references. Plan comic pages with `novel-comics-plan`, draw them with `novel-comics-generate` and change a page or sheet with `novel-comics-revise`.
 - **Prepare for publication.** Use `novel-meta` for the listing and `novel-uploader-guidelines` to check the files and prepare an export.
-- **Update older files.** Follow the [update guide](README.md#update-an-existing-project), then use `novel-update-alignment` to preview changes for one novel.
+- **Update older files.** Follow the [update steps](README.md#update), then use `novel-update-alignment` to preview changes for one novel.
 
 ## Find the files
 
