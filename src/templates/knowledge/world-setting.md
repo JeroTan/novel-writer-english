@@ -1,28 +1,38 @@
 # World Setting Document
 
 ## Core Concept
-[One paragraph summarizing the world]
+
+[What shapes everyday life here? Show how it affects an ordinary decision.]
 
 ## Geography & Maps
-- **Region 1**: [Description]
-- **Region 2**: [Description]
-- **Key Landmarks**: [List important places]
+
+- **Region 1**: [Terrain, climate and what makes travel easy or difficult]
+- **Region 2**: [What separates the regions and how long it takes to cross between them]
+- **Key Landmarks**: [Names from locations.md and where they sit in relation to each other]
 
 ## Magic / Technology System
-- **Rules & Limitations**: [What it CANNOT do]
-- **Costs**: [What it costs to use it]
-- **Prevalence**: [How common is it?]
+
+- **Rules & Limitations**: [How it works and what it cannot do]
+- **Costs**: [What it consumes, who pays and what happens if it fails]
+- **Prevalence**: [Who has access and how that affects daily life]
 
 ## Society & Culture
-- **Government**: [Structure]
-- **Economy/Currency**: [How trade works]
-- **Social Classes**: [Hierarchy]
-- **Religion/Beliefs**: [Dominant faiths]
+
+- **Government**: [Who makes the rules and who enforces them]
+- **Economy/Currency**: [How people earn a living and what buys a day's food]
+- **Social Classes**: [What determines status and how people can gain or lose it]
+- **Religion/Beliefs**: [Beliefs, rituals and customs that shape behavior]
 
 ## History
-- **Recent Events**: [Last 10-50 years]
-- **Ancient Lore**: [Myths, legends, true history]
+
+- **Recent Events**: [What people remember and how it still affects them]
+- **Ancient Lore**: [Which parts of the past survive as stories and what really happened]
 
 ## Factions & Organizations
-- **Faction 1**: [Goals, Leader, Reputation]
-- **Faction 2**: [Goals, Leader, Reputation]
+
+### [Faction Name]
+
+- **Type**: [Guild, government, cult, company or other group]
+- **Purpose**: [What the faction wants and how it pursues it]
+- **Key Members**: [Leader and other influential members]
+- **Reputation**: [Who trusts or fears the faction and why]
