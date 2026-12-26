@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkDestination, replaceFile } from './write-file.js';
 import { installMcpConfig, prepareMcpConfig, resetMcpCache } from './mcp-config.js';
-import { oldFiles, checkCleanup, checkLinks, moveOldFiles } from './cleanup.js';
+import { oldFiles, checkCleanup, checkLinks, moveOldFiles, fileFrom160 } from './cleanup.js';
 import { packageVersion } from './package.js';
 import { installationPlan } from './plan.js';
 import { TOOLS, type Tool, type ToolKey } from './tools.js';
@@ -22,9 +22,9 @@ interface InstallOptions {
   policy?: ConflictChoice;
   onDiscovery(files: { unknown: string[]; otherTools: string[] }): void;
   chooseCleanup(files: Iterable<string>, backup: string): boolean | Promise<boolean>;
-  onCleanup(count: number, backup: string): void;
+  onCleanup(count: number, backup: string, copies: number): void;
   onRename(): void;
-  askConflict(filePath: string): Promise<ConflictChoice>;
+  askConflict(filePath: string, retired?: boolean): Promise<ConflictChoice>;
   onStart(tool: Tool): void;
   onComplete(report: InstallationReport): void;
 }
@@ -44,12 +44,12 @@ function checkStoryFolders() {
   return found ? stories : undefined;
 }
 
-function guideMatches(filePath: string, content: string, existing?: fs.Stats) {
+function contentMatches(filePath: string, content: string, existing?: fs.Stats) {
   if (!existing?.isFile()) return false;
   try {
-    return fs.readFileSync(filePath, 'utf8') === content;
+    return fs.readFileSync(filePath).equals(Buffer.from(content));
   } catch {
-    // A skipped guide may be unreadable. Do not recommend an unverified copy.
+    // Warn about a skipped file if its contents cannot be verified.
     return false;
   }
 }
@@ -61,31 +61,59 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
   const stories = checkStoryFolders();
   const version = packageVersion();
   const plan = installationPlan(selectedTools, version);
-  const { recognised, unknown, otherTools } = oldFiles(selectedTools);
+  const destinations = plan.flatMap(step => step.files.map(file => file.filePath));
+  const { recognised, edited, unknown, otherTools } = oldFiles(selectedTools, new Set(destinations));
   onDiscovery({ unknown, otherTools });
   const backup = path.join('.novel-writer-backup', new Date().toISOString().replaceAll(':', '-'));
-  const move = recognised.size && await chooseCleanup(recognised.keys(), backup);
+  const candidates = [...recognised.keys(), ...edited.keys()];
+  const move = candidates.length && await chooseCleanup(candidates, backup);
 
   // Resolve every conflict before any changes, including moves and cache resets.
-  let kept = 0;
+  const skippedFiles: string[] = [];
+  if (move) {
+    // Consent to move old files never grants consent to overwrite current files.
+    let cleanupPolicy = options.policy;
+    for (const [file, hash] of edited) {
+      const action = cleanupPolicy ?? await askConflict(file, true);
+      if (action === 'skip-all' || action === 'overwrite-all') cleanupPolicy = action;
+      if (action === 'skip' || action === 'skip-all') skippedFiles.push(file);
+      else recognised.set(file, hash);
+    }
+  } else {
+    recognised.clear();
+    skippedFiles.push(...edited.keys());
+  }
+  let kept = skippedFiles.length;
+  const upgrades = new Map<string, string | undefined>();
   for (const { files } of plan) {
     for (const file of files) {
       if (!checkDestination(root, file.filePath, false)) continue;
-      const action = policy ?? await askConflict(file.filePath);
+      const previous = fileFrom160(file.filePath);
+      const action = previous?.original ? 'overwrite' : policy ?? await askConflict(file.filePath);
       if (action === 'skip-all' || action === 'overwrite-all') policy = action;
       file.skip = action === 'skip' || action === 'skip-all';
       if (file.skip) kept++;
+      else if (previous) upgrades.set(file.filePath, previous.current);
     }
   }
 
   // An Author may have changed files or settings while a prompt was open.
   let outdatedGuide = false;
-  const destinations = [];
+  const copies: string[] = [];
   for (const { toolKey, files } of plan) {
     for (const { filePath, skip, content } of files) {
-      destinations.push(filePath);
       const existing = checkDestination(root, filePath, !skip);
-      if (!toolKey && skip) outdatedGuide = !guideMatches(filePath, content, existing);
+      if (upgrades.has(filePath)) {
+        const previous = fileFrom160(filePath);
+        if (!previous || previous.current !== upgrades.get(filePath)) {
+          throw new Error(`${filePath} changed during installation. Run the Installer again.`);
+        }
+        if (!previous.original && !contentMatches(filePath, content, existing)) copies.push(filePath);
+      }
+      if (skip && !contentMatches(filePath, content, existing)) {
+        if (toolKey) skippedFiles.push(filePath);
+        else outdatedGuide = true;
+      }
       if (existing && skip === undefined) {
         throw new Error(`${filePath} appeared during installation. Run the Installer again.`);
       }
@@ -100,7 +128,7 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
   destinations.push('AGENTS.md', 'CLAUDE.md');
   const missing = instructions.filter(([file]) => !fs.lstatSync(file, { throwIfNoEntry: false }));
   for (const [file] of missing) checkDestination(root, file);
-  const cleanup = move && checkCleanup(recognised, backup, destinations);
+  const cleanup = (recognised.size || copies.length) && checkCleanup(recognised, backup, destinations, copies);
   const current = checkStoryFolders();
   if (stories?.ino !== current?.ino || stories?.dev !== current?.dev) {
     throw new Error('The stories/ folder changed during installation. Check the folder and run the Installer again.');
@@ -109,7 +137,7 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
   if (lookup) resetMcpCache(root);
   if (cleanup) {
     moveOldFiles(cleanup);
-    onCleanup(recognised.size, backup);
+    onCleanup(recognised.size, backup, copies.length);
   }
 
   if (stories) {
@@ -136,5 +164,5 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
     const settings = lookup && toolKey ? path.relative(root, installMcpConfig(toolKey, root, version)) : undefined;
     onComplete({ tool, skillCount, copied, skipped: files.length - copied, settings });
   }
-  return { kept, outdatedGuide };
+  return { kept, outdatedGuide, skippedFiles };
 }

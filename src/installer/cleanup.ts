@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
@@ -5,6 +6,7 @@ import { parse as parseToml } from 'smol-toml';
 import { SRC_DIR } from './package.js';
 import { requireWritable } from './write-file.js';
 import { TOOLS, type ToolKey } from './tools.js';
+import { hashes } from './hashes-1.6.0.js';
 
 // From the 1.x installers at 10a919f through 6d836f2. Codex added a
 // description prefix starting at d348fef. Never infer old names from current files.
@@ -15,7 +17,9 @@ const legacy: LegacyDescriptions = JSON.parse(
 
 type LegacyTool = Exclude<ToolKey, 'antigravity'>;
 type Listings = Map<string, Set<string>>;
-type RecognisedFiles = Map<string, string[]>;
+type Signature = string[] | string;
+type RecognisedFiles = Map<string, string>;
+const shipped = new Map(Object.entries(hashes).map(([file, hash]) => [path.normalize(file), hash]));
 
 const oldCommand: Record<LegacyTool, (name: string) => string> = {
   claude: name => `commands/${name}.md`,
@@ -39,12 +43,13 @@ function isOldFile(file: string, listings: Listings) {
   }
 }
 
-function candidates(key: LegacyTool) {
+function candidates(key: LegacyTool, destinations: Set<string>): [string, Signature][] {
   const commands = key === 'codex' ? legacy.codex : legacy.commands;
   const dir = TOOLS[key].dir;
   return [
     ...Object.entries(commands).map(([name, descriptions]): [string, string[]] => [path.join(dir, oldCommand[key](name)), descriptions]),
     ...Object.entries(legacy.skills).map(([name, descriptions]): [string, string[]] => [path.join(dir, 'skills', name, 'SKILL.md'), descriptions]),
+    ...[...shipped].filter(([file]) => file.startsWith(dir + path.sep) && !destinations.has(file)),
   ];
 }
 
@@ -74,37 +79,58 @@ function readDescription(file: string) {
   }
 }
 
+function digest(file: string) {
+  try {
+    return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  } catch {
+    return undefined;
+  }
+}
+
 function matchesDescription(file: string, descriptions: string[]) {
   const description = readDescription(file);
   return typeof description === 'string' && descriptions.includes(description);
 }
 
-export function oldFiles(selectedTools: ToolKey[]) {
+export function fileFrom160(file: string) {
+  const hash = shipped.get(file);
+  if (!hash || !isOldFile(file, new Map())) return;
+  const current = digest(file);
+  return { current, original: current === hash };
+}
+
+export function oldFiles(selectedTools: ToolKey[], destinations: Set<string>) {
   const listings: Listings = new Map();
   const recognised: RecognisedFiles = new Map();
+  const edited = new Map<string, string>();
   const unknown = [];
   const otherTools = [];
   const selectedDirs = new Set(selectedTools.map(key => TOOLS[key].dir));
   for (const key of Object.keys(oldCommand) as LegacyTool[]) {
     const selected = selectedDirs.has(TOOLS[key].dir);
-    for (const [file, descriptions] of candidates(key)) {
+    for (const [file, signature] of candidates(key, destinations)) {
       try {
         if (!isOldFile(file, listings)) continue;
       } catch (error) {
         if (!selected) break;
         throw new Error(`Cannot read older files in ${TOOLS[key].dir}. Check folder permissions. ${error instanceof Error ? error.message : String(error)}`);
       }
-      if (!matchesDescription(file, descriptions)) {
+      // Older layouts need a known description. For 1.6.0, a different digest
+      // at a retired path needs its own decision. Recheck both before moving.
+      const hash = typeof signature === 'string' || matchesDescription(file, signature) ? digest(file) : undefined;
+      if (!hash) {
         if (selected) unknown.push(file);
+      } else if (typeof signature === 'string' && hash !== signature) {
+        if (selected) edited.set(file, hash);
       } else if (selected) {
-        recognised.set(file, descriptions);
+        recognised.set(file, hash);
       } else {
         otherTools.push(TOOLS[key].name);
         break;
       }
     }
   }
-  return { recognised, unknown, otherTools };
+  return { recognised, edited, unknown, otherTools };
 }
 
 // Check each existing link, including those above missing files and skipped destinations.
@@ -127,7 +153,7 @@ export function checkLinks(destinations: string[], folders: Set<string>, action:
   }
 }
 
-export function checkCleanup(files: RecognisedFiles, backup: string, destinations: string[]) {
+export function checkCleanup(files: RecognisedFiles, backup: string, destinations: string[], copies: string[]) {
   const base = path.dirname(backup);
   const existing = fs.lstatSync(base, { throwIfNoEntry: false });
   if (existing && !existing.isDirectory()) throw new Error(`Expected a backup folder without links at ${base}.`);
@@ -136,26 +162,34 @@ export function checkCleanup(files: RecognisedFiles, backup: string, destination
   const folders = new Set<string>();
   const listings: Listings = new Map();
   const device = (existing ?? fs.statSync('.')).dev;
-  for (const [file, descriptions] of files) {
-    if (!isOldFile(file, listings) || !matchesDescription(file, descriptions)) {
+  for (const [file, hash] of files) {
+    if (!isOldFile(file, listings) || digest(file) !== hash) {
       throw new Error(`Old file changed during installation: ${file}. Run the Installer again.`);
     }
     requireWritable(path.dirname(file), true);
     if (fs.lstatSync(file).dev !== device) throw new Error(`Cannot move ${file} across filesystems.`);
     const folder = path.dirname(file);
     folders.add(folder);
-    if (path.basename(file) === 'SKILL.md') folders.add(path.dirname(folder));
+    if (path.basename(file) === 'SKILL.md' && path.basename(path.dirname(folder)) !== 'skills') {
+      folders.add(path.dirname(folder));
+    }
   }
   checkLinks(destinations, folders);
-  return { files: [...files.keys()], folders, backup };
+  return { files: [...files.keys()], folders, backup, copies };
 }
 
-export function moveOldFiles({ files, folders, backup }: ReturnType<typeof checkCleanup>) {
+export function moveOldFiles({ files, folders, backup, copies }: ReturnType<typeof checkCleanup>) {
   fs.mkdirSync(path.dirname(backup), { recursive: true });
   // Reserve a fresh directory exclusively, even if two installs start together.
   fs.mkdirSync(backup);
   const moved = [];
   try {
+    // Keep replacements in place until the new files are ready for atomic rename.
+    for (const file of copies) {
+      const destination = path.join(backup, file);
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.copyFileSync(file, destination, fs.constants.COPYFILE_EXCL);
+    }
     for (const file of files) {
       const destination = path.join(backup, file);
       fs.mkdirSync(path.dirname(destination), { recursive: true });

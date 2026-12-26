@@ -28,14 +28,16 @@ function header(msg: string) {
   console.log(chalk.cyan('─'.repeat(msg.length)));
 }
 
-function askConflict(filePath: string) {
+function askConflict(filePath: string, retired = false) {
   return select<ConflictChoice>({
-    message: `Conflict: ${filePath} already exists. What should I do?`,
+    message: retired
+      ? `Conflict: ${filePath} differs from the old installation. What should I do?`
+      : `Conflict: ${filePath} already exists. What should I do?`,
     choices: [
-      { name: 'Overwrite', value: 'overwrite' },
+      { name: retired ? 'Move to backup' : 'Overwrite', value: 'overwrite' },
       { name: 'Skip', value: 'skip' },
-      { name: 'Overwrite all remaining', value: 'overwrite-all' },
-      { name: 'Skip all remaining', value: 'skip-all' },
+      { name: retired ? 'Move all remaining old files to backup' : 'Overwrite all remaining', value: 'overwrite-all' },
+      { name: retired ? 'Skip all remaining old files' : 'Skip all remaining', value: 'skip-all' },
     ],
   });
 }
@@ -115,7 +117,7 @@ async function main() {
   header('📦 Installing workflow...');
 
   const invocation = (name: string) => selectedTools.includes('codex') ? `/${name} ($${name} in Codex CLI)` : `/${name}`;
-  const { kept, outdatedGuide } = await install(selectedTools, {
+  const { kept, outdatedGuide, skippedFiles } = await install(selectedTools, {
     lookup, policy, askConflict, onComplete: reportInstallation,
     onDiscovery({ unknown, otherTools }) {
       for (const name of otherTools) {
@@ -126,16 +128,19 @@ async function main() {
         for (const file of unknown) log(`  ${file}`);
       }
     },
-    chooseCleanup(files, backup) {
+    async chooseCleanup(files, backup) {
       log('Found files from an older installation:');
       for (const file of files) log(`  ${file}`);
       log(`Cleanup moves these files, including any edits, to ${backup}/ with their paths intact. It does not delete them.`);
       if (cleanup === 'yes') return true;
-      if (!cleanup && interactive) return confirm({ message: 'Move these files to the backup?', default: false });
-      log('Leaving the listed files in place.');
+      if (!cleanup && interactive && await confirm({ message: 'Move these files to the backup?', default: true })) return true;
+      warn('Leaving the listed files in place. Any old commands remain available. Run the Installer again with NOVEL_WRITER_CLEANUP=yes to move them.');
       return false;
     },
-    onCleanup: (count, backup) => success(`Moved ${count} file${count === 1 ? '' : 's'} to ${backup}/`),
+    onCleanup(count, backup, copies) {
+      if (count) success(`Moved ${count} file${count === 1 ? '' : 's'} to ${backup}/`);
+      if (copies) success(`Saved ${copies} edited file${copies === 1 ? '' : 's'} in ${backup}/ before replacement.`);
+    },
     onRename: () => success(`Renamed stories/ to novels/. Run ${invocation('novel-update-alignment')} for each novel to update its files.`),
     onStart: tool => header(`Installing for ${tool.name}...`),
   });
@@ -152,6 +157,10 @@ async function main() {
   }
   log('');
   if (!lookup) log('Story Lookup was not added.');
+  if (skippedFiles.length) {
+    warn('These skipped files may not match 2.0. Review them before using the new workflow.');
+    for (const file of skippedFiles) log(`  ${file}`);
+  }
   if (outdatedGuide) {
     warn('Kept your existing NOVEL_WORKFLOW.md. It may list old command names.');
     log('For the current guide, run the Installer again and choose Overwrite for NOVEL_WORKFLOW.md.');

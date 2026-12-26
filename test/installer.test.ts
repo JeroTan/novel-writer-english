@@ -8,6 +8,7 @@ import test, { type TestContext } from 'node:test';
 import { z } from 'zod';
 import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
+import { brotliDecompressSync } from 'node:zlib';
 import matter from 'gray-matter';
 import { parse as parseToml } from 'smol-toml';
 
@@ -1040,6 +1041,46 @@ const authorFiles = [
 const backupDir = '.novel-writer-backup';
 const allTools = Object.keys(settings).join(',');
 
+// Complete five-tool install from v1.6.0, captured by test/generate-upgrade.mjs.
+const shipped: Record<string, string> = JSON.parse(brotliDecompressSync(
+  fs.readFileSync(new URL('../../test/fixtures/install-1.6.0.json.br', import.meta.url))
+).toString());
+
+function install160(t: TestContext) {
+  const root = makeProject(t);
+  for (const [file, bytes] of Object.entries(shipped)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), bytes);
+  }
+  return root;
+}
+
+function projectFiles(root: string) {
+  return fs.readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter(file => !file.startsWith(backupDir) && fs.statSync(path.join(root, file)).isFile()).sort();
+}
+
+test('upgrading all five tools from 1.6.0 with Skip leaves a clean install and backs up every retired file', t => {
+  const root = install160(t);
+  const clean = makeProject(t);
+  install(clean, allTools, undefined, 'no');
+  const output = install(root, allTools, 'skip', 'no', 'yes');
+  assert.match(output, /Kept 0 existing files/);
+  const current = projectFiles(clean);
+  assert.deepEqual(projectFiles(root), current);
+  for (const file of current) {
+    assert.deepEqual(fs.readFileSync(path.join(root, file)), fs.readFileSync(path.join(clean, file)), file);
+  }
+  const stamps = fs.readdirSync(path.join(root, backupDir));
+  assert.equal(stamps.length, 1);
+  const saved = path.join(root, backupDir, stamps[0]);
+  const retired = Object.keys(shipped).filter(file => !current.includes(path.normalize(file)));
+  assert.deepEqual(projectFiles(saved), retired.map(file => path.normalize(file)).sort());
+  for (const file of retired) {
+    assert.equal(fs.readFileSync(path.join(saved, file), 'utf8'), shipped[file], file);
+  }
+});
+
 test('unattended cleanup lists only shipped paths and leaves them in place by default', t => {
   const root = makeProject(t);
   seedUpgrade(root, [...oldFiles, ...authorFiles]);
@@ -1086,8 +1127,8 @@ test('cleanup moves edited files once, keeps extra files and removes only empty 
   assert.deepEqual(fs.readdirSync(path.join(root, backupDir)), backups);
 });
 
-test('cleanup asks once for all listed paths and Enter keeps them', interactive, async t => {
-  for (const [answer, move] of [['\r', false], ['y\r', true]] as const) {
+test('cleanup asks once for all listed paths and Enter moves them', interactive, async t => {
+  for (const [answer, move] of [['\r', true], ['n\r', false]] as const) {
     const root = makeProject(t);
     seedUpgrade(root, oldFiles);
     const output = await answerPrompts(root, allTools, [['Move these files to the backup?', answer]]);
@@ -1096,6 +1137,102 @@ test('cleanup asks once for all listed paths and Enter keeps them', interactive,
       assert.equal(fs.existsSync(path.join(root, file)), !move);
     }
     assert.equal(fs.existsSync(path.join(root, backupDir)), move);
+  }
+});
+
+test('an untouched 1.6.0 install needs only the cleanup confirmation', interactive, async t => {
+  const root = install160(t);
+  const output = await answerPrompts(root, allTools, [['Move these files to the backup?', '\r']]);
+  assert.doesNotMatch(output, /Conflict:/);
+  assert.match(output, /Moved 249 files/);
+  assert.ok(!fs.existsSync(path.join(root, '.agents/skills/novel-writer/agents/openai.yaml')));
+});
+
+test('Skip all lists edited 1.6.0 skills and commands but still replaces untouched files', interactive, async t => {
+  const root = install160(t);
+  const edited = ['.claude/skills/novel-editor/SKILL.md', '.agents/skills/novel-writer/SKILL.md',
+    '.opencode/commands/novel-meta.md', '.gemini/commands/novel-guide-me.toml'];
+  const template = '.claude/templates/knowledge/locations.md';
+  for (const file of [...edited, template]) fs.appendFileSync(path.join(root, file), '\r\nMy note');
+  const output = await answerPrompts(root, allTools, [
+    ['Move these files to the backup?', '\r'],
+    ['Conflict: ' + edited[0], '\x1b[A\r'],
+  ]);
+  const summary = output.slice(output.indexOf('Installation complete'));
+  assert.match(summary, /may not match 2\.0/);
+  for (const file of edited) assert.ok(summary.includes(file), file);
+  for (const file of [...edited, template]) {
+    assert.equal(fs.readFileSync(path.join(root, file), 'utf8'), shipped[file] + '\r\nMy note');
+  }
+  const writer = '.claude/skills/novel-writer/SKILL.md';
+  assert.ok(!summary.includes(writer));
+  assert.notEqual(fs.readFileSync(path.join(root, writer), 'utf8'), shipped[writer]);
+});
+
+test('an edit to an untouched 1.6.0 file during a later prompt stops the upgrade before cleanup', interactive, async t => {
+  const root = install160(t);
+  const writer = '.claude/skills/novel-writer/SKILL.md';
+  customise(root, ['NOVEL_WORKFLOW.md']);
+  const output = await answerPrompts(root, 'claude', [
+    ['Move these files to the backup?', '\r'],
+    ['Conflict: NOVEL_WORKFLOW.md', '\r', () => customise(root, [writer])],
+  ], 1);
+  assert.match(output, /changed during installation/);
+  assert.ok(!fs.existsSync(path.join(root, backupDir)));
+  assert.equal(fs.readFileSync(path.join(root, writer), 'utf8'), 'My changes');
+});
+
+test('edited retired 1.6.0 files need a decision before moving, even with cleanup enabled', interactive, async t => {
+  const root = install160(t);
+  const retired = '.claude/skills/novel-planner/SKILL.md';
+  const keep = '.claude/templates/memory/constitution.md';
+  for (const file of [retired, keep]) fs.appendFileSync(path.join(root, file), '\r\nMy note');
+  const output = await answerPrompts(root, 'claude', [
+    ['Move these files to the backup?', '\r'],
+    ['Conflict: ' + retired, '\r'],
+    ['Conflict: ' + keep, '\x1b[B\r'],
+  ]);
+  const [stamp] = fs.readdirSync(path.join(root, backupDir));
+  assert.equal(fs.readFileSync(path.join(root, backupDir, stamp, retired), 'utf8'), shipped[retired] + '\r\nMy note');
+  assert.ok(!fs.existsSync(path.join(root, retired)));
+  assert.equal(fs.readFileSync(path.join(root, keep), 'utf8'), shipped[keep] + '\r\nMy note');
+  assert.ok(output.slice(output.indexOf('Installation complete')).includes(keep));
+});
+
+test('unattended Skip protects 1.6.0 edits and Overwrite saves them beside retired files', t => {
+  const root = install160(t);
+  const edits = ['.agents/skills/novel-writer/SKILL.md', '.agents/skills/novel-planner/SKILL.md',
+    '.agents/templates/knowledge/glossary.md', '.agents/skills/novel-writer/agents/openai.yaml', 'NOVEL_WORKFLOW.md'];
+  const original = Buffer.from([0xff, 0, 13, 10]);
+  for (const file of edits) fs.writeFileSync(path.join(root, file), original);
+  const output = install(root, 'codex', undefined, 'no', 'yes');
+  assert.match(output, /may not match 2\.0/);
+  for (const file of edits) {
+    assert.deepEqual(fs.readFileSync(path.join(root, file)), original);
+    assert.ok(output.includes(path.normalize(file)), file);
+  }
+  const [first] = fs.readdirSync(path.join(root, backupDir));
+  install(root, 'codex', 'overwrite', 'no', 'yes');
+  const second = fs.readdirSync(path.join(root, backupDir)).find(stamp => stamp !== first);
+  assert.ok(second);
+  for (const file of edits) {
+    assert.deepEqual(fs.readFileSync(path.join(root, backupDir, second, file)), original, file);
+  }
+});
+
+test('unattended 1.6.0 upgrades warn when old commands remain and only update selected tools', t => {
+  const root = install160(t);
+  const output = install(root, 'antigravity', undefined, 'no');
+  assert.match(output, /old commands remain/i);
+  assert.ok(!fs.existsSync(path.join(root, backupDir)));
+  const old = '.agents/skills/novel-planner/SKILL.md';
+  assert.equal(fs.readFileSync(path.join(root, old), 'utf8'), shipped[old]);
+  install(root, 'antigravity', undefined, 'no', 'yes');
+  assert.ok(!fs.existsSync(path.join(root, old)));
+  assert.ok(!fs.existsSync(path.join(root, '.agents/skills/novel-writer/agents/openai.yaml')));
+  for (const [file, bytes] of Object.entries(shipped)) {
+    if (!file.startsWith('.') || file.startsWith('.agents/')) continue;
+    assert.equal(fs.readFileSync(path.join(root, file), 'utf8'), bytes, file);
   }
 });
 
