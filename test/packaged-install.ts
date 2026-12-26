@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { parse as parseToml } from 'smol-toml';
 
 test('the packed Installer and Story Lookup work with production dependencies alone', async t => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'novel writer-'));
@@ -68,14 +69,42 @@ test('the packed Installer and Story Lookup work with production dependencies al
     assert.ok(fs.existsSync(path.join(cwd, file)), `Installer did not create ${file}`);
   }
 
-  fs.mkdirSync(path.join(cwd, 'novels', 'The Clockmaker'), { recursive: true });
+  const read = (file: string) => fs.readFileSync(path.join(cwd, file), 'utf8');
+  const version = JSON.parse(read('node_modules/novel-writer-english/package.json')).version;
+  const pin = `novel-writer-english@${version}`;
+  const launch: { command: string; args: string[] } = JSON.parse(read('.mcp.json')).mcpServers['novel-writer'];
+  assert.equal(launch.command, windows ? 'cmd' : 'npx');
+  assert.ok(launch.args.includes(pin));
+  const flag = launch.args.indexOf('--project-root-base64');
+  assert.ok(flag > 0);
+  assert.equal(Buffer.from(launch.args[flag + 1], 'base64url').toString(), fs.realpathSync.native(cwd));
+  const codex = parseToml(read('.codex/config.toml')).mcp_servers as Record<string, typeof launch>;
+  for (const server of [codex['novel-writer'], ...['.agents/mcp_config.json', '.gemini/settings.json']
+    .map(file => JSON.parse(read(file)).mcpServers['novel-writer'])]) {
+    assert.deepEqual([server.command, ...server.args], [launch.command, ...launch.args]);
+  }
+  assert.deepEqual(JSON.parse(read('opencode.json')).mcp['novel-writer'].command, [launch.command, ...launch.args]);
+
+  const folder = path.join(cwd, 'novels', 'The Clockmaker', 'knowledge', 'journal');
+  fs.mkdirSync(folder, { recursive: true });
+  const event = { timestamp: '2026-12-01T00:00:00Z', chapter: 3, description: 'Repairs the clock.' };
+  fs.writeFileSync(path.join(folder, 'character-journal.json'), JSON.stringify({ Mara: { events: [event] } }));
   const client = new Client({ name: 'packaged-install', version: '1.0.0' });
   try {
-    await client.connect(new StdioClientTransport({ command, args: [...args, 'mcp'], cwd }));
+    // Keep the installed invocation intact except for the unpublished registry pin.
+    await client.connect(new StdioClientTransport({
+      command: launch.command, args: launch.args.map(arg => arg === pin ? 'file:./node_modules/novel-writer-english' : arg), cwd,
+    }));
     const result = await client.callTool({ name: 'list_novels', arguments: {} });
     assert.deepEqual(result.structuredContent, {
       ok: true, project: 'Author Project', novelsRoot: 'novels/', count: 1, novels: ['The Clockmaker'],
     });
+    const journal = await client.callTool({ name: 'search_journal', arguments: { chapter: 3, kind: 'character' } });
+    assert.equal(journal.isError, undefined, JSON.stringify(journal.content));
+    assert.deepEqual((journal.structuredContent as { events?: unknown })?.events, [{
+      kind: 'character', name: 'Mara', ...event,
+      source: { index: 0, path: 'novels/The Clockmaker/knowledge/journal/character-journal.json' },
+    }]);
   } finally {
     await client.close();
   }

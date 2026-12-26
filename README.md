@@ -86,7 +86,7 @@ Use `novel-meta` to prepare a listing. Use `novel-uploader-guidelines` to check 
 
 ## Update an existing project
 
-**Updating from 1.x takes two steps.** Run the Installer once in the project folder, then convert each novel in your AI Tool. Save your work first. Keep a separate copy of custom files, especially ones outside the 1.6.0 installation.
+**Updating from 1.x takes two steps.** Run the Installer once in the project folder, then convert each novel in your AI Tool. Save your work first.
 
 ### 1. Update the tools
 
@@ -96,12 +96,12 @@ Run this in the folder containing `stories/` or `novels/`.
 npx novel-writer-english@latest
 ```
 
-Select every AI Tool you want to update. Choose Yes for Story Lookup to refresh its settings. No leaves existing settings and the cache alone.
+Select every AI Tool you want to update. Choose Yes for Story Lookup to refresh its settings. No leaves existing settings and the cache alone, and the Installer tells you if they still point to an older version.
 
-- **Novel folders.** If `stories/` contains a novel, the Installer renames the whole folder to `novels/`. If `novels/` already exists too, it stops before changing anything. Move one folder aside without merging or replacing files, then run the Installer again.
+- **Novel folders.** If `stories/` contains a novel, the Installer renames the whole folder to `novels/`. If `novels/` already exists too, it stops before changing anything. Move one folder aside without merging or replacing files, then run the Installer again. If `stories/` is a link or only contains links, rename it yourself.
 - **Tidy up.** Review the list of retired files. Press **Enter** for Yes to move them to `.novel-writer-backup/<timestamp>/` with their paths intact. No leaves old names available. For edited 1.6.0 files on that list, choose **Move to backup** or **Skip**. This choice is separate from replacing files.
-- **Files still in use.** The Installer replaces unchanged 1.6.0 workflow files without asking. For an edited 1.6.0 file, choose **Skip** to keep it or **Overwrite** to back it up before replacement. This backup works even if you declined the tidy-up. Other existing files can also prompt for replacement. Review them before choosing **Overwrite all remaining**.
-- **Project instructions.** The Installer creates an empty `AGENTS.md` if missing. If you select Claude Code, it also creates `CLAUDE.md` containing only `@AGENTS.md` if missing. It leaves both existing files alone.
+- **Files still in use.** The Installer replaces workflow files you never edited without asking. For a file you changed, choose **Skip** to keep it or **Overwrite** to back it up and replace it. This backup works even if you declined the tidy-up.
+- **Project instructions.** The Installer creates an empty `AGENTS.md` if missing. If you select Claude Code, it also creates `CLAUDE.md` containing only `@AGENTS.md` if missing. It leaves existing files and links alone.
 
 Review any skipped files listed at the end. They may still refer to old names. Restart your AI Tool.
 
@@ -238,7 +238,7 @@ Set these environment variables before running `npx --yes novel-writer-english@l
 | `NOVEL_WRITER_CONFLICTS` | `skip` or `overwrite` for conflicts, including edited 1.6.0 files selected for cleanup | `skip` |
 | `NOVEL_WRITER_CLEANUP` | `yes` to move listed files from older installs to `.novel-writer-backup/<timestamp>/` or `no` to keep them in place | `no` |
 
-Unchanged 1.6.0 files with replacements update even with `skip`. To move edited retired files too, set cleanup to `yes` and conflicts to `overwrite`. This also overwrites other conflicting workflow files.
+Workflow files you never edited update even with `skip`. To move edited retired files too, set cleanup to `yes` and conflicts to `overwrite`. This also replaces other edited workflow files after saving each one in the backup folder.
 
 ## Development
 

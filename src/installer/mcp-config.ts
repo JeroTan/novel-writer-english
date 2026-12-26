@@ -12,6 +12,26 @@ const TOML_START = '# >>> novel-writer-english MCP >>>';
 const TOML_END = '# <<< novel-writer-english MCP <<<';
 const CACHE_NAMESPACE = 'novel-writer-english-mcp';
 
+export function olderLookups(selected: ToolKey[], version: string) {
+  const folders = new Set(selected.map(key => TOOLS[key].dir));
+  return Object.values(TOOLS).filter(tool => {
+    if (!folders.has(tool.dir)) return false;
+    try {
+      if (!checkDestination(process.cwd(), tool.settings, false)?.isFile()) return false;
+      const source = fs.readFileSync(tool.settings, 'utf8').replace(/^\uFEFF/, '');
+      const config = tool === TOOLS.codex ? parseToml(source) : parse(source);
+      const server = config.mcp_servers?.[SERVER_NAME] ?? config.mcpServers?.[SERVER_NAME]
+        ?? config.mcp?.[SERVER_NAME] ?? config.mcp?.servers?.[SERVER_NAME];
+      const args: unknown = server?.args ?? server?.command;
+      return Array.isArray(args) && args.some(arg => typeof arg === 'string'
+        && arg.startsWith('novel-writer-english@') && arg !== `novel-writer-english@${version}`);
+    } catch {
+      // Declining Story Lookup must also work with unreadable or invalid settings.
+      return false;
+    }
+  });
+}
+
 export function encodeProjectRoot(projectRoot: string) {
   return Buffer.from(path.resolve(projectRoot), 'utf8').toString('base64url');
 }
@@ -215,19 +235,20 @@ export function prepareMcpConfig(toolKey: ToolKey, projectRoot: string, version:
 
   try {
     const initial = toolKey === 'codex' ? '' : '{}\n';
-    const raw = existing ? fs.readFileSync(filePath, 'utf8') : initial;
+    const previous = existing ? fs.readFileSync(filePath) : undefined;
+    const raw = previous?.toString('utf8') ?? initial;
     const bom = raw.startsWith('\uFEFF') ? '\uFEFF' : '';
     const source = raw.slice(bom.length);
     const content = toolKey === 'codex' ? mergeCodex(source, command) : mergeJsonc(toolKey, source, command);
     if (toolKey !== 'codex') parseJsonc(content);
-    return { filePath, content: bom + content };
+    return { filePath, content: bom + content, previous };
   } catch (error) {
     throw new Error(`Cannot configure MCP in ${filePath} safely: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 export function installMcpConfig(toolKey: ToolKey, projectRoot: string, version: string, platform = process.platform) {
-  const { filePath, content } = prepareMcpConfig(toolKey, projectRoot, version, platform);
-  replaceFile(projectRoot, filePath, content);
-  return filePath;
+  const write = prepareMcpConfig(toolKey, projectRoot, version, platform);
+  replaceFile(projectRoot, write);
+  return write.filePath;
 }

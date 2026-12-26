@@ -7,7 +7,6 @@ import { TOOLS, type Tool, type ToolKey } from './tools.js';
 interface PlannedFile {
   filePath: string;
   content: string;
-  skip?: boolean;
 }
 
 interface InstallationStep {

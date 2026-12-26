@@ -222,7 +222,7 @@ test('story library handles ranges, duplicates, heading fallback, and large gaps
   fs.writeFileSync(path.join(contentRoot, 'saga_0001', 'arc_0001', 'chapter_00002.md'), '# Chapter 2: Duplicate\n');
   fs.writeFileSync(path.join(customRoot, '[20-22].md'), '# Chapter 20: Combined Chapters\n');
   fs.writeFileSync(path.join(customRoot, 'finale.md'), '# Chapter 30 — Heading Fallback\n');
-  fs.writeFileSync(path.join(customRoot, 'chapter_01000.md'), '# Chapter 1000: Far Future\n');
+  fs.writeFileSync(path.join(customRoot, 'chapter_01000.md'), '# Chapter 1000: Far Future\n\nThe clock stops.\n');
   fs.writeFileSync(path.join(customRoot, 'chapter_999999999999999999999.md'), '# Not a chapter\n');
 
   const result = new StoryLibrary(root).listChapters(undefined, 50);
@@ -255,6 +255,32 @@ test('story library handles ranges, duplicates, heading fallback, and large gaps
   const headingFallback = result.chapters.find(chapter => chapter.number === 30);
   assert.ok(headingFallback);
   assert.equal(headingFallback.relativeContentPath, 'volume_alpha/part_beta/finale.md');
+});
+
+test('chapter inventory flags files without prose and takes the latest number from written chapters', t => {
+  const root = makeProject();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const folder = path.join(root, 'novels', 'clockwork-city', 'content');
+  for (const [file, text] of [
+    ['3.md', '---\nMara ran.\n---\n'],
+    ['4.md', '---\ntitle: Dawn\n---\n# Chapter 4\n\nShe ran.\n'],
+    ['[11-12].md', '# Chapter 11\n' + '\n'.repeat(65536) + 'The next bell rang.'],
+    ['13.md', ''],
+    ['14.md', '\uFEFF \n\t\n'],
+    ['15.md', '# Chapter 15: Dusk\n\n<!-- still drafting -->\n'],
+    ['16.md', '# Chapter 16\n\n---\n\n*Mara takes the ferry.*\n'],
+    ['[17-21].md', '# Chapter 17\n\n## A crossing\n'],
+    ['22.md', '---\ntitle: Home\n---\n# Chapter 22\n'],
+  ]) fs.writeFileSync(path.join(folder, file), text);
+  const library = new StoryLibrary(root);
+  const inventory = library.listChapters();
+  assert.equal(inventory.latestChapterNumber, 12);
+  assert.deepEqual(inventory.chapters.filter(c => c.empty).map(c => c.number), [13, 14, 15, 16, 17, 22]);
+  assert.equal(library.listChapters(undefined, 1, 0, 'descending').latestChapterNumber, 12);
+
+  fs.mkdirSync(path.join(root, 'novels', 'new', 'content'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'novels', 'new', 'content', '1.md'), '# Chapter 1\n');
+  assert.equal(library.listChapters('new').latestChapterNumber, null);
 });
 
 test('descending chapter order uses represented range end', t => {
@@ -584,6 +610,15 @@ test('Story Lookup points to the relevant Novel Skills for missing or malformed 
   assert.match(error.recovery, /\/novel-update-alignment/);
 });
 
+test('Story Lookup ignores hidden folders even when selecting the only novel', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  fs.mkdirSync(path.join(root, 'novels', '.obsidian'));
+  const list = await client.callTool({ name: 'list_novels', arguments: {} });
+  assert.deepEqual(novelList.parse(list.structuredContent).novels, ['clockwork-city']);
+  const chapters = await client.callTool({ name: 'list_chapters', arguments: {} });
+  assert.equal(chapterList.parse(chapters.structuredContent).novel, 'clockwork-city');
+});
+
 test('Story Lookup opens exact folder names first and still accepts unique forgiving matches', async t => {
   const { root, client } = await connectStoryLookup(t);
   for (const [folder, number] of [['A-B', 4], ['A_B', 5]] as const) {
@@ -660,6 +695,39 @@ test('Story Lookup directs an author with only stories/ to the Installer without
     assert.equal(JSON.parse(resultText(response)).details.expectedNovelsRoot, 'novels/');
   }
   assert.deepEqual(fs.readdirSync(root), ['stories']);
+});
+
+test('Story Lookup points to conversion only for missing records with signs of a 1.x novel', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const novel = path.join(root, 'novels', 'clockwork-city');
+  const calls = [
+    ['character_states', { query: 'Mara' }],
+    ['search_journal', { chapter: 3 }],
+    ['list_of_strategies', {}],
+    ['validate_story_files', {}],
+  ] as const;
+  const check = async (expectWarning: boolean) => {
+    for (const [name, args] of calls) {
+      const result = await client.callTool({ name, arguments: args });
+      if (expectWarning) assert.match(resultText(result), /1\.x.*\/novel-update-alignment/, name);
+      else assert.doesNotMatch(resultText(result), /1\.x/, name);
+    }
+  };
+  const tracking = path.join(novel, 'tracking');
+  fs.mkdirSync(tracking);
+  await check(false);
+  fs.unlinkSync(path.join(novel, 'knowledge', 'journal', 'character-journal.json'));
+  fs.unlinkSync(path.join(novel, 'knowledge', 'strategies.md'));
+  await check(true);
+  const partial = await client.callTool({ name: 'search_journal', arguments: { chapter: 3 } });
+  assert.equal(JSON.parse(resultText(partial)).count, 2);
+  fs.rmdirSync(tracking);
+  await check(false);
+  for (const marker of ['specification.md', 'knowledge/strategic-reversals.md']) {
+    fs.writeFileSync(path.join(novel, marker), '# Older file\n');
+    await check(true);
+    fs.unlinkSync(path.join(novel, marker));
+  }
 });
 
 test('Story Lookup lists real strategies and combines Used by with a text query', async t => {
@@ -860,6 +928,42 @@ test('Story Lookup identifies the file, entry and field of every malformed Knowl
   }
 });
 
+test('Story Lookup skips ambiguous Journal entries and rejects duplicate keys at every depth', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge', 'journal');
+  const fields = '"timestamp":"2026-12-26T10:00:00Z","chapter":1,"description":"Leaves."';
+  const clean = '{"events":[{' + fields + '}]}';
+  for (const [kind, raw, field] of [
+    ['character', '"Mara":' + clean + ',"M\\u0061ra":' + clean, 'Mara'],
+    ['character', '"Mara":{"events":[],"events":[{' + fields + '}]}', 'events'],
+    ['character', '"Mara":{"events":[{' + fields + ',"items":[{"name":"Key","quantity":1,"quantity":2}]}]}', 'events[0].items[0].quantity'],
+    ['location', '"Mara":{"events":[{' + fields + ',"chapter":4}]}', 'events[0].chapter'],
+    ['plot', '"Mara":{"status":"open","status":"resolved","events":[]}', 'status'],
+  ]) {
+    const file = kind + '-journal.json';
+    const source = '{\n' + raw + (kind === 'plot' ? '' : ',"Hale":' + clean) + '\n}';
+    fs.writeFileSync(path.join(folder, file), source);
+    const search = await client.callTool({ name: 'search_journal', arguments: { kind } });
+    const { warnings, events } = JSON.parse(resultText(search));
+    assert.match(warnings[0], /duplicate key/i);
+    for (const part of [file, 'Mara', field]) assert.ok(warnings[0].includes(part), warnings[0]);
+    assert.deepEqual(events.map((event: { name: string }) => event.name), kind === 'plot' ? [] : ['Hale']);
+    if (kind === 'character') {
+      const lookup = await client.callTool({ name: 'character_states', arguments: { query: 'Mara' } });
+      assert.deepEqual(JSON.parse(resultText(lookup)).warnings, warnings);
+    }
+    const report = await client.callTool({ name: 'validate_story_files', arguments: {} });
+    const { valid, checks } = JSON.parse(resultText(report));
+    assert.equal(valid, false);
+    const error = checks.find((check: { file: string }) => check.file === file);
+    assert.equal(error.status, 'invalid');
+    assert.equal(error.details.entry, 'Mara');
+    assert.equal(error.details.line, 2);
+    assert.equal(error.message, warnings[0]);
+    assert.equal(fs.readFileSync(path.join(folder, file), 'utf8'), source);
+  }
+});
+
 test('Story Lookup reports wrong types, missing fields and unknown Journal fields at their exact paths', async t => {
   const { root, client } = await connectStoryLookup(t);
   const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge', 'journal');
@@ -872,6 +976,7 @@ test('Story Lookup reports wrong types, missing fields and unknown Journal field
     ['character', { events: [{ ...event, flashback: 'true' }] }, 'events[0].flashback'],
     ['character', { events: [{ ...event, description: ' ' }] }, 'events[0].description'],
     ['character', { events: [{ ...event, items: [{ name: 'Key', quantity: 0 }] }] }, 'events[0].items[0].quantity'],
+    ['character', { events: [{ ...event, items: [{ name: 'Green button', change: 1 }] }] }, 'events[0].items[0].quantity'],
     ['character', { events: [{ ...event, items: [{ name: 'Key', quantity: 1, cost: 2 }] }] }, 'events[0].items[0].cost'],
     ['character', { events: [{ ...event, relationships: [{ with: 'Ilya' }] }] }, 'events[0].relationships[0].now'],
     ['location', { events: [{ ...event, present: [false] }] }, 'events[0].present[0]'],
@@ -938,12 +1043,37 @@ test('Story Lookup keeps the last known story time and ignores characters with n
   assert.equal(characters[1].hasState, true);
 });
 
+test('validation warns about filled fields hidden under bracketed headings but ignores unused templates', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge');
+  const templates = new URL('../../src/templates/knowledge/', import.meta.url);
+  const files = [
+    ['character-profiles.md', '## [The ferryman]\n- **Role**: Witness'],
+    ['locations.md', '## [The pier]\n- **Type**: Dock'],
+    ['glossary.md', '### [Fare]\n- **Definition**: A single coin.'],
+    ['strategies.md', '## [Delay]\n- **Used by**: Mara'],
+  ];
+  const validate = async () => JSON.parse(resultText(await client.callTool({ name: 'validate_story_files', arguments: {} })));
+  for (const [file] of files) fs.copyFileSync(new URL(file, templates), path.join(folder, file));
+  assert.equal((await validate()).warnings, undefined);
+  for (const [file, entry] of files) fs.appendFileSync(path.join(folder, file), '\n' + entry + '\n');
+  const report = await validate();
+  assert.equal(report.warnings.length, 4);
+  for (const [file, entry] of files) {
+    const warning = report.warnings.find((line: string) => line.includes(file));
+    const heading = entry.split('\n')[0].replace(/^#+ /, '');
+    assert.ok(warning.includes(heading), warning);
+    assert.match(warning, /brackets/i);
+  }
+});
+
 test('Story Lookup reads filled Knowledge templates and accepts empty Journal templates', async t => {
   const { root, client } = await connectStoryLookup(t);
   const templates = new URL('../../src/templates/knowledge/', import.meta.url);
   const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge');
   fs.cpSync(new URL('journal/', templates), path.join(folder, 'journal'), { recursive: true });
   const values: Record<string, string> = {
+    Role: 'Protagonist',
     Type: 'Library',
     Significance: 'Mara finds a key here.',
     Definition: 'A gear that remembers its last owner.',

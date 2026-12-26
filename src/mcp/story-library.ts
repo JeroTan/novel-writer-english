@@ -1,5 +1,7 @@
 import fs from 'node:fs';
+import { findStories, linkedStories } from '../installer/story-folders.js';
 import path from 'node:path';
+import { visit } from 'jsonc-parser';
 import * as z from 'zod';
 
 const PLACEHOLDER_NAME = /^\[[^\]]+\]$/;
@@ -46,8 +48,12 @@ function readRequiredFile(projectRoot: string, filePath: string, command: string
   return fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
 }
 
-function isPlaceholder(name: string) {
-  return PLACEHOLDER_NAME.test(name.trim());
+function isPlaceholder(name: string, body: string[], file: string, warnings?: string[]) {
+  if (!PLACEHOLDER_NAME.test(name)) return false;
+  if (warnings && Object.values(parseFields(body)).some(value => value && !PLACEHOLDER_NAME.test(value))) {
+    warnings.push(`${path.basename(file)}: Story Lookup skips "${name}". Remove the brackets to include this entry.`);
+  }
+  return true;
 }
 
 function parseFields(lines: string[]) {
@@ -79,8 +85,11 @@ function parseLevelTwoEntries(
   filePath: string,
   expectedTitle: string,
   requiredFields: string[],
-  optionalFields?: string[],
-  warnings?: string[],
+  { optionalFields, warnings, placeholderWarnings }: {
+    optionalFields?: string[];
+    warnings?: string[];
+    placeholderWarnings?: string[];
+  } = {},
 ) {
   const command = 'novel-specify';
   const source = readRequiredFile(projectRoot, filePath, command);
@@ -105,7 +114,8 @@ function parseLevelTwoEntries(
   const seen = new Set<string>();
   for (let index = 0; index < headings.length; index++) {
     const heading = headings[index];
-    if (isPlaceholder(heading.name)) continue;
+    const bodyLines = lines.slice(heading.index + 1, headings[index + 1]?.index);
+    if (isPlaceholder(heading.name, bodyLines, filePath, placeholderWarnings)) continue;
 
     const details = { command, path: toPortablePath(projectRoot, filePath), entry: heading.name, line: heading.index + 1 };
     const normalizedName = normalizeText(heading.name);
@@ -118,8 +128,6 @@ function parseLevelTwoEntries(
       continue;
     }
 
-    const endIndex = index + 1 < headings.length ? headings[index + 1].index : lines.length;
-    const bodyLines = lines.slice(heading.index + 1, endIndex);
     const fields = parseFields(bodyLines);
     if (!warnings && optionalFields) {
       const allowed = [...requiredFields, ...optionalFields];
@@ -154,36 +162,37 @@ function parseLevelTwoEntries(
   return entries;
 }
 
-export function parseCharacterProfiles(projectRoot: string, storyRoot: string) {
+export function parseCharacterProfiles(projectRoot: string, storyRoot: string, placeholderWarnings?: string[]) {
   return parseLevelTwoEntries(
     projectRoot,
     path.join(storyRoot, 'knowledge', 'character-profiles.md'),
     'Character Profiles',
-    ['Role']
+    ['Role'],
+    { placeholderWarnings }
   );
 }
 
-export function parseSettings(projectRoot: string, storyRoot: string) {
+export function parseSettings(projectRoot: string, storyRoot: string, placeholderWarnings?: string[]) {
   return parseLevelTwoEntries(
     projectRoot,
     path.join(storyRoot, 'knowledge', 'locations.md'),
     'Location Database',
-    ['Type', 'Significance']
+    ['Type', 'Significance'],
+    { placeholderWarnings }
   );
 }
 
-function parseStrategies(projectRoot: string, storyRoot: string, warnings?: string[]) {
+function parseStrategies(projectRoot: string, storyRoot: string, options: { warnings?: string[]; placeholderWarnings?: string[] }) {
   return parseLevelTwoEntries(
     projectRoot,
     path.join(storyRoot, 'knowledge', 'strategies.md'),
     'Strategies',
     ['Used by', 'What it does', 'Limit or cost'],
-    ['Could be used for', 'Used in'],
-    warnings
+    { optionalFields: ['Could be used for', 'Used in'], ...options }
   );
 }
 
-export function parseGlossary(projectRoot: string, storyRoot: string) {
+export function parseGlossary(projectRoot: string, storyRoot: string, placeholderWarnings?: string[]) {
   const filePath = path.join(storyRoot, 'knowledge', 'glossary.md');
   const source = readRequiredFile(projectRoot, filePath, 'novel-specify');
   const lines = source.split(/\r?\n/);
@@ -219,7 +228,9 @@ export function parseGlossary(projectRoot: string, storyRoot: string) {
   const seen = new Set<string>();
   for (let index = 0; index < headings.length; index++) {
     const heading = headings[index];
-    if (isPlaceholder(heading.name)) continue;
+    const endIndex = boundaries.find(boundary => boundary > heading.index) ?? lines.length;
+    const bodyLines = lines.slice(heading.index + 1, endIndex);
+    if (isPlaceholder(heading.name, bodyLines, filePath, placeholderWarnings)) continue;
     const details = {
       command: 'novel-specify', path: toPortablePath(projectRoot, filePath), entry: heading.name, line: heading.index + 1,
     };
@@ -241,8 +252,6 @@ export function parseGlossary(projectRoot: string, storyRoot: string) {
     }
     seen.add(identity);
 
-    const endIndex = boundaries.find(boundary => boundary > heading.index) ?? lines.length;
-    const bodyLines = lines.slice(heading.index + 1, endIndex);
     const fields = parseFields(bodyLines);
     const definition = fields.Definition || fields.Meaning || fields.Description || fields['Full Name'];
     if (!definition) {
@@ -275,13 +284,28 @@ const eventFields = {
   flashback: z.boolean().optional(),
 };
 
+function warnIfLegacy(storyRoot: string, warnings: string[]) {
+  const marker = ['tracking', 'specification.md', 'knowledge/strategic-reversals.md']
+    .find(file => fs.existsSync(path.join(storyRoot, file)));
+  if (!marker) return false;
+  const notice = `This novel still uses 1.x files (${marker}). Use /novel-update-alignment to convert it.`;
+  if (!warnings.includes(notice)) warnings.unshift(notice);
+  return true;
+}
+
 function journalFile<Kind extends string, Schema extends z.ZodType>(kind: Kind, schema: Schema) {
   const file = `journal/${kind}-journal.json`;
   return {
     kind,
     file,
-    read: (projectRoot: string, storyRoot: string, warnings?: string[]) =>
-      readJournal(projectRoot, path.join(storyRoot, 'knowledge', file), schema, warnings),
+    read: (projectRoot: string, storyRoot: string, warnings?: string[]) => {
+      const filePath = path.join(storyRoot, 'knowledge', file);
+      if (!fs.existsSync(filePath)) {
+        if (warnings) warnIfLegacy(storyRoot, warnings);
+        return [];
+      }
+      return readJournal(projectRoot, filePath, schema, warnings);
+    },
   };
 }
 
@@ -334,8 +358,35 @@ interface JournalSearch {
   order?: 'ascending' | 'descending';
 }
 
+// JSON.parse keeps only the last value for a repeated key. Check the source before using any entry.
+function ambiguousJournalEntries(source: string, file: string, warnings?: string[]) {
+  const objects: Set<string>[] = [];
+  const ambiguous = new Set<string>();
+  visit(source, {
+    onObjectBegin() { objects.push(new Set()); },
+    onObjectEnd() { objects.pop(); },
+    onObjectProperty(key, _offset, _length, startLine, _column, getPath) {
+      const keys = objects[objects.length - 1];
+      if (!keys.has(key)) {
+        keys.add(key);
+        return;
+      }
+      const [name = key, ...parent] = getPath();
+      const entry = String(name);
+      const field = [...parent, key].join('.').replace(/\.(\d+)/g, '[$1]');
+      const line = startLine + 1;
+      ambiguous.add(entry);
+      skipEntry(new WorkflowDataError(
+        'FORMAT_ERROR',
+        `${file}, line ${line}, "${entry}": duplicate key "${field}". Check both values before editing.`,
+        { command: 'novel-update-alignment', path: file, entry, field, line }
+      ), warnings);
+    },
+  });
+  return ambiguous;
+}
+
 function readJournal<S extends z.ZodType>(projectRoot: string, filePath: string, schema: S, warnings?: string[]) {
-  if (!fs.existsSync(filePath)) return [];
   const details = { command: 'novel-update-alignment', path: toPortablePath(projectRoot, filePath) };
   const source = readRequiredFile(projectRoot, filePath, details.command);
   let data: unknown;
@@ -353,8 +404,10 @@ function readJournal<S extends z.ZodType>(projectRoot: string, filePath: string,
     throw new WorkflowDataError('FORMAT_ERROR', `${details.path} must contain an object keyed by name.`, details);
   }
 
+  const ambiguous = ambiguousJournalEntries(source, details.path, warnings);
   const entries = [];
   for (const [name, value] of Object.entries(data)) {
+    if (ambiguous.has(name)) continue;
     if (!name.trim()) {
       skipEntry(new WorkflowDataError(
         'FORMAT_ERROR', `${details.path} has a blank entry name.`, { ...details, entry: name, field: 'name' }
@@ -485,12 +538,26 @@ function textValues(value: unknown): string {
   return String(value ?? '');
 }
 
-function readFileBeginning(filePath: string) {
+function hasChapterProse(text: string) {
+  const body = text
+    .replace(/^---[ \t]*\r?\n(?=[\w-]+:)[\s\S]*?\n---[ \t]*(?:\r?\n|$)/, '')
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .replace(/(?:^|\n)---\s+\*[^*]+\*\s*$/, '');
+  return body.split(/\r?\n/).some(line => {
+    const trimmed = line.trim();
+    return trimmed && !/^(?:#{1,6}(?:\s|$)|-{3,}$|\*{3,}$|_{3,}$|\[Chapter body\]$)/.test(trimmed);
+  });
+}
+
+function readChapterHeader(filePath: string) {
   const descriptor = fs.openSync(filePath, 'r');
   try {
     const buffer = Buffer.alloc(CHAPTER_HEADING_READ_BYTES);
     const bytesRead = fs.readSync(descriptor, buffer, 0, buffer.length, 0);
-    return buffer.subarray(0, bytesRead).toString('utf8').replace(/^\uFEFF/, '');
+    const beginning = buffer.subarray(0, bytesRead).toString('utf8').replace(/^\uFEFF/, '');
+    const hasProse = hasChapterProse(beginning)
+      || (bytesRead === buffer.length && hasChapterProse(fs.readFileSync(descriptor, 'utf8').replace(/^\uFEFF/, '')));
+    return { ...parseChapterHeading(beginning), empty: !hasProse };
   } finally {
     fs.closeSync(descriptor);
   }
@@ -540,8 +607,8 @@ function parseChapterFileName(fileName: string) {
   return null;
 }
 
-function parseChapterHeading(filePath: string) {
-  const headingLine = readFileBeginning(filePath)
+function parseChapterHeading(beginning: string) {
+  const headingLine = beginning
     .split(/\r?\n/)
     .find(line => /^#\s+(?!#)/.test(line));
   if (!headingLine) return { number: null, title: null };
@@ -589,6 +656,7 @@ function classifyHierarchy(segments: string[]) {
 
 interface Chapter {
   number: number;
+  empty?: boolean;
   endNumber?: number;
   headingNumber?: number;
   numberMismatch?: boolean;
@@ -604,13 +672,14 @@ function chapterRecord(projectRoot: string, contentRoot: string, filePath: strin
   if (isAuxiliaryChapterFile(fileName)) return null;
 
   const fileNameData = parseChapterFileName(fileName);
-  const headingData = parseChapterHeading(filePath);
+  const headingData = readChapterHeader(filePath);
   const number = fileNameData?.number ?? headingData.number;
   if (number === null) return null;
   const relativeContentPath = toPortablePath(contentRoot, filePath);
   const groupSegments = relativeContentPath.split('/').slice(0, -1);
   const record: Chapter = {
     number,
+    ...(headingData.empty && { empty: true }),
     title: headingData.title,
     path: toPortablePath(projectRoot, filePath),
     relativeContentPath,
@@ -704,7 +773,8 @@ function summarizeChapterNumbers(chapters: Chapter[]) {
 
   return {
     uniqueChapterCount: merged.reduce((count, interval) => count + interval.end - interval.start + 1, 0),
-    latestChapterNumber: merged.at(-1)?.end ?? null,
+    latestChapterNumber: chapters.reduce<number | null>((latest, chapter) =>
+      chapter.empty ? latest : Math.max(latest ?? 0, chapter.endNumber ?? chapter.number), null),
     gapCount,
     gaps,
     gapsTruncated: gapCount > gaps.length,
@@ -738,8 +808,9 @@ function searchEntries<T extends SearchEntry>(entries: T[], query: string, limit
 export function listNovels(projectRoot: string) {
   const novelsRoot = path.join(projectRoot, 'novels');
   if (!fs.existsSync(novelsRoot)) {
-    if (fs.existsSync(path.join(projectRoot, 'stories'))) {
-      throw new WorkflowDataError('NOT_FOUND', 'Run the Installer to move stories/ to novels/.', {
+    const stories = findStories(projectRoot);
+    if (stories) {
+      throw new WorkflowDataError('NOT_FOUND', stories === 'linked' ? linkedStories : 'Run the Installer to move stories/ to novels/.', {
         path: 'stories/',
         expectedNovelsRoot: 'novels/',
       });
@@ -748,7 +819,7 @@ export function listNovels(projectRoot: string) {
   }
 
   return fs.readdirSync(novelsRoot, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
+    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
     .map(entry => entry.name)
     .sort((left, right) => left.localeCompare(right));
 }
@@ -913,7 +984,10 @@ export class StoryLibrary {
   listStrategies(query?: string, novel?: string, character?: string, limit?: number) {
     const story = resolveStory(this.projectRoot, novel);
     const warnings: string[] = [];
-    let entries = parseStrategies(this.projectRoot, story.storyRoot, warnings);
+    if (!fs.existsSync(path.join(story.storyRoot, 'knowledge', 'strategies.md')) && warnIfLegacy(story.storyRoot, warnings)) {
+      return { novel: story.novel, count: 0, strategies: [], warnings };
+    }
+    let entries = parseStrategies(this.projectRoot, story.storyRoot, { warnings });
     if (character) {
       const name = searchText(character);
       entries = entries.filter(entry => normalizeText(entry.fields['Used by']).includes(name));
@@ -972,7 +1046,10 @@ export class StoryLibrary {
     const warnings: string[] = [];
     const check = (relativePath: string, parse: () => unknown[]) => {
       const file = path.basename(relativePath);
-      if (!fs.existsSync(path.join(story.storyRoot, 'knowledge', relativePath))) return { file, status: 'missing' };
+      if (!fs.existsSync(path.join(story.storyRoot, 'knowledge', relativePath))) {
+        if (file === 'strategies.md' || relativePath.startsWith('journal/')) warnIfLegacy(story.storyRoot, warnings);
+        return { file, status: 'missing' };
+      }
       try {
         return { file, status: 'valid', entries: parse().length };
       } catch (error) {
@@ -982,10 +1059,10 @@ export class StoryLibrary {
     };
 
     const checks = [
-      check('character-profiles.md', () => parseCharacterProfiles(this.projectRoot, story.storyRoot)),
-      check('locations.md', () => parseSettings(this.projectRoot, story.storyRoot)),
-      check('glossary.md', () => parseGlossary(this.projectRoot, story.storyRoot)),
-      check('strategies.md', () => parseStrategies(this.projectRoot, story.storyRoot)),
+      check('character-profiles.md', () => parseCharacterProfiles(this.projectRoot, story.storyRoot, warnings)),
+      check('locations.md', () => parseSettings(this.projectRoot, story.storyRoot, warnings)),
+      check('glossary.md', () => parseGlossary(this.projectRoot, story.storyRoot, warnings)),
+      check('strategies.md', () => parseStrategies(this.projectRoot, story.storyRoot, { placeholderWarnings: warnings })),
       ...validationJournals.map(journal => check(journal.file, () => {
         if (journal.kind !== 'character') return journal.read(this.projectRoot, story.storyRoot);
         const records = journal.read(this.projectRoot, story.storyRoot);

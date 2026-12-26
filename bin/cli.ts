@@ -2,7 +2,8 @@ import { checkbox, confirm, select } from '@inquirer/prompts';
 import chalk from 'chalk';
 import fs from 'node:fs';
 import path from 'node:path';
-import { decodeProjectRoot } from '../src/installer/mcp-config.js';
+import { decodeProjectRoot, olderLookups } from '../src/installer/mcp-config.js';
+import { linkedStories } from '../src/installer/story-folders.js';
 import { packageVersion } from '../src/installer/package.js';
 import { install, type ConflictChoice, type InstallationReport } from '../src/installer/install.js';
 import { TOOLS, isToolKey } from '../src/installer/tools.js';
@@ -100,7 +101,7 @@ async function main() {
   }
 
   const lookup = mcp ? mcp === 'yes' : !interactive || await confirm({
-    message: 'Add the story lookup MCP? It lets your AI agent look up your characters, places, glossary and chapters directly instead of searching through files. It is read-only and never changes your story.',
+    message: 'Add or update Story Lookup? It lets your AI agent look up your characters, places, glossary and chapters directly instead of searching through files. It is read-only and never changes your story.',
     default: true,
   });
 
@@ -117,7 +118,7 @@ async function main() {
   header('📦 Installing workflow...');
 
   const invocation = (name: string) => selectedTools.includes('codex') ? `/${name} ($${name} in Codex CLI)` : `/${name}`;
-  const { kept, outdatedGuide, skippedFiles } = await install(selectedTools, {
+  const { skippedFiles, linked } = await install(selectedTools, {
     lookup, policy, askConflict, onComplete: reportInstallation,
     onDiscovery({ unknown, otherTools }) {
       for (const name of otherTools) {
@@ -146,7 +147,10 @@ async function main() {
   });
 
   header('✅ Installation complete!');
-  if (!interactive || kept) {
+  if (linked) warn(linkedStories);
+  const kept = skippedFiles.length;
+  const outdatedGuide = skippedFiles.includes('NOVEL_WORKFLOW.md');
+  if (kept) {
     log(`Kept ${kept} existing file${kept === 1 ? '' : 's'}.`);
   }
   log('');
@@ -156,7 +160,12 @@ async function main() {
     log(`  ${chalk.green('✓')} ${tool.name} → ./${tool.dir}/`);
   }
   log('');
-  if (!lookup) log('Story Lookup was not added.');
+  if (!lookup) {
+    log('Story Lookup was not added.');
+    for (const tool of olderLookups(selectedTools, packageVersion())) {
+      warn(`Story Lookup in ${path.normalize(tool.settings)} still reads stories/ until updated. Run the Installer again for ${tool.name} and choose Yes for Story Lookup.`);
+    }
+  }
   if (skippedFiles.length) {
     warn('These skipped files may not match 2.0. Review them before using the new workflow.');
     for (const file of skippedFiles) log(`  ${file}`);
