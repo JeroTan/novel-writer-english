@@ -40,6 +40,8 @@ When publication details come up, create `./novels/[novel-name]/meta.json` from 
 
 After each save, list the actual details by category. For example, “Characters: Len repairs bells. Locations: West Tower has no stairs. Notes: Could someone be living up there?” Keep unsaved conflicts separate. Invite more material.
 
+If the novel is still in an `untitled` folder, say so once after the first save. Explain that its title will also name the folder and that a working title is fine for now. Keep taking notes either way.
+
 ## Finish
 
 When the author is ready to plan, settle any missing working title and genre and save both. Either can change later. Offer /novel-plan for the first stretch of story and continue on a yes.
