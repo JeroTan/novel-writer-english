@@ -82,7 +82,7 @@ Use the time of recording for `timestamp`. If the time in the story is unknown, 
 2. Show the source and destination paths, exact proposed changes, files to retire, gaps and backup location. Stop before writing if a collision, unsafe link or missing source could lose work. Wait for one yes to the whole plan. If nothing needs changing, write nothing.
 3. Create a fresh `.novel-writer-backup/<timestamp>/` at the project root. In its `conversion.md`, record the novel, scope, path map including new paths, approval and status `in progress`. Keep complete proposed outputs beside `originals/`. Copy originals, including split files and existing targets, under `originals/` with project-relative paths. Verify each copy byte for byte before changing any live file.
 4. Check that inputs and destinations still match the preview. Apply the prepared files individually using a temporary sibling and rename. Reopen them, parse JSON and verify links, chapter coverage, item totals and page counts. Repeat the template and Story Lookup checks.
-5. Only after verification remove the listed, unchanged, superseded files from the novel. Keep any source still needed outside the requested scope. Never remove a whole folder or shared material. Set the status in `conversion.md` to `complete`.
+5. Only after verification remove the listed, unchanged, superseded files from the novel. Keep shared material and any source still needed outside the requested scope. Remove only the old folders those steps emptied, starting with the deepest. Keep any folder that still holds anything, including hidden files. Set the status in `conversion.md` to `complete`.
 
 ### Resume
 

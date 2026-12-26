@@ -2,7 +2,7 @@
 
 Work in `./novels/[novel-name]/`. If more than one novel fits, ask which one. Check for an existing novel before creating a folder. For a new story without a title, use `untitled`. If taken, try `untitled-2`, `untitled-3` and so on. Keep source drafts in `./draft/` at the project root.
 
-The links below open templates. Write in the novel's own files. Replace bracketed examples and remove the guidance before saving. Create only the files needed. Preserve existing detail, headings and field names. Show proposed changes to the author's writing and get a yes before replacing it.
+Open the linked template before adding an entry. Write in the novel's own files. Replace bracketed examples and remove the guidance before saving. Create only the files needed. Preserve existing detail, headings and field names. Show proposed changes to the author's writing and get a yes before replacing it.
 
 Use plain names for Knowledge entries. If someone has no name yet, use a description such as `## The ferryman`. Story Lookup skips names in square brackets.
 
@@ -14,12 +14,12 @@ Omit optional fields until they are settled. In a required text field, write `[T
 | --- | --- |
 | [specification/premise.md](../../templates/specification/premise.md) | Title, description, year started, last update, logline, core premise, theme including genre, and brief bullet notes for ideas and open questions. |
 | [Chapter Spec](../../templates/specification/spec.md) in `specification/` | One batch of chapters with dates, scope, optional arc goals, a checklist and each chapter's pacing tag, summary, flow, Strategy if relevant and continuity notes. Tick each chapter when written. |
-| [knowledge/character-profiles.md](../../templates/knowledge/character-profiles.md) | One entry per character. Keep their history, appearance, drives and starting relationships here. |
+| [knowledge/character-profiles.md](../../templates/knowledge/character-profiles.md) | Each character needs a `- **Role**: value` line. Keep their history, appearance, drives and starting relationships here. |
 | [knowledge/character-voices.md](../../templates/knowledge/character-voices.md) | How each person speaks, with examples. |
-| [knowledge/locations.md](../../templates/knowledge/locations.md) | Named places, layout, atmosphere and lasting features. |
+| [knowledge/locations.md](../../templates/knowledge/locations.md) | Each place needs `Type` and `Significance` lines. Add layout, atmosphere and lasting features. |
 | [knowledge/world-setting.md](../../templates/knowledge/world-setting.md) | Factions, geography, history, culture and the rules of the world. |
-| [knowledge/glossary.md](../../templates/knowledge/glossary.md) | Definitions of terms, items and concepts, grouped by category. |
-| [knowledge/strategies.md](../../templates/knowledge/strategies.md) | A technique or ability, who uses it, what it does and its limit or cost. Separate possible uses from actual uses. |
+| [knowledge/glossary.md](../../templates/knowledge/glossary.md) | Group terms, items and concepts by category. Each entry needs a `Definition`, `Meaning`, `Description` or `Full Name` line. |
+| [knowledge/strategies.md](../../templates/knowledge/strategies.md) | Each technique or ability needs `Used by`, `What it does` and `Limit or cost` lines. Separate possible uses from actual uses. |
 | [knowledge/writing-style.md](../../templates/knowledge/writing-style.md) | The author's voice, pacing, promises to readers, taboos, limits and examples. |
 | `knowledge/journal/` | Changes that actually occur on the page. Use the three files below. |
 | `./draft/contents/` at the project root | Outlines for future chapters, arcs and sagas. Read these when planning. |

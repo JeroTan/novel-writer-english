@@ -341,18 +341,6 @@ test('chapter lookup reports wrong bound project without exposing its absolute p
   );
 });
 
-test('story library reports deterministic format errors', t => {
-  const root = makeProject();
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const filePath = path.join(root, 'novels', 'clockwork-city', 'knowledge', 'character-profiles.md');
-  fs.writeFileSync(filePath, '# Character Profiles\n\n## Mara Voss\n- **Core Motivation**: Escape.\n');
-
-  assert.throws(
-    () => new StoryLibrary(root).listCharacters(),
-    error => error instanceof WorkflowDataError && error.code === 'FORMAT_ERROR' && error.message.includes('**Role**')
-  );
-});
-
 test('installer merges MCP configs, keeps settings, and binds the installation root', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novel &^%! writer config '));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -1098,7 +1086,88 @@ test('Story Lookup reads filled Knowledge templates and accepts empty Journal te
   assert.deepEqual(checks.map((check: { entries: number }) => check.entries), [1, 1, 1, 1, 0, 0, 0]);
 });
 
-test('Story Lookup skips an incomplete strategy and warns without hiding its neighbors', async t => {
+test('Story Lookup keeps incomplete Knowledge entries and their neighbors available on lists and searches', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge');
+  const man = 'The man with the bad elbow';
+  fs.appendFileSync(path.join(folder, 'character-profiles.md'), '\n## ' + man + '\n- **Role**: \n- **Alias**: Whistler\n');
+  fs.appendFileSync(path.join(folder, 'locations.md'), '\n## West pier\n- **Sound**: Gulls\n');
+  fs.appendFileSync(path.join(folder, 'glossary.md'), '\n### Turnbell\n- **Origin**: Dockworkers\n');
+  for (const [list, search, key, file, complete, partial, fields, detail, query] of [
+    ['list_of_characters', 'search_character', 'characters', 'character-profiles.md', 'Mara Voss', man, ['Role'], 'Alias', 'Whistler'],
+    ['list_of_settings', 'search_settings', 'settings', 'locations.md', 'Brass Market', 'West pier', ['Type', 'Significance'], 'Sound', 'Gulls'],
+    ['list_of_glossary', 'list_of_glossary', 'glossary', 'glossary.md', 'Ghost Gear', 'Turnbell', ['Definition'], 'Origin', 'Dockworkers'],
+  ] as const) {
+    for (const [name, args, expected] of [
+      [list, {}, partial], [search, { query }, partial], [search, { query: complete }, complete],
+    ] as const) {
+      const response = await client.callTool({ name, arguments: args });
+      assert.equal(response.isError, undefined, resultText(response));
+      const result = JSON.parse(resultText(response));
+      const entry = result[key].find((item: { name: string }) => item.name === expected);
+      assert.ok(entry, resultText(response));
+      assert.equal(result.warnings.length, 1);
+      for (const part of [file, partial, ...fields]) assert.ok(result.warnings[0].includes(part), result.warnings[0]);
+      if (expected !== partial) continue;
+      for (const field of fields) {
+        assert.ok(entry[field.toLowerCase()] == null);
+        assert.ok(entry.fields?.[field] == null);
+      }
+      assert.equal(entry.fields[detail], query);
+    }
+  }
+});
+
+test('a search that matches only a duplicate heading keeps its warning and the original stays readable', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge');
+  for (const [tool, key, file, name, duplicate] of [
+    ['search_character', 'characters', 'character-profiles.md', 'Mara Voss', '## Mara Voss\n- **Role**: Impostor'],
+    ['search_settings', 'settings', 'locations.md', 'Brass Market', '## Brass Market\n- **Type**: Impostor\n- **Significance**: A trick'],
+    ['list_of_glossary', 'glossary', 'glossary.md', 'Tock', '### Tock\n- **Definition**: Impostor'],
+    ['list_of_strategies', 'strategies', 'strategies.md', 'Memory Echo', '## Memory Echo\n- **Used by**: Impostor\n- **What it does**: Hides\n- **Limit or cost**: Time'],
+  ]) {
+    fs.appendFileSync(path.join(folder, file), '\n' + duplicate + '\n');
+    for (const query of ['Impostor', name]) {
+      const response = await client.callTool({ name: tool, arguments: { query } });
+      assert.equal(response.isError, undefined, resultText(response));
+      const result = JSON.parse(resultText(response));
+      assert.match(result.warnings[0], /duplicate/i);
+      for (const part of [file, name]) assert.ok(result.warnings[0].includes(part), result.warnings[0]);
+      if (query === 'Impostor') assert.deepEqual(result[key], []);
+      else assert.equal(result[key][0].name, name);
+    }
+  }
+});
+
+test('validation reports all entry problems in the same file, including Journal fields', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const folder = path.join(root, 'novels', 'clockwork-city', 'knowledge');
+  fs.appendFileSync(path.join(folder, 'character-profiles.md'), '\n## Mara Voss\n## The ferryman\n');
+  fs.appendFileSync(path.join(folder, 'locations.md'), '\n## West pier\n## Tower\n- **Type**: Building\n');
+  fs.writeFileSync(path.join(folder, 'glossary.md'), '# Glossary\n### Lost\n## Sounds\n### Bell\n### Bell\n- **Meaning**: A toll.\n');
+  fs.appendFileSync(path.join(folder, 'strategies.md'), '\n## Delay\n- **Risk**: Time\n- **Cost**: \n## Rush\n');
+  fs.writeFileSync(path.join(folder, 'journal', 'character-journal.json'), JSON.stringify({
+    Mara: { events: [{ chapter: 'one', other: true, extra: 1 }] }, Hale: { events: false },
+  }));
+  const report = JSON.parse(resultText(await client.callTool({ name: 'validate_story_files', arguments: {} })));
+  assert.equal(report.valid, false);
+  for (const [file, expected] of [
+    ['character-profiles.md', ['Mara Voss/name', 'Mara Voss/Role', 'The ferryman/Role']],
+    ['locations.md', ['West pier/Type, Significance', 'Tower/Significance']],
+    ['glossary.md', ['Lost/category', 'Lost/Definition, Meaning, Description or Full Name', 'Bell/Definition, Meaning, Description or Full Name', 'Bell/name']],
+    ['strategies.md', ['Delay/Risk', 'Delay/Cost', 'Delay/Used by, What it does, Limit or cost', 'Rush/Used by, What it does, Limit or cost']],
+    ['character-journal.json', ['Mara/events[0].timestamp', 'Mara/events[0].chapter', 'Mara/events[0].description',
+      'Mara/events[0].other', 'Mara/events[0].extra', 'Hale/events']],
+  ] as const) {
+    const check = report.checks.find((item: { file: string }) => item.file === file);
+    assert.equal(check.status, 'invalid');
+    assert.deepEqual(check.errors.map(({ details }: { details: { entry: string; field: string } }) =>
+      details.entry + '/' + details.field), expected, file);
+  }
+});
+
+test('Story Lookup keeps an incomplete strategy and warns without hiding its neighbors', async t => {
   const { root, client } = await connectStoryLookup(t);
   const file = path.join(root, 'novels', 'clockwork-city', 'knowledge', 'strategies.md');
   const incomplete = '## Silent Step\n- **Used by**: Mara Voss\n- **What it does**: Muffles footsteps.\n';
@@ -1106,7 +1175,9 @@ test('Story Lookup skips an incomplete strategy and warns without hiding its nei
   const result = await client.callTool({ name: 'list_of_strategies', arguments: {} });
   assert.equal(result.isError, undefined, resultText(result));
   const { warnings, strategies } = JSON.parse(resultText(result));
-  assert.deepEqual(strategies.map((entry: { name: string }) => entry.name), ['Memory Echo', 'Forged Seal']);
+  assert.deepEqual(strategies.map((entry: { name: string }) => entry.name), ['Memory Echo', 'Silent Step', 'Forged Seal']);
+  assert.equal(strategies[1].fields['What it does'], 'Muffles footsteps.');
+  assert.equal(strategies[1].fields['Limit or cost'], undefined);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /Silent Step.*strategies\.md.*Limit or cost/);
 });
@@ -1181,15 +1252,18 @@ test('Story Lookup returns readable entries and warns for each skipped Journal e
   }
 });
 
-test('Warnings remain short and visible when a search matches only skipped entries', async t => {
+test('read warnings stay short while validation lists every incomplete entry', async t => {
   const { root, client } = await connectStoryLookup(t);
   const file = path.join(root, 'novels', 'clockwork-city', 'knowledge', 'strategies.md');
   for (let i = 1; i <= 7; i++) fs.appendFileSync(file, `\n## Trick ${i}\n- **Used by**: Ilya\n`);
   const response = await client.callTool({ name: 'list_of_strategies', arguments: { character: 'Ilya' } });
   assert.equal(response.isError, undefined);
   const { warnings, strategies } = JSON.parse(resultText(response));
-  assert.deepEqual(strategies, []);
+  assert.equal(strategies.length, 7);
   assert.equal(warnings.length, 6);
   assert.match(warnings[0], /Trick 1.*strategies\.md.*What it does/);
   assert.equal(warnings.at(-1), '2 more warnings.');
+  const report = await client.callTool({ name: 'validate_story_files', arguments: {} });
+  const check = JSON.parse(resultText(report)).checks.find((entry: { file: string }) => entry.file === 'strategies.md');
+  assert.equal(check.errors.length, 7);
 });
