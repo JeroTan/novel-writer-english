@@ -75,30 +75,45 @@ export function checkWrite(root: string, { filePath, previous }: Write) {
   throw new Error(`${filePath} ${change} during installation. Run the Installer again.`);
 }
 
+function preserveMode(fd: number, mode: number) {
+  try {
+    fs.fchmodSync(fd, mode);
+  } catch (error) {
+    // Keep the private creation mode when a share cannot set POSIX permissions.
+    if (!(error instanceof Error && 'code' in error
+      && ['ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EPERM'].includes(String(error.code)))) throw error;
+  }
+}
+
 // Rename a completed file over the directory entry. Opening the destination
 // for writing would also modify any manuscript linked to that entry.
 export function replaceFile(projectRoot: string, write: Write) {
   const { filePath, content, previous } = write;
   const existing = checkDestination(projectRoot, filePath);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  if (previous === undefined) {
-    fs.writeFileSync(filePath, content, { flag: 'wx' });
-    return;
-  }
   const mode = existing?.isFile() ? existing.mode & 0o7777 : undefined;
   const temp = path.join(path.dirname(filePath), `.novel-writer-${randomUUID()}.tmp`);
   const fd = fs.openSync(temp, 'wx', mode === undefined ? 0o666 : 0o600);
   try {
     try {
       fs.writeFileSync(fd, content);
-      if (mode !== undefined) fs.fchmodSync(fd, mode);
+      if (mode !== undefined) preserveMode(fd, mode);
     } finally {
       fs.closeSync(fd);
     }
     checkWrite(projectRoot, write);
+    if (previous === undefined) {
+      // Prefer exclusive publication. Some volumes, including exFAT, lack hard links.
+      try {
+        fs.linkSync(temp, filePath);
+        return;
+      } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 'EEXIST') throw error;
+        checkWrite(projectRoot, write);
+      }
+    }
     fs.renameSync(temp, filePath);
-  } catch (error) {
+  } finally {
     fs.rmSync(temp, { force: true });
-    throw error;
   }
 }

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { findStories, linkedStories } from '../installer/story-folders.js';
+import { findStories, legacyMarker, linkedStories } from '../installer/story-folders.js';
 import path from 'node:path';
 import { visit } from 'jsonc-parser';
 import * as z from 'zod';
@@ -287,8 +287,8 @@ const eventFields = {
 };
 
 function warnIfLegacy(storyRoot: string, warnings: string[]) {
-  const marker = ['tracking', 'specification.md', 'knowledge/strategic-reversals.md']
-    .find(file => fs.existsSync(path.join(storyRoot, file)));
+  const strategies = 'knowledge/strategic-reversals.md';
+  const marker = legacyMarker(storyRoot) ?? (fs.existsSync(path.join(storyRoot, strategies)) && strategies);
   if (!marker) return false;
   const notice = `This novel still uses 1.x files (${marker}). Use /novel-update-alignment to convert it.`;
   if (!warnings.includes(notice)) warnings.unshift(notice);
@@ -720,6 +720,7 @@ function summarizeChapterNumbers(chapters: Chapter[]) {
   const intervals = chapters
     .map(chapter => ({
       start: chapter.number,
+      empty: chapter.empty,
       end: chapter.endNumber !== undefined && chapter.endNumber >= chapter.number
         ? chapter.endNumber
         : chapter.number,
@@ -729,6 +730,8 @@ function summarizeChapterNumbers(chapters: Chapter[]) {
 
   const merged: { start: number; end: number }[] = [];
   for (const interval of intervals) {
+    // Empty files still belong in the inventory and duplicate-path warnings.
+    if (interval.empty) continue;
     const previous = merged.at(-1);
     if (!previous || interval.start - previous.end > 1) {
       merged.push({ start: interval.start, end: interval.end });
@@ -780,8 +783,7 @@ function summarizeChapterNumbers(chapters: Chapter[]) {
 
   return {
     uniqueChapterCount: merged.reduce((count, interval) => count + interval.end - interval.start + 1, 0),
-    latestChapterNumber: chapters.reduce<number | null>((latest, chapter) =>
-      chapter.empty ? latest : Math.max(latest ?? 0, chapter.endNumber ?? chapter.number), null),
+    latestChapterNumber: merged.at(-1)?.end ?? null,
     gapCount,
     gaps,
     gapsTruncated: gapCount > gaps.length,

@@ -1,4 +1,4 @@
-// SHA-256 after CRLF to LF, including 1.4.0, 1.4.1 and 1.5.1. Regenerate with node test/generate-upgrade.mjs
+// SHA-256 after CRLF to LF, including 1.4.0, 1.4.1, 1.5.0 and 1.5.1. Regenerate with node test/generate-upgrade.mjs
 export const hashes: Record<string, string[]> = {
   ".agents/skills/chapter-illustration-prompter/SKILL.md": ["6ca9239d4c88c06519651b77d66bb1fe867a6cbd0bcc862349c46ce2a6b25248","c669a9ff58724bb5d21d40c8dc01e49100633901c54f0af36dca7fcf7192b1f5"],
   ".agents/skills/character-depth/SKILL.md": ["5047189dec71a997abab2ad6cd785b6c22f74dbf4f01093306d46c3bdc3ff9d6"],
@@ -301,5 +301,5 @@ export const hashes: Record<string, string[]> = {
   ".opencode/templates/tracking/relationships.json": ["b957f96a7905510c57d0a508190f067663eeff9c528c3c8a1328a630d8fbe0cc"],
   ".opencode/templates/tracking/timeline.json": ["bac45fcba081f33c5af0d6a9b55edb984e3224f8d0db001d5a38cc8beef10317"],
   ".opencode/templates/tracking/validation-rules.json": ["b4c1c34166d5545e393d2955cbcf4a175ce7b236b08efc25b7b38c4c540d1a08","64e3b802ba633401215898ac2a6b54423fd636107893e07b31f4e1834cc906e9"],
-  "NOVEL_WORKFLOW.md": ["dd7b704d4703ddbdfc7a8104d5270560deef2be5fd8de7d40333dd76c927580b","e0729c50e6b8d5c5cd623362e0e5afbd791e4bbfeb94af9bd2713f0eb78eaeb1","24cbc91404170b851c9b5abee91be4edb20f5801770c6221596e8e8e1525c79e","92fd6218f00e98028d06863bd6dcb38203be0254231dc272dce04ea300458693"],
+  "NOVEL_WORKFLOW.md": ["dd7b704d4703ddbdfc7a8104d5270560deef2be5fd8de7d40333dd76c927580b","e0729c50e6b8d5c5cd623362e0e5afbd791e4bbfeb94af9bd2713f0eb78eaeb1","344a9408f1d20c5d02db61050c2e11266e489bf4d814c3710b73d482618a5003","24cbc91404170b851c9b5abee91be4edb20f5801770c6221596e8e8e1525c79e","92fd6218f00e98028d06863bd6dcb38203be0254231dc272dce04ea300458693"],
 };

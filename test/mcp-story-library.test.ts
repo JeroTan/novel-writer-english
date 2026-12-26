@@ -220,8 +220,8 @@ test('story library handles ranges, duplicates, heading fallback, and large gaps
   fs.mkdirSync(customRoot, { recursive: true });
 
   fs.writeFileSync(path.join(contentRoot, 'saga_0001', 'arc_0001', 'chapter_00002.md'), '# Chapter 2: Duplicate\n');
-  fs.writeFileSync(path.join(customRoot, '[20-22].md'), '# Chapter 20: Combined Chapters\n');
-  fs.writeFileSync(path.join(customRoot, 'finale.md'), '# Chapter 30 — Heading Fallback\n');
+  fs.writeFileSync(path.join(customRoot, '[20-22].md'), '# Chapter 20: Combined Chapters\n\nThe bell rang.\n');
+  fs.writeFileSync(path.join(customRoot, 'finale.md'), '# Chapter 30 — Heading Fallback\n\nNo one came.\n');
   fs.writeFileSync(path.join(customRoot, 'chapter_01000.md'), '# Chapter 1000: Far Future\n\nThe clock stops.\n');
   fs.writeFileSync(path.join(customRoot, 'chapter_999999999999999999999.md'), '# Not a chapter\n');
 
@@ -275,12 +275,35 @@ test('chapter inventory flags files without prose and takes the latest number fr
   const library = new StoryLibrary(root);
   const inventory = library.listChapters();
   assert.equal(inventory.latestChapterNumber, 12);
+  assert.equal(inventory.count, 7);
+  assert.equal(inventory.uniqueChapterCount, 7);
+  assert.equal(inventory.chapterFileCount, 12);
+  assert.deepEqual(inventory.gaps, [5, 6, 7, 8, 9]);
   assert.deepEqual(inventory.chapters.filter(c => c.empty).map(c => c.number), [13, 14, 15, 16, 17, 22]);
   assert.equal(library.listChapters(undefined, 1, 0, 'descending').latestChapterNumber, 12);
 
   fs.mkdirSync(path.join(root, 'novels', 'new', 'content'), { recursive: true });
   fs.writeFileSync(path.join(root, 'novels', 'new', 'content', '1.md'), '# Chapter 1\n');
-  assert.equal(library.listChapters('new').latestChapterNumber, null);
+  const empty = library.listChapters('new');
+  assert.equal(empty.latestChapterNumber, null);
+  assert.equal(empty.count, 0);
+  assert.equal(empty.chapterFileCount, 1);
+  assert.equal(empty.gapCount, 0);
+});
+
+test('empty files stay listed without filling or extending gaps between written chapters', async t => {
+  const { root, client } = await connectStoryLookup(t);
+  const content = path.join(root, 'novels', 'clockwork-city', 'content');
+  fs.writeFileSync(path.join(content, '[3-9].md'), '# Chapter 3\n');
+  fs.writeFileSync(path.join(content, '999.md'), '');
+  const result = await client.callTool({ name: 'list_chapters', arguments: {} });
+  const inventory = JSON.parse(resultText(result));
+  assert.equal(inventory.count, 3);
+  assert.equal(inventory.chapterFileCount, 5);
+  assert.equal(inventory.latestChapterNumber, 10);
+  assert.deepEqual(inventory.gaps, [3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(inventory.chapters[2].empty, true);
+  assert.equal(inventory.chapters[4].empty, true);
 });
 
 test('descending chapter order uses represented range end', t => {
@@ -377,7 +400,7 @@ test('installer merges MCP configs, keeps settings, and binds the installation r
 command = "old-command"
 
 [mcp_servers.novel-writer.env]
-OLD_VALUE = "remove-me"
+COLOR = "red"
 
 [mcp_servers.keep-me]
 command = "keep-command"
@@ -420,14 +443,14 @@ command = "keep-command"
   assert.deepEqual(opencode.mcp['novel-writer'].command.slice(0, 2), ['npx', '--yes']);
   assertProjectRootArgument(opencode.mcp['novel-writer'].command);
   assert.equal(opencode.mcp['novel-writer'].cwd, root);
-  assert.equal(opencode.mcp['novel-writer'].enabled, true);
+  assert.equal(opencode.mcp['novel-writer'].enabled, undefined);
   assert.equal(opencode.mcp.servers, undefined);
   assert.deepEqual(opencode.mcp['keep-me'].command, ['keep-command']);
   assert.equal(opencode.theme, 'system');
   const codex = fs.readFileSync(path.join(root, '.codex', 'config.toml'), 'utf8');
   assert.equal((codex.match(/\[mcp_servers\.novel-writer\]/g) || []).length, 1);
   assert.match(codex, /model = "gpt-test"/);
-  assert.doesNotMatch(codex, /remove-me/);
+  assert.match(codex, /COLOR = "red"/);
   assert.match(codex, /\[mcp_servers\.keep-me\]/);
   const servers = z.object({
     'novel-writer': z.object({ args: z.array(z.string()), cwd: z.string() }),
@@ -711,10 +734,16 @@ test('Story Lookup points to conversion only for missing records with signs of a
   assert.equal(JSON.parse(resultText(partial)).count, 2);
   fs.rmdirSync(tracking);
   await check(false);
-  for (const marker of ['specification.md', 'knowledge/strategic-reversals.md']) {
+  for (const marker of ['specification.md', 'knowledge/strategic-reversals.md', 'creative-plan.md',
+    'tasks.md', 'comics-plan.md', 'comics-task.md']) {
     fs.writeFileSync(path.join(novel, marker), '# Older file\n');
     await check(true);
     fs.unlinkSync(path.join(novel, marker));
+  }
+  for (const marker of ['sheets', 'comic']) {
+    fs.mkdirSync(path.join(novel, marker));
+    await check(true);
+    fs.rmdirSync(path.join(novel, marker));
   }
 });
 

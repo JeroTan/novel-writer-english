@@ -5,7 +5,7 @@ import { prepareMcpConfig, resetMcpCache } from './mcp-config.js';
 import { oldFiles, checkCleanup, checkLinks, moveOldFiles, wasShipped } from './cleanup.js';
 import { packageVersion } from './package.js';
 import { findStories } from './story-folders.js';
-import { installationPlan } from './plan.js';
+import { installationPlan, uniqueWrites } from './plan.js';
 import { TOOLS, type Tool, type ToolKey } from './tools.js';
 
 export type ConflictChoice = 'skip' | 'overwrite' | 'skip-all' | 'overwrite-all';
@@ -32,10 +32,15 @@ interface InstallOptions {
 
 function checkStoryFolders() {
   const stories = findStories('.');
-  if (!stories || stories === 'linked') return stories;
-  requireWritable('.', true);
+  if (!stories) return;
   if (fs.lstatSync('novels', { throwIfNoEntry: false })) {
     throw new Error('Found a novel in stories/ and novels/ already exists. Move one aside without merging or replacing files, then run the Installer again.');
+  }
+  if (stories === 'linked') return stories;
+  requireWritable('.', true);
+  // Shares without file IDs can still reveal a folder swap during prompts.
+  if (!stories.ino || !stories.dev) {
+    return JSON.stringify([stories.birthtimeMs, stories.mtimeMs, fs.readdirSync('stories').sort()]);
   }
   return `${stories.dev}:${stories.ino}`;
 }
@@ -63,6 +68,7 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
   const plan = installationPlan(selectedTools, version);
   const destinations = plan.flatMap(step => step.files.map(file => file.filePath));
   const { recognised, edited, policies, unknown, otherTools } = oldFiles(selectedTools, destinations);
+  const unique = uniqueWrites(plan);
   onDiscovery({ unknown, otherTools });
   const backup = path.join('.novel-writer-backup', new Date().toISOString().replaceAll(':', '-'));
   // Codex policies that disable a retained skill belong to its upgrade.
@@ -74,16 +80,9 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
   if (!move) {
     for (const file of candidates) recognised.delete(file);
   }
-  let cleanupPolicy = options.policy;
-  for (const [file, bytes] of edited) {
-    const action = move || policies.has(file) ? cleanupPolicy ?? await askConflict(file, true) : 'skip';
-    if (action === 'skip-all' || action === 'overwrite-all') cleanupPolicy = action;
-    if (action === 'skip' || action === 'skip-all') skippedFiles.push(file);
-    else recognised.set(file, bytes);
-  }
   const copies = new Map<string, Buffer | string>();
   const steps = [];
-  for (const { files, ...step } of plan) {
+  for (const { files, ...step } of unique) {
     const writes: Write[] = [];
     let skipped = 0;
     for (const file of files) {
@@ -103,6 +102,21 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
       writes.push({ ...file, previous });
     }
     steps.push({ ...step, writes, skipped });
+  }
+
+  // A retained skill keeps its invocation settings when the author skips it.
+  for (const [policyFile, skill] of policies) {
+    if (skippedFiles.includes(skill)) {
+      recognised.delete(policyFile);
+      if (edited.delete(policyFile)) skippedFiles.push(policyFile);
+    }
+  }
+  let cleanupPolicy = options.policy;
+  for (const [file, bytes] of edited) {
+    const action = move || policies.has(file) ? cleanupPolicy ?? await askConflict(file, true) : 'skip';
+    if (action === 'skip-all' || action === 'overwrite-all') cleanupPolicy = action;
+    if (action === 'skip' || action === 'skip-all') skippedFiles.push(file);
+    else recognised.set(file, bytes);
   }
 
   // Finish every prompt before checking settings or changing anything.
@@ -142,8 +156,7 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
   if (renamed) options.onRename();
   if (cleanup) onCleanup(recognised.size, backup, copies.size);
   for (const [file, content] of missing) {
-    // Never open an existing entry, even if a link appeared after the check.
-    fs.writeFileSync(file, content, { flag: 'wx' });
+    replaceFile(root, { filePath: file, content, previous: undefined });
   }
   for (const { toolKey, writes, skillCount, skipped } of steps) {
     const tool = toolKey && TOOLS[toolKey];

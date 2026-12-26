@@ -28,7 +28,9 @@ const oldCommand: Record<LegacyTool, (name: string) => string> = {
 };
 
 function retainedPolicy(file: string, destinations: string[]) {
-  return file.endsWith('openai.yaml') && destinations.includes(path.join(path.dirname(file), '..', 'SKILL.md'));
+  if (!file.endsWith('openai.yaml')) return;
+  const skill = path.join(path.dirname(file), '..', 'SKILL.md');
+  return destinations.includes(skill) ? skill : undefined;
 }
 
 function isOldFile(file: string, listings: Listings, destinations: string[]) {
@@ -95,7 +97,7 @@ export function oldFiles(selectedTools: ToolKey[], destinations: string[]) {
   const listings: Listings = new Map();
   const recognised: RecognisedFiles = new Map();
   const edited: RecognisedFiles = new Map();
-  const policies = new Set<string>();
+  const policies = new Map<string, string>();
   const unknown = [];
   const otherTools = [];
   const selectedDirs = new Set(selectedTools.map(key => TOOLS[key].dir));
@@ -116,7 +118,8 @@ export function oldFiles(selectedTools: ToolKey[], destinations: string[]) {
         continue;
       }
       const description = descriptions && readDescription(file, bytes);
-      if (retainedPolicy(file, destinations)) policies.add(file);
+      const skill = retainedPolicy(file, destinations);
+      if (skill) policies.set(file, skill);
       if (descriptions && !(typeof description === 'string' && descriptions.includes(description))) {
         if (selected) unknown.push(file);
       } else if (!descriptions && !wasShipped(file, bytes)) {
@@ -166,7 +169,9 @@ export function checkCleanup(files: RecognisedFiles, backup: string, destination
       throw new Error(`Old file changed during installation: ${file}. Run the Installer again.`);
     }
     requireWritable(path.dirname(file), true);
-    if (fs.lstatSync(file).dev !== device) throw new Error(`Cannot move ${file} across filesystems.`);
+    // Some network shares report zero. The move still fails safely on EXDEV.
+    const sourceDevice = fs.lstatSync(file).dev;
+    if (sourceDevice && device && sourceDevice !== device) throw new Error(`Cannot move ${file} across filesystems.`);
     const folder = path.dirname(file);
     folders.add(folder);
     if (path.basename(file) === 'SKILL.md' && path.basename(path.dirname(folder)) !== 'skills') {

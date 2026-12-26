@@ -3,12 +3,13 @@ import matter from 'gray-matter';
 import { stringify as stringifyToml } from 'smol-toml';
 import type { Tool } from './tools.js';
 
+export const sharedHint = '\nIn Codex CLI, suggest skills with `$` (for example, `$novel-plan`). In Antigravity, use `/` (for example, `/novel-plan`).\n';
+
 export function renderSkill(tool: Tool, filePath: string, markdown: string) {
   const { data: { name, description }, content } = matter(markdown);
   if (tool.dir === '.agents') {
     // Codex and Antigravity read the same skill, even when installed separately.
-    const hint = 'In Codex CLI, suggest skills with `$` (for example, `$novel-plan`). In Antigravity, use `/` (for example, `/novel-plan`).';
-    markdown = markdown.slice(0, -content.length) + '\n' + hint + '\n' + content;
+    markdown = markdown.slice(0, -content.length) + sharedHint + content;
   }
 
   const files = [{ filePath, content: markdown }];

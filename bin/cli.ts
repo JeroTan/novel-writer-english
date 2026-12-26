@@ -115,6 +115,14 @@ async function main() {
     log('');
   }
 
+  const selectedDirs = new Set(selectedTools.map(key => TOOLS[key].dir));
+  for (const entry of fs.readdirSync('.', { withFileTypes: true })) {
+    const dir = entry.name.toLowerCase();
+    if (selectedDirs.has(dir) && (entry.isSymbolicLink() || (entry.isDirectory() && dir !== entry.name))) {
+      warn(`Older files in ${entry.name}/ were not checked because the folder is linked or uses different capitalization.`);
+    }
+  }
+
   header('📦 Installing workflow...');
 
   const invocation = (name: string) => selectedTools.includes('codex') ? `/${name} ($${name} in Codex CLI)` : `/${name}`;

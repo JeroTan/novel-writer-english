@@ -30,7 +30,7 @@ test('the packed Installer and Story Lookup work with production dependencies al
   const installed = path.join(cwd, 'node_modules', 'novel-writer-english');
   for (const dir of ['src', 'dist/bin', 'dist/src']) {
     for (const file of fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })) {
-      if (/\.(md|json|js)$/.test(file)) {
+      if (/\.(md|json|js|svg)$/.test(file)) {
         assert.ok(fs.existsSync(path.join(installed, dir, file)), `Missing from package: ${dir}/${file}`);
       }
     }
@@ -55,7 +55,7 @@ test('the packed Installer and Story Lookup work with production dependencies al
   });
   for (const dir of ['.claude', '.agents', '.opencode', '.gemini']) {
     const folder = path.join(cwd, dir);
-    assert.equal(fs.readdirSync(path.join(folder, 'skills')).length, 17, dir);
+    assert.deepEqual(fs.readdirSync(path.join(folder, 'skills')).sort(), fs.readdirSync('src/skills').sort(), dir);
     const plan = fs.readFileSync(path.join(folder, 'skills/novel-plan/SKILL.md'), 'utf8');
     for (const file of ['information/guide/story-files.md', 'templates/specification/spec.md']) {
       assert.ok(plan.includes(dir + '/' + file), dir);

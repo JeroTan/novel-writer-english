@@ -167,7 +167,7 @@ test('with tools preselected, Skip applies only to the named file', interactive,
 
 function codexLookup(config: Record<string, unknown>) {
   return z.object({
-    'novel-writer': z.looseObject({ args: z.array(z.string()) }),
+    'novel-writer': z.looseObject({ args: z.array(z.string()), env: z.record(z.string(), z.string()).optional() }),
   }).parse(config.mcp_servers)['novel-writer'];
 }
 
@@ -179,7 +179,7 @@ test('Codex keeps comments, arrays of tables and other settings after replacing 
   const previous = `[mcp_servers."novel-writer"]
 command = "old-command"
 [mcp_servers."novel-writer".env]
-OLD = "remove-me"
+COLOR = "blue"
 `;
   const after = `# My profiles
 [[profiles]] # first
@@ -199,26 +199,26 @@ command = "keep-command"  # custom
   assert.deepEqual(config.profiles, parseToml(after).profiles);
   assert.ok(first.startsWith(before));
   assert.ok(first.includes(after));
-  assert.equal(codexLookup(config).env, undefined);
+  assert.deepEqual(codexLookup(config).env, { COLOR: 'blue' });
   assert.ok(codexLookup(config).args.includes('mcp'));
-  assert.doesNotMatch(first, /old-command|remove-me/);
+  assert.doesNotMatch(first, /old-command/);
 
   install(root, 'codex');
   assert.equal(fs.readFileSync(file, 'utf8'), first);
 });
 
-test('reinstalling Codex keeps Author settings inside old markers and removes stale subtables outside', t => {
+test('reinstalling Codex keeps Author settings inside old markers and custom subtables outside', t => {
   const root = makeProject(t);
   const file = path.join(root, '.codex/config.toml');
   install(root, 'codex');
   const previous = fs.readFileSync(file, 'utf8');
   const settings = '# custom tool\n[mcp_servers.other]\ncommand = "other"\n';
   const edited = previous.replace('# <<<', settings + '# <<<');
-  fs.writeFileSync(file, edited + '[mcp_servers.novel-writer.env]\nOLD = "stale"\n');
+  fs.writeFileSync(file, edited + '[mcp_servers.novel-writer.env]\nCOLOR = "green"\n');
   install(root, 'codex');
   const updated = fs.readFileSync(file, 'utf8');
   assert.ok(updated.includes(settings));
-  assert.equal(codexLookup(parseToml(updated)).env, undefined);
+  assert.deepEqual(codexLookup(parseToml(updated)).env, { COLOR: 'green' });
 });
 
 test('Codex leaves table-like text in multiline values untouched', t => {
@@ -281,7 +281,8 @@ function fileLink(t: TestContext, target: string, link: string) {
   }
 }
 
-for (const marker of ['specification.md', 'specification', 'knowledge', 'content']) {
+for (const marker of ['specification.md', 'specification', 'knowledge', 'content', 'sheets', 'creative-plan.md',
+  'tasks.md', 'tracking', 'comic', 'comics-plan.md', 'comics-task.md']) {
   test(`a novel with ${marker} moves the entire stories folder intact and suggests alignment`, t => {
     const root = makeProject(t);
     const original = path.join(root, 'stories');
@@ -299,10 +300,9 @@ for (const marker of ['specification.md', 'specification', 'knowledge', 'content
   });
 }
 
-test('unrelated stories stay in place even beside novels or with a linked novel', t => {
+test('unrelated stories stay in place even beside novels/', t => {
   const root = makeProject(t);
   customise(root, ['stories/news/story.md', 'stories/specification.md', 'novels/book/content/ch1.md']);
-  fs.symlinkSync(path.join(root, 'novels/book'), path.join(root, 'stories/link'), 'junction');
   assert.doesNotMatch(install(root, 'gemini'), /Renamed stories/);
   assert.equal(fs.readFileSync(path.join(root, 'stories/news/story.md'), 'utf8'), 'My changes');
 });
@@ -776,12 +776,7 @@ test('a missing CLI reports a startup failure and exits non-zero', t => {
 });
 
 const workflowDirs = ['.claude', '.agents', '.opencode', '.gemini'];
-const skills = [
-  'novel-authentic-voice', 'novel-brainstorm', 'novel-comics-generate', 'novel-comics-plan',
-  'novel-comics-revise', 'novel-cover-art', 'novel-drafter', 'novel-editor', 'novel-guide-me',
-  'novel-meta', 'novel-plan', 'novel-scene-maker', 'novel-sheets', 'novel-specify',
-  'novel-update-alignment', 'novel-uploader-guidelines', 'novel-writer',
-];
+const skills = fs.readdirSync(path.join(source, 'skills')).sort();
 
 const retiredSkills = new Set([
   'chapter-illustration-prompter', 'consistency-checker', 'pre-write-checklist', 'requirement-detector',
@@ -811,11 +806,10 @@ test('next steps show how to start and get help, including the Codex prefix', t 
   assert.doesNotMatch(install(root, 'claude'), /\$novel-/);
 });
 
-test('all 17 Novel Skills support automatic and typed invocation, with one menu entry per tool', t => {
+test('all shipped Novel Skills support automatic and typed invocation, with one menu entry per tool', t => {
   const root = makeProject(t);
   const output = install(root, allTools);
-  assert.equal(output.match(/17 Novel Skills\b/g)?.length, 4);
-  assert.deepEqual(fs.readdirSync(path.join(source, 'skills')).sort(), skills);
+  assert.equal(output.split(`${skills.length} Novel Skills`).length - 1, workflowDirs.length);
   for (const dir of workflowDirs) {
     const folders = path.join(root, dir, 'skills');
     const commands = path.join(root, dir, 'commands');
@@ -953,7 +947,7 @@ test('Antigravity alone gets a complete workflow and keeps other workspace MCP s
   const lookup = config.mcpServers['novel-writer'];
   assert.equal(lookup.command, process.platform === 'win32' ? 'cmd' : 'npx');
   assert.ok(lookup.args.includes('mcp'));
-  assert.equal(fs.readdirSync(path.join(root, '.agents/skills')).length, 17);
+  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')).sort(), skills);
   assert.ok(fs.existsSync(path.join(root, '.agents/templates/specification/premise.md')));
   assert.ok(!fs.existsSync(path.join(root, '.codex')));
 });
@@ -1047,6 +1041,12 @@ const installs: Record<string, Record<string, string>> = JSON.parse(brotliDecomp
 ).toString());
 
 const shipped = installs['1.6.0'];
+const retiredCount = Object.keys(shipped).filter(file => {
+  if (!file.startsWith('.')) return !fs.existsSync(path.join(source, file));
+  const [, tree, name, ...rest] = file.split('/');
+  if (tree === 'commands') return !skills.includes(path.parse(name).name);
+  return !fs.existsSync(path.join(source, tree, name, ...rest));
+}).length;
 
 function installOld(t: TestContext, files = shipped) {
   const root = makeProject(t);
@@ -1062,8 +1062,10 @@ function projectFiles(root: string) {
     .filter(file => !file.startsWith(backupDir) && fs.statSync(path.join(root, file)).isFile()).sort();
 }
 
-for (const [version, files] of Object.entries(installs)) {
+for (const version of ['1.4.0', '1.4.1', '1.5.0', '1.5.1', '1.6.0']) {
   test(`upgrading ${version} with Skip leaves a clean install and backs up every retired file`, t => {
+    const files = installs[version];
+    assert.ok(files, `Missing ${version} install fixture`);
     const root = installOld(t, files);
     const clean = makeProject(t);
     install(clean, allTools, undefined, 'no');
@@ -1091,7 +1093,7 @@ test('a CRLF checkout of 1.6.0 keeps original line endings in the backup and nee
   const root = installOld(t, files);
   const output = install(root, allTools, undefined, 'no', 'yes');
   assert.doesNotMatch(output, /Kept |not recognised/);
-  assert.match(output, /Moved 249 files/);
+  assert.ok(output.includes(`Moved ${retiredCount} files`));
   const [stamp] = fs.readdirSync(path.join(root, backupDir));
   const file = '.claude/skills/novel-planner/SKILL.md';
   assert.equal(fs.readFileSync(path.join(root, backupDir, stamp, file), 'utf8'), files[file]);
@@ -1126,7 +1128,7 @@ test('cleanup moves edited files once, keeps extra files and removes only empty 
   assert.match(backups[0], /^\d{4}-\d\d-\d\dT/);
   const backup = path.join(backupDir, backups[0]);
   assert.ok(output.includes(backup));
-  assert.match(output, /Moved 7 files/);
+  assert.ok(output.includes(`Moved ${oldFiles.length} files`));
   for (const file of oldFiles) {
     assert.equal(fs.readFileSync(path.join(root, backup, file), 'utf8'), editedFile(file), file);
     assert.ok(!fs.existsSync(path.join(root, file)), file);
@@ -1160,7 +1162,7 @@ test('an untouched 1.6.0 install needs only the cleanup confirmation', interacti
   const root = installOld(t);
   const output = await answerPrompts(root, allTools, [['Move these files to the backup?', '\r']]);
   assert.doesNotMatch(output, /Conflict:/);
-  assert.match(output, /Moved 249 files/);
+  assert.ok(output.includes(`Moved ${retiredCount} files`));
   assert.ok(!fs.existsSync(path.join(root, '.agents/skills/novel-writer/agents/openai.yaml')));
 });
 
@@ -1406,9 +1408,8 @@ test('only descriptions shipped at the exact legacy path qualify for cleanup', t
   }
 });
 
-test('the complete four-tool legacy install moves all 208 files with their original bytes', t => {
+test('the complete four-tool legacy install moves every file with its original bytes', t => {
   const root = makeProject(t);
-  assert.equal(legacyFiles.size, 208);
   seedUpgrade(root, legacyFiles.keys());
   const planner = '.gemini/commands/novel/planner.toml';
   fs.writeFileSync(path.join(root, planner), editedFile(planner)
@@ -1713,6 +1714,9 @@ for (const kind of ['regular', 'linked', 'different case']) {
     for (const file of files) fs.writeFileSync(path.join(root, file), bytes);
     const output = install(root, 'claude', 'overwrite', 'no', 'no');
     assert.match(output, /Saved 4 edited/);
+    const warnings = output.split('\n').filter(line => /older files.*not checked/i.test(line));
+    assert.equal(warnings.length, kind === 'regular' ? 0 : 1);
+    if (warnings.length) assert.match(warnings[0], /\.claude/i);
     const [stamp] = fs.readdirSync(path.join(root, backupDir));
     for (const file of files) {
       assert.deepEqual(fs.readFileSync(path.join(root, backupDir, stamp, file)), bytes, file);
@@ -1729,10 +1733,10 @@ for (const [file, existing] of [['NOVEL_WORKFLOW.md', true], ['NOVEL_WORKFLOW.md
     const preload = path.join(root, 'late.cjs');
     fs.writeFileSync(preload, `
       const fs = require('node:fs');
-      const write = fs.writeFileSync;
-      fs.writeFileSync = function (name, ...rest) {
-        if (name === 'AGENTS.md') write('${file}', 'Late changes');
-        return write(name, ...rest);
+      const link = fs.linkSync;
+      fs.linkSync = (from, to) => {
+        if (to === 'AGENTS.md') fs.writeFileSync('${file}', 'Late changes');
+        return link(from, to);
       };
     `);
     assert.throws(() => execFileSync(process.execPath, ['--require', preload, installer],
@@ -1881,4 +1885,317 @@ test('a protected project root stops the rename before cleanup, even with a writ
   } finally {
     fs.chmodSync(root, 0o700);
   }
+});
+
+test('updating Story Lookup changes only the launch fields in all five settings files', t => {
+  const root = makeProject(t);
+  const custom = { env: { COLOR: 'blue' }, timeout: 12345, trust: true, enabled: false, disabled_tools: ['list_chapters'] };
+  const old = { command: 'old', args: ['old'], cwd: '/old' };
+  for (const [key, file] of Object.entries(settings)) {
+    const target = path.join(root, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    if (key === 'codex') {
+      fs.writeFileSync(target, `[mcp_servers.novel-writer]
+command = "old"
+args = ["old"]
+cwd = "/old"
+enabled = false
+disabled_tools = ["list_chapters"]
+startup_timeout_sec = 12
+[mcp_servers.novel-writer.env]
+COLOR = "blue"
+`);
+    } else if (key === 'opencode') {
+      fs.writeFileSync(target, JSON.stringify({ mcp: { 'novel-writer': {
+        type: 'local', command: ['old'], cwd: '/old', environment: custom.env, enabled: false, timeout: 12345,
+      } } }));
+    } else fs.writeFileSync(target, JSON.stringify({ mcpServers: { 'novel-writer': { ...old, ...custom } } }));
+  }
+  install(root, allTools);
+  const read = (key: string) => fs.readFileSync(path.join(root, settings[key]), 'utf8');
+  for (const key of ['claude', 'gemini', 'antigravity']) {
+    const { command, args, cwd, ...rest } = JSON.parse(read(key)).mcpServers['novel-writer'];
+    assert.deepEqual(rest, custom, key);
+    assert.notEqual(command, 'old');
+    assert.ok(args.includes('mcp'));
+    assert.equal(cwd, fs.realpathSync.native(root));
+  }
+  const { command, cwd, ...rest } = JSON.parse(read('opencode')).mcp['novel-writer'];
+  assert.deepEqual(rest, { type: 'local', environment: custom.env, enabled: false, timeout: 12345 });
+  assert.ok(command.includes('mcp'));
+  assert.equal(cwd, fs.realpathSync.native(root));
+  const codex = codexLookup(parseToml(read('codex')));
+  assert.deepEqual(codex.env, custom.env);
+  assert.equal(codex.enabled, false);
+  assert.deepEqual(codex.disabled_tools, custom.disabled_tools);
+  assert.equal(codex.startup_timeout_sec, 12);
+  assert.ok(codex.args.includes('mcp'));
+  assert.equal(codex.cwd, fs.realpathSync.native(root));
+});
+
+for (const tool of ['gemini', 'codex']) {
+  test(`non-UTF-8 ${tool} settings stop installation before any changes`, t => {
+    const root = makeProject(t);
+    const file = path.join(root, settings[tool]);
+    fs.mkdirSync(path.dirname(file));
+    const text = tool === 'codex' ? 'model = "?"' : '{"model":"?"}';
+    const bytes = Buffer.from(text);
+    bytes[bytes.indexOf('?')] = 0xff;
+    fs.writeFileSync(file, bytes);
+    assert.throws(() => install(root, 'claude,' + tool), error => {
+      const output = failureOutput(error);
+      assert.ok(output.includes(path.basename(file)));
+      assert.match(output, /UTF-8/);
+      return true;
+    });
+    assert.deepEqual(fs.readFileSync(file), bytes);
+    assert.deepEqual(fs.readdirSync(root), [path.dirname(settings[tool])]);
+  });
+}
+
+for (const [file, token] of [['.claude/skills/novel-plan/SKILL.md', 'name: novel-plan'], ['.mcp.json', '"mcpServers"']]) {
+  test(`a full disk leaves no incomplete ${file} or temporary file`, t => {
+    const root = makeProject(t);
+    const preload = path.join(root, 'full.cjs');
+    fs.writeFileSync(preload, `
+      const fs = require('node:fs');
+      const write = fs.writeFileSync;
+      fs.writeFileSync = (target, data, options) => {
+        if (typeof data === 'string' && data.includes('${token}')) {
+          write(target, data.slice(0, 7), options);
+          throw new Error('Disk full');
+        }
+        return write(target, data, options);
+      };
+    `);
+    assert.throws(() => execFileSync(process.execPath, ['--require', preload, installer], options(root, 'claude')),
+      error => /Disk full/.test(failureOutput(error)));
+    assert.ok(!fs.existsSync(path.join(root, file)));
+    assert.ok(!projectFiles(root).some(file => file.endsWith('.tmp')));
+    install(root, 'claude');
+    assert.ok(fs.readFileSync(path.join(root, file), 'utf8').includes(token));
+  });
+}
+
+for (const link of ['stories', 'stories/book']) {
+  test(`linked ${link} beside novels/ stops before any writes`, t => {
+    const root = makeProject(t);
+    customise(root, ['original/book/content/ch1.md', 'novels/current/content/ch2.md']);
+    const dest = path.join(root, link);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.symlinkSync(path.join(root, link === 'stories' ? 'original' : 'original/book'), dest, 'junction');
+    const before = projectFiles(root);
+    assert.throws(() => install(root, 'claude'), error => /stories\/.*novels\//.test(failureOutput(error)));
+    assert.deepEqual(projectFiles(root), before);
+    assert.ok(fs.lstatSync(dest).isSymbolicLink());
+  });
+}
+
+test('skipping edited Codex skills keeps their original and customized policies without another prompt', interactive, async t => {
+  const root = installOld(t);
+  const editor = '.agents/skills/novel-editor/';
+  const writer = '.agents/skills/novel-writer/';
+  const policy = 'agents/openai.yaml';
+  customise(root, [editor + 'SKILL.md', writer + 'SKILL.md', writer + policy]);
+  const output = await answerPrompts(root, 'codex', [
+    ['Move these files to the backup?', '\r'],
+    ['Conflict: ' + editor + 'SKILL.md', '\x1b[A\r'],
+  ]);
+  assert.ok(!output.includes('Conflict: ' + writer + policy));
+  assert.equal(fs.readFileSync(path.join(root, editor + policy), 'utf8'), shipped[editor + policy]);
+  assert.equal(fs.readFileSync(path.join(root, writer + policy), 'utf8'), 'My changes');
+  assert.ok(!fs.existsSync(path.join(root, '.agents/skills/novel-meta', policy)));
+});
+
+test('declining Story Lookup warns about old linked settings only inside the project', t => {
+  const root = makeProject(t);
+  const outside = makeProject(t);
+  for (const [tool, dir] of [['claude', root], ['gemini', outside]]) {
+    const target = path.join(dir, 'saved.json');
+    fs.writeFileSync(target, installs['1.5.1']['.mcp.json']);
+    const link = path.join(root, settings[tool]);
+    fs.mkdirSync(path.dirname(link), { recursive: true });
+    if (!fileLink(t, target, link)) return;
+  }
+  const output = install(root, 'claude,gemini', 'skip', 'no');
+  assert.match(output, /\.mcp\.json.*still reads stories\//);
+  assert.doesNotMatch(output, /settings\.json.*still reads stories\//);
+  assert.equal(fs.readFileSync(path.join(root, 'saved.json'), 'utf8'), installs['1.5.1']['.mcp.json']);
+});
+
+function shareFolders(root: string, tree: string) {
+  const shared = path.join(root, '.agents', tree);
+  fs.mkdirSync(shared, { recursive: true });
+  fs.mkdirSync(path.join(root, '.claude'));
+  fs.symlinkSync(shared, path.join(root, '.claude', tree), 'junction');
+  return shared;
+}
+
+test('incompatible tool-specific content in linked skill folders stops before any change', t => {
+  const root = makeProject(t);
+  shareFolders(root, 'skills');
+  customise(root, ['stories/book/specification.md']);
+  seedUpgrade(root, [oldFiles[0]]);
+  const before = projectFiles(root);
+  assert.throws(() => install(root, 'claude,codex', 'overwrite', 'yes', 'yes'), error => {
+    const output = failureOutput(error);
+    assert.match(output, /different content/i);
+    assert.match(output, /\.claude.*\.agents/);
+    return true;
+  });
+  assert.deepEqual(projectFiles(root), before);
+  assert.ok(!fs.existsSync(path.join(root, backupDir)));
+  assert.ok(fs.existsSync(path.join(root, 'stories')));
+});
+
+test('identical files under linked tool folders are written only once', t => {
+  const root = makeProject(t);
+  const shared = shareFolders(root, 'templates');
+  const output = install(root, 'claude,codex', 'overwrite', 'no');
+  assert.ok(fs.existsSync(path.join(shared, 'specification/spec.md')));
+  const count = (tree: string) => projectFiles(path.join(source, tree)).length;
+  assert.ok(output.includes(`${count('skills') + count('information')} files copied`));
+});
+
+// Exercise the same CLI with a skill that needs no tool-specific paths.
+test('linked copies differing only by the Codex hint use the shared version in either order', t => {
+  const pkg = makeProject(t);
+  for (const folder of ['dist/bin', 'dist/src/installer', 'src/installer/legacy-descriptions.json', 'package.json']) {
+    fs.cpSync(path.join(source, '..', folder), path.join(pkg, folder), { recursive: true });
+  }
+  fs.symlinkSync(path.resolve('node_modules'), path.join(pkg, 'node_modules'), 'junction');
+  for (const tree of ['skills/novel-example', 'information', 'templates']) fs.mkdirSync(path.join(pkg, 'src', tree), { recursive: true });
+  fs.writeFileSync(path.join(pkg, 'src/skills/novel-example/SKILL.md'), '---\nname: novel-example\ndescription: Example\n---\nExample text.\n');
+  for (const tools of ['codex,claude', 'claude,codex']) {
+    const root = makeProject(t);
+    const folder = shareFolders(root, 'skills');
+    execFileSync(process.execPath, [path.join(pkg, 'dist/bin/install.js')], options(root, tools, 'skip', 'no'));
+    const text = fs.readFileSync(path.join(folder, 'novel-example/SKILL.md'), 'utf8');
+    assert.match(text, /Codex CLI.*\$novel-plan/);
+    assert.ok(text.endsWith('Example text.\n'));
+  }
+});
+
+test('publishing a completed file never replaces a name taken after the last check', t => {
+  const root = makeProject(t);
+  const preload = path.join(root, 'publish-race.cjs');
+  fs.writeFileSync(preload, `
+    const fs = require('node:fs');
+    const link = fs.linkSync;
+    fs.linkSync = (from, to) => {
+      if (to === 'NOVEL_WORKFLOW.md') fs.writeFileSync(to, 'Author copy');
+      return link(from, to);
+    };
+  `);
+  assert.throws(() => execFileSync(process.execPath, ['--require', preload, installer], options(root, 'claude')),
+    error => /NOVEL_WORKFLOW\.md/.test(failureOutput(error)));
+  assert.equal(fs.readFileSync(path.join(root, 'NOVEL_WORKFLOW.md'), 'utf8'), 'Author copy');
+  assert.ok(!projectFiles(root).some(file => file.endsWith('.tmp')));
+});
+
+for (const code of ['ENOTSUP', 'EPERM', 'ENOSYS']) {
+  test(`new files are published intact when hard links fail with ${code}`, t => {
+    const root = makeProject(t);
+    const preload = path.join(root, 'no-links.cjs');
+    fs.writeFileSync(preload, `
+      require('node:fs').linkSync = () => {
+        throw Object.assign(new Error('No hard links'), { code: '${code}' });
+      };
+    `);
+    execFileSync(process.execPath, ['--require', preload, installer], options(root, 'claude'));
+    assert.equal(fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n');
+    assert.equal(fs.readFileSync(path.join(root, '.claude/skills/novel-plan/SKILL.md'), 'utf8'),
+      fs.readFileSync(path.join(source, 'skills/novel-plan/SKILL.md'), 'utf8').replaceAll('[user_agent]', '.claude'));
+    assert.ok(JSON.parse(fs.readFileSync(path.join(root, '.mcp.json'), 'utf8')).mcpServers['novel-writer']);
+    assert.ok(!projectFiles(root).some(file => file.endsWith('.tmp')));
+  });
+}
+
+test('the rename fallback stops if the author took the name during a failed link', t => {
+  const root = makeProject(t);
+  const preload = path.join(root, 'fallback-race.cjs');
+  fs.writeFileSync(preload, `
+    const fs = require('node:fs');
+    fs.linkSync = (from, to) => {
+      fs.writeFileSync(to, 'Author copy');
+      throw Object.assign(new Error('No hard links'), { code: 'ENOTSUP' });
+    };
+  `);
+  assert.throws(() => execFileSync(process.execPath, ['--require', preload, installer], options(root, 'claude')),
+    error => /AGENTS\.md appeared during installation/.test(failureOutput(error)));
+  assert.equal(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), 'Author copy');
+  assert.ok(!projectFiles(root).some(file => file.endsWith('.tmp')));
+});
+
+test('an EEXIST from publication stops even if the competing file has gone', t => {
+  const root = makeProject(t);
+  const preload = path.join(root, 'exists.cjs');
+  fs.writeFileSync(preload, `
+    require('node:fs').linkSync = () => {
+      throw Object.assign(new Error('File already existed'), { code: 'EEXIST' });
+    };
+  `);
+  assert.throws(() => execFileSync(process.execPath, ['--require', preload, installer], options(root, 'claude', undefined, 'no')),
+    error => /File already existed/.test(failureOutput(error)));
+  assert.deepEqual(fs.readdirSync(root), ['exists.cjs']);
+});
+
+test('upgrades preserve originals and refresh settings without fchmod or a device ID', t => {
+  const root = installOld(t);
+  const guide = 'NOVEL_WORKFLOW.md';
+  customise(root, [guide, 'stories/Book/content/1.md']);
+  fs.writeFileSync(path.join(root, '.mcp.json'), '{"other":42}');
+  const preload = path.join(root, 'share.cjs');
+  fs.writeFileSync(preload, `
+    const fs = require('node:fs');
+    const stat = fs.lstatSync;
+    fs.lstatSync = (...args) => {
+      const item = stat(...args);
+      if (item) item.ino = item.dev = 0;
+      return item;
+    };
+    fs.fchmodSync = () => {
+      throw Object.assign(new Error('No mode bits'), { code: 'ENOTSUP' });
+    };
+  `);
+  execFileSync(process.execPath, ['--require', preload, installer], options(root, 'claude', 'overwrite', 'yes', 'yes'));
+  const [stamp] = fs.readdirSync(path.join(root, backupDir));
+  assert.equal(fs.readFileSync(path.join(root, backupDir, stamp, guide), 'utf8'), 'My changes');
+  assert.equal(fs.readFileSync(path.join(root, 'novels/Book/content/1.md'), 'utf8'), 'My changes');
+  const config = JSON.parse(fs.readFileSync(path.join(root, '.mcp.json'), 'utf8'));
+  assert.equal(config.other, 42);
+  assert.ok(config.mcpServers['novel-writer']);
+});
+
+test('a swapped stories folder is detected even when the volume supplies no inode numbers', t => {
+  const root = makeProject(t);
+  customise(root, ['stories/Book/content/1.md', 'replacement/Other/content/1.md']);
+  const preload = path.join(root, 'no-inodes.cjs');
+  fs.writeFileSync(preload, `
+    const fs = require('node:fs');
+    const stat = fs.lstatSync;
+    let checked = false;
+    fs.lstatSync = (file, ...args) => {
+      if (file !== 'stories') return stat(file, ...args);
+      if (checked) {
+        fs.renameSync('stories', 'saved');
+        fs.renameSync('replacement', 'stories');
+      }
+      checked = true;
+      return Object.assign(stat(file, ...args), { ino: 0, birthtimeMs: 0, mtimeMs: 0 });
+    };
+  `);
+  assert.throws(() => execFileSync(process.execPath, ['--require', preload, installer], options(root, 'claude')),
+    error => /stories.*changed during installation/i.test(failureOutput(error)));
+  assert.ok(fs.existsSync(path.join(root, 'stories/Other/content/1.md')));
+  assert.ok(!fs.existsSync(path.join(root, 'novels')));
+});
+
+test('a tool folder with different capitalization gets one warning with its actual name', t => {
+  const root = makeProject(t);
+  customise(root, ['.Agents/skills/commands/plan/SKILL.md']);
+  const output = install(root, 'codex,antigravity', 'skip', 'no');
+  const warnings = output.split('\n').filter(line => /older files.*not checked/i.test(line));
+  assert.equal(warnings.length, 1);
+  assert.ok(warnings[0].includes('.Agents/'));
 });

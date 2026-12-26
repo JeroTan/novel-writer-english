@@ -86,7 +86,7 @@ export function createNovelWorkflowServer(projectRoot: string, version = '0.0.0'
 
   server.registerTool('list_chapters', {
     title: 'List Chapters and Count',
-    description: 'Recursively list and count written manuscript chapters under a novel content/ folder. Use for current, existing, written, latest, or numbered chapter questions. Supports flat, arc, saga/arc, and arbitrary nested folders. Use offset for more results or descending order for latest records.',
+    description: 'List chapter files under content/. Empty files are flagged. Counts and gaps use only written chapters. Use for current, existing, written, latest, or numbered chapter questions. Supports flat, arc, saga/arc, and arbitrary nested folders. Use offset for more results or descending order for latest records.',
     annotations,
     inputSchema: { novel: NOVEL, limit: LIMIT, offset: OFFSET, order: ORDER },
   }, ({ novel, limit, offset, order }) => read(() => library.listChapters(novel, limit, offset, order)));

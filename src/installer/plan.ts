@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SRC_DIR } from './package.js';
-import { renderSkill } from './render.js';
+import { renderSkill, sharedHint } from './render.js';
 import { TOOLS, type Tool, type ToolKey } from './tools.js';
 
 interface PlannedFile {
@@ -13,6 +13,35 @@ interface InstallationStep {
   toolKey?: ToolKey;
   skillCount?: number;
   files: PlannedFile[];
+}
+
+// A destination may not exist yet. Resolve the closest existing parent,
+// leaving a final file link alone because installation replaces that entry.
+function destination(file: string) {
+  let parent = path.dirname(file);
+  while (!fs.existsSync(parent)) parent = path.dirname(parent);
+  return path.join(fs.realpathSync.native(parent), path.relative(parent, file));
+}
+
+export function uniqueWrites(plan: InstallationStep[]) {
+  const seen = new Map<string, PlannedFile>();
+  const duplicates = new Set<PlannedFile>();
+  for (const { files } of plan) {
+    for (const file of files) {
+      const target = destination(file.filePath);
+      const first = seen.get(target);
+      if (!first) seen.set(target, file);
+      else if (first.content === file.content || first.content.replace(sharedHint, '') === file.content) {
+        duplicates.add(file);
+      } else if (file.content.replace(sharedHint, '') === first.content) {
+        duplicates.add(first);
+        seen.set(target, file);
+      } else {
+        throw new Error(`${first.filePath} and ${file.filePath} need different content but point to the same file. Use separate tool folders and run the Installer again.`);
+      }
+    }
+  }
+  return plan.map(step => ({ ...step, files: step.files.filter(file => !duplicates.has(file)) }));
 }
 
 function treeFiles(tool: Tool, folder: string): PlannedFile[] {

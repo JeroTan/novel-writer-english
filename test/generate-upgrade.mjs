@@ -25,7 +25,7 @@ function capture(version) {
     for (const file of files) {
       // Older installers always added settings. Remove machine-specific paths.
       let text = fs.readFileSync(path.join(root, file), 'utf8');
-      if (version === '1.5.1' && ['.codex/config.toml', '.gemini/settings.json', 'opencode.json', '.mcp.json'].includes(file)) {
+      if (version.startsWith('1.5.') && ['.codex/config.toml', '.gemini/settings.json', 'opencode.json', '.mcp.json'].includes(file)) {
         const project = fs.realpathSync(root);
         text = text.replace(/"[^"]*novel-writer-english-mcp[^"]*"/g, '"/tmp/cache"')
           .replaceAll(JSON.stringify(project), '"/project"')
@@ -40,7 +40,7 @@ function capture(version) {
 }
 
 const installs = {};
-for (const version of ['1.4.0', '1.4.1', '1.5.1', '1.6.0']) installs[version] = capture(version);
+for (const version of ['1.4.0', '1.4.1', '1.5.0', '1.5.1', '1.6.0']) installs[version] = capture(version);
 fs.writeFileSync('test/fixtures/installs-1.x.json.br', brotliCompressSync(Buffer.from(JSON.stringify(installs))));
 
 // Layouts before 1.6.0 have separate description checks for nested commands
@@ -53,5 +53,5 @@ const entries = Object.keys(installs['1.6.0']).map(file => {
   return `  ${JSON.stringify(file)}: ${JSON.stringify([...variants])},`;
 });
 fs.writeFileSync('src/installer/hashes-1.6.0.ts',
-  '// SHA-256 after CRLF to LF, including 1.4.0, 1.4.1 and 1.5.1. Regenerate with node test/generate-upgrade.mjs\n' +
+  '// SHA-256 after CRLF to LF, including 1.4.0, 1.4.1, 1.5.0 and 1.5.1. Regenerate with node test/generate-upgrade.mjs\n' +
   'export const hashes: Record<string, string[]> = {\n' + entries.join('\n') + '\n};\n');
