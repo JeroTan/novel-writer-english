@@ -7,6 +7,7 @@ import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { z } from 'zod';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import matter from 'gray-matter';
 import { parse as parseToml } from 'smol-toml';
 
@@ -92,21 +93,23 @@ async function answerPrompts(root: string, tools: string | undefined, answers: A
     '-c', 'import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))',
     process.execPath, installer,
   ], options(root, tools, undefined, answers.some(([prompt]) => prompt === lookupQuestion) ? undefined : 'yes'));
-  let output = '';
+  let rawOutput = '';
   let pending = '';
   child.stdout.on('data', chunk => {
-    output += chunk;
+    rawOutput += chunk;
+    // A terminal escape sequence can span chunks, so strip it after buffering.
     pending += chunk;
-    if (answers.length && pending.replace(/\s+/g, ' ').includes(answers[0][0])) {
+    if (answers.length && stripVTControlCharacters(pending).replace(/\s+/g, ' ').includes(answers[0][0])) {
       const [, keys, beforeAnswer] = answers[0];
       answers.shift();
-      beforeAnswer?.(output);
+      beforeAnswer?.(stripVTControlCharacters(rawOutput));
       child.stdin.write(keys);
       pending = '';
     }
   });
-  child.stderr.on('data', chunk => { output += chunk; });
+  child.stderr.on('data', chunk => { rawOutput += chunk; });
   const [code] = await once(child, 'close');
+  const output = stripVTControlCharacters(rawOutput);
   assert.equal(code, expectedCode, output);
   assert.equal(answers.length, 0, output);
   if (!expectedCode) assert.match(output, /Installation complete/, output);
