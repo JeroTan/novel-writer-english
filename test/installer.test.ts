@@ -66,6 +66,8 @@ const terminal = 'data:text/javascript,' + encodeURIComponent(`
   process.stdin.isTTY = process.stdout.isTTY = true;
   process.stdin.setRawMode = () => process.stdin;
 `);
+// Drop terminal codes and show Windows paths with forward slashes, so one expected text fits every system.
+const readable = (text: string) => stripVTControlCharacters(text).replaceAll(path.sep, '/');
 type Answer = [prompt: string, keys: string, beforeAnswer?: (output: string) => void];
 
 async function answerPrompts(root: string, tools: string | undefined, answers: Answer[], expectedCode = 0) {
@@ -77,17 +79,17 @@ async function answerPrompts(root: string, tools: string | undefined, answers: A
     rawOutput += chunk;
     // A terminal escape sequence can span chunks, so strip it after buffering.
     pending += chunk;
-    if (answers.length && stripVTControlCharacters(pending).replace(/\s+/g, ' ').includes(answers[0][0])) {
+    if (answers.length && readable(pending).replace(/\s+/g, ' ').includes(answers[0][0])) {
       const [, keys, beforeAnswer] = answers[0];
       answers.shift();
-      beforeAnswer?.(stripVTControlCharacters(rawOutput));
+      beforeAnswer?.(readable(rawOutput));
       child.stdin.write(keys);
       pending = '';
     }
   });
   child.stderr.on('data', chunk => { rawOutput += chunk; });
   const [code] = await once(child, 'close');
-  const output = stripVTControlCharacters(rawOutput);
+  const output = readable(rawOutput);
   assert.equal(code, expectedCode, output);
   assert.equal(answers.length, 0, output);
   if (!expectedCode) assert.match(output, /Installation complete/, output);
