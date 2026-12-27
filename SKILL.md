@@ -9,7 +9,7 @@ Help the author choose a next step. Start with what they have, whether it is a s
 
 ## Start a Novel Skill
 
-For setup, follow the [installation guide](README.md#install). In the AI Tool’s chat, the author can ask for a task or type the name with a prefix. Use `$novel-specify` in Codex CLI and `/novel-specify` in Claude Code, Antigravity, OpenCode and Gemini CLI. Follow the same convention for all 17 Novel Skills.
+For setup, follow the [installation guide](README.md#quick-start). In the AI Tool’s chat, the author can ask for a task or type the name with a prefix. Use `$novel-specify` in Codex CLI and `/novel-specify` in Claude Code, Antigravity, OpenCode and Gemini CLI. Follow the same convention for all 17 Novel Skills.
 
 ## Choose the next step
 
@@ -25,7 +25,7 @@ Suggest one step that fits and continue if the author agrees. For existing writi
 ## Other requests
 
 - **Explore an idea or review the whole book.** Use `novel-brainstorm` at any stage. Save only what the author agrees to keep.
-- **Answer a question.** Use `novel-guide-me` for workflow help, timelines, relationships or chapter illustrations. For story facts use read-only [Story Lookup](README.md#story-lookup) when available, or read the files directly.
+- **Answer a question.** Use `novel-guide-me` for workflow help, timelines, relationships or chapter illustrations. For story facts use read-only [Story Lookup](docs/guide.md#story-lookup) when available, or read the files directly.
 - **Work on a draft.** Use `novel-drafter` for rough material, `novel-scene-maker` for one scene or `novel-authentic-voice` for a passage or character’s voice.
 - **Make pictures.** Use `novel-cover-art` for a cover and `novel-sheets` for visual references. Plan comic pages with `novel-comics-plan`, draw them with `novel-comics-generate` and change a page or sheet with `novel-comics-revise`.
 - **Prepare for publication.** Use `novel-meta` for the listing and `novel-uploader-guidelines` to check the files and prepare an export.
