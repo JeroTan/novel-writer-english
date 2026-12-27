@@ -61,15 +61,16 @@ function customise(root: string, files: string[]) {
   }
 }
 
-// Give Inquirer a real terminal via the Python standard library.
-const interactive = { skip: !['darwin', 'linux'].includes(process.platform) && 'Requires Python’s Unix pty module' };
+// Tell the Installer its pipes are a terminal so it asks its questions on every system.
+const terminal = 'data:text/javascript,' + encodeURIComponent(`
+  process.stdin.isTTY = process.stdout.isTTY = true;
+  process.stdin.setRawMode = () => process.stdin;
+`);
 type Answer = [prompt: string, keys: string, beforeAnswer?: (output: string) => void];
 
 async function answerPrompts(root: string, tools: string | undefined, answers: Answer[], expectedCode = 0) {
-  const child = spawn('python3', [
-    '-c', 'import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))',
-    process.execPath, installer,
-  ], options(root, tools, undefined, answers.some(([prompt]) => prompt === lookupQuestion) ? undefined : 'yes'));
+  const child = spawn(process.execPath, ['--import', terminal, installer],
+    options(root, tools, undefined, answers.some(([prompt]) => prompt === lookupQuestion) ? undefined : 'yes'));
   let rawOutput = '';
   let pending = '';
   child.stdout.on('data', chunk => {
@@ -93,7 +94,7 @@ async function answerPrompts(root: string, tools: string | undefined, answers: A
   return output;
 }
 
-test('Skip all remaining keeps custom files across tools and installs missing files', interactive, async t => {
+test('Skip all remaining keeps custom files across tools and installs missing files', async t => {
   const root = makeProject(t);
   customise(root, customFiles);
   await answerPrompts(root, undefined, [
@@ -150,7 +151,7 @@ test('without a terminal the Installer requires NOVEL_WRITER_TOOLS before writin
   assert.deepEqual(fs.readdirSync(root), []);
 });
 
-test('with tools preselected, Skip applies only to the named file', interactive, async t => {
+test('with tools preselected, Skip applies only to the named file', async t => {
   const root = makeProject(t);
   const skill = '.claude/information/genre/romance.md';
   const guide = 'NOVEL_WORKFLOW.md';
@@ -339,7 +340,7 @@ test('a dangling novels link blocks the rename and is never replaced', t => {
   assert.deepEqual(fs.readdirSync(root).sort(), ['novels', 'stories']);
 });
 
-test('a novels folder created during a conflict prompt stops all writes', interactive, async t => {
+test('a novels folder created during a conflict prompt stops all writes', async t => {
   const root = makeProject(t);
   customise(root, ['stories/book/specification.md', 'NOVEL_WORKFLOW.md']);
   const output = await answerPrompts(root, 'claude', [
@@ -509,7 +510,7 @@ for (const [form, source] of [
   });
 }
 
-test('Overwrite all remaining replaces several files after one answer across tools', interactive, async t => {
+test('Overwrite all remaining replaces several files after one answer across tools', async t => {
   const root = makeProject(t);
   customise(root, customFiles);
   await answerPrompts(root, 'claude,codex', [
@@ -560,7 +561,7 @@ test('Skip keeps a symbolic link even when its target is missing', t => {
 });
 
 for (const state of ['existing', 'new']) {
-  test(`Codex merges ${state} settings saved during a prompt`, interactive, async t => {
+  test(`Codex merges ${state} settings saved during a prompt`, async t => {
     const root = makeProject(t);
     customise(root, ['.claude/skills/novel-plan/SKILL.md']);
     const file = path.join(root, settings.codex);
@@ -579,7 +580,7 @@ for (const state of ['existing', 'new']) {
   });
 }
 
-test('a settings link created during a prompt is left intact', interactive, async t => {
+test('a settings link created during a prompt is left intact', async t => {
   const root = makeProject(t);
   customise(root, ['.claude/skills/novel-plan/SKILL.md']);
   const file = path.join(root, '.mcp.json');
@@ -675,7 +676,7 @@ for (const [name, choice, mode] of [
   });
 }
 
-test('an Author can skip a protected guide but cannot overwrite it at the prompt', interactive, async t => {
+test('an Author can skip a protected guide but cannot overwrite it at the prompt', async t => {
   const root = makeProject(t);
   const file = path.join(root, 'NOVEL_WORKFLOW.md');
   fs.writeFileSync(file, 'Protected', { mode: 0o444 });
@@ -886,14 +887,14 @@ test('installed skills, Information and templates point to real files and curren
 
 const lookupQuestion = 'Add or update Story Lookup? It lets your AI agent look up your characters, places, glossary and chapters directly instead of searching through files. It is read-only and never changes your story.';
 
-test('Story Lookup prompt explains the choice and defaults to Yes', interactive, async t => {
+test('Story Lookup prompt explains the choice and defaults to Yes', async t => {
   const root = makeProject(t);
   const output = await answerPrompts(root, 'claude', [[lookupQuestion, '\r']]);
   assert.match(output, /MCP configured/);
   assert.ok(fs.existsSync(path.join(root, settings.claude)));
 });
 
-test('declining Story Lookup installs workflows without settings, cache or claims of setup', interactive, async t => {
+test('declining Story Lookup installs workflows without settings, cache or claims of setup', async t => {
   const root = makeProject(t);
   const output = await answerPrompts(root, Object.keys(settings).join(','), [[lookupQuestion, 'n\r']]);
   for (const file of Object.values(settings)) assert.ok(!fs.existsSync(path.join(root, file)), file);
@@ -952,7 +953,7 @@ test('Antigravity alone gets a complete workflow and keeps other workspace MCP s
   assert.ok(!fs.existsSync(path.join(root, '.codex')));
 });
 
-test('the tool picker selects Antigravity by default and leaves Gemini CLI unticked', interactive, async t => {
+test('the tool picker selects Antigravity by default and leaves Gemini CLI unticked', async t => {
   const root = makeProject(t);
   const output = await answerPrompts(root, undefined, [['Which AI tools', '\r']]);
   assert.match(output, /Gemini CLI/);
@@ -960,7 +961,7 @@ test('the tool picker selects Antigravity by default and leaves Gemini CLI untic
   assert.ok(!fs.existsSync(path.join(root, '.gemini')));
 });
 
-test('Codex and Antigravity share one copy and one conflict decision per workflow file', interactive, async t => {
+test('Codex and Antigravity share one copy and one conflict decision per workflow file', async t => {
   const root = makeProject(t);
   const file = '.agents/skills/novel-plan/SKILL.md';
   customise(root, [file]);
@@ -1145,7 +1146,7 @@ test('cleanup moves edited files once, keeps extra files and removes only empty 
   assert.deepEqual(fs.readdirSync(path.join(root, backupDir)), backups);
 });
 
-test('cleanup asks once for all listed paths and Enter moves them', interactive, async t => {
+test('cleanup asks once for all listed paths and Enter moves them', async t => {
   for (const [answer, move] of [['\r', true], ['n\r', false]] as const) {
     const root = makeProject(t);
     seedUpgrade(root, oldFiles);
@@ -1158,7 +1159,7 @@ test('cleanup asks once for all listed paths and Enter moves them', interactive,
   }
 });
 
-test('an untouched 1.6.0 install needs only the cleanup confirmation', interactive, async t => {
+test('an untouched 1.6.0 install needs only the cleanup confirmation', async t => {
   const root = installOld(t);
   const output = await answerPrompts(root, allTools, [['Move these files to the backup?', '\r']]);
   assert.doesNotMatch(output, /Conflict:/);
@@ -1166,7 +1167,7 @@ test('an untouched 1.6.0 install needs only the cleanup confirmation', interacti
   assert.ok(!fs.existsSync(path.join(root, '.agents/skills/novel-writer/agents/openai.yaml')));
 });
 
-test('Skip all lists edited 1.6.0 skills and commands but still replaces untouched files', interactive, async t => {
+test('Skip all lists edited 1.6.0 skills and commands but still replaces untouched files', async t => {
   const root = installOld(t);
   const edited = ['.claude/skills/novel-editor/SKILL.md', '.agents/skills/novel-writer/SKILL.md',
     '.opencode/commands/novel-meta.md', '.gemini/commands/novel-guide-me.toml'];
@@ -1187,7 +1188,7 @@ test('Skip all lists edited 1.6.0 skills and commands but still replaces untouch
   assert.notEqual(fs.readFileSync(path.join(root, writer), 'utf8'), shipped[writer]);
 });
 
-test('an edit to an untouched 1.6.0 file during a later prompt stops the upgrade before cleanup', interactive, async t => {
+test('an edit to an untouched 1.6.0 file during a later prompt stops the upgrade before cleanup', async t => {
   const root = installOld(t);
   const writer = '.claude/skills/novel-writer/SKILL.md';
   customise(root, ['NOVEL_WORKFLOW.md']);
@@ -1200,7 +1201,7 @@ test('an edit to an untouched 1.6.0 file during a later prompt stops the upgrade
   assert.equal(fs.readFileSync(path.join(root, writer), 'utf8'), 'My changes');
 });
 
-test('edited retired 1.6.0 files need a decision before moving, even with cleanup enabled', interactive, async t => {
+test('edited retired 1.6.0 files need a decision before moving, even with cleanup enabled', async t => {
   const root = installOld(t);
   const retired = '.claude/skills/novel-planner/SKILL.md';
   const keep = '.claude/templates/memory/constitution.md';
@@ -1270,7 +1271,7 @@ test('refusing an install leaves all old files where they were', t => {
   assert.ok(!fs.existsSync(path.join(root, backupDir)));
 });
 
-test('cleanup waits for conflict decisions and rechecks settings before moving anything', interactive, async t => {
+test('cleanup waits for conflict decisions and rechecks settings before moving anything', async t => {
   const root = makeProject(t);
   seedUpgrade(root, [oldFiles[0], 'NOVEL_WORKFLOW.md']);
   const output = await answerPrompts(root, 'claude', [
@@ -1320,7 +1321,7 @@ test('cleanup ignores links at old paths and includes shared Codex files for Ant
   }
 });
 
-test('cleanup refuses a source directory replaced by a link during confirmation', interactive, async t => {
+test('cleanup refuses a source directory replaced by a link during confirmation', async t => {
   const root = makeProject(t);
   const outside = makeProject(t);
   seedUpgrade(root, [oldFiles[0]]);
@@ -1336,7 +1337,7 @@ test('cleanup refuses a source directory replaced by a link during confirmation'
   assert.ok(!fs.existsSync(path.join(root, backupDir)));
 });
 
-test('cleanup never follows a backup link or merges into an existing timestamp', interactive, async t => {
+test('cleanup never follows a backup link or merges into an existing timestamp', async t => {
   for (const link of [true, false]) {
     const root = makeProject(t);
     const outside = makeProject(t);
@@ -1611,7 +1612,7 @@ test('cleanup requires exact spelling of each legacy path component', t => {
   for (const [file] of variants) assert.ok(fs.existsSync(path.join(root, file)));
 });
 
-test('a destination that appeared during installation prevents cleanup and writes', interactive, async t => {
+test('a destination that appeared during installation prevents cleanup and writes', async t => {
   const root = makeProject(t);
   seedUpgrade(root, [oldFiles[0], 'NOVEL_WORKFLOW.md']);
   const late = '.claude/skills/novel-plan/SKILL.md';
@@ -1637,7 +1638,7 @@ test('Gemini recognises a matching description after an edited prompt', t => {
   assert.equal(fs.readFileSync(path.join(root, backupDir, stamp, file), 'utf8'), edited);
 });
 
-test('cleanup rechecks ownership if a file was replaced during confirmation', interactive, async t => {
+test('cleanup rechecks ownership if a file was replaced during confirmation', async t => {
   const root = makeProject(t);
   const file = path.join(root, oldFiles[0]);
   seedUpgrade(root, [oldFiles[0]]);
@@ -1684,7 +1685,7 @@ test('an unreadable Gemini folder blocks only installs that select it', {
   }
 });
 
-test('a clean reinstall leaves identical files alone without questions or skipped counts', interactive, async t => {
+test('a clean reinstall leaves identical files alone without questions or skipped counts', async t => {
   const root = makeProject(t);
   install(root, allTools);
   const guide = path.join(root, 'NOVEL_WORKFLOW.md');
@@ -1773,7 +1774,7 @@ test('the Installer and Story Lookup distinguish unrelated stories from linked n
   }
 });
 
-test('a different stories folder substituted during a prompt stops every write', interactive, async t => {
+test('a different stories folder substituted during a prompt stops every write', async t => {
   const root = makeProject(t);
   customise(root, ['stories/first/specification.md', 'NOVEL_WORKFLOW.md']);
   const output = await answerPrompts(root, 'claude', [
@@ -1817,7 +1818,7 @@ for (const fail of ['rename', 'cleanup']) {
   });
 }
 
-test('declining cleanup still asks about edited Codex policies on retained skills', interactive, async t => {
+test('declining cleanup still asks about edited Codex policies on retained skills', async t => {
   const root = installOld(t);
   const move = '.agents/skills/novel-editor/agents/openai.yaml';
   const keep = '.agents/skills/novel-writer/agents/openai.yaml';
@@ -1991,7 +1992,7 @@ for (const link of ['stories', 'stories/book']) {
   });
 }
 
-test('skipping edited Codex skills keeps their original and customized policies without another prompt', interactive, async t => {
+test('skipping edited Codex skills keeps their original and customized policies without another prompt', async t => {
   const root = installOld(t);
   const editor = '.agents/skills/novel-editor/';
   const writer = '.agents/skills/novel-writer/';
