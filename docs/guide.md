@@ -41,12 +41,13 @@ If your AI Tool can’t draw, you can copy the prompts into an image tool. You c
 
 ## Where your writing goes
 
-You can open and edit these files yourself. Keep rough chapters in `draft/chapters/` and outlines in `draft/contents/` at the project root. Each book gets a folder under `novels/` named after its title, so *Late Checkout* lives in `novels/late-checkout/`. Without a title yet, it starts in `novels/untitled/`. Naming the book renames that folder. To change a title later, confirm once and the Premise, folder, links and any existing `meta.json` change together.
+You can open and edit these files yourself. Each book gets a folder under `novels/` named after its title, so *Late Checkout* lives in `novels/late-checkout/`. Without a title yet, it starts in `novels/untitled/`. Naming the book renames that folder. To change a title later, confirm once and the Premise, folder, links and any existing `meta.json` change together.
 
 These paths are relative to `novels/[novel-name]/`. Files appear as you need them.
 
 | Path | What you’ll find |
 | --- | --- |
+| `draft/` | Rough chapters in `chapters/`, outlines in `contents/`, loose ideas in `ideas/` and single scenes in `scenes/` |
 | `specification/premise.md` | The book’s title, logline, central conflict, theme, genre and notes |
 | `specification/spec-YYYY-MM-DD.md` | One batch of chapters. Further batches that day use `-2`, `-3` and so on before `.md` |
 | `content/` | Manuscript chapters, including any arc or saga folders |

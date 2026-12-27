@@ -35,7 +35,7 @@ For a missing name, try `[user_agent]/information/writing/namecraft.md`. If the 
 
 ## Save
 
-Use the author's draft path first. Otherwise save beside the relevant draft, under `./draft/chapters/` for a chapter, near the arc in `./draft/contents/saga_[NNN]/` for an arc or saga, or in `./draft/scenes/` for a standalone scene. Ask a short question if placement is ambiguous.
+Use the author's draft path first. Otherwise save in `./novels/[novel-name]/draft/`, under `chapters/` for a chapter, near the arc in `contents/saga_[NNN]/` for an arc or saga, or in `scenes/` for a standalone scene. Do this even if related drafts are still in `./draft/` at the project root. For a new story, start its folder as described in `[user_agent]/information/guide/story-files.md`. Ask a short question if placement is ambiguous.
 
 Use `[DraftName]_scene_draft.md` with a safe lowercase name from the author or the scene's purpose. If the folder already has scene drafts, take the next unused number, as in `0003_trap_consequence_scene_draft.md`. Save alternate takes separately. For a continuation, append after a simple separator or create the next scene.
 

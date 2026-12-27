@@ -10,7 +10,7 @@ Start with the author's idea. Leave room for changes and keep the draft separate
 
 ## Read
 
-Find the target from the named path, the active draft or the project's draft layout. Follow existing conventions. If several novels fit, include `untitled` among the choices and ask which one. If the draft target is still unclear, ask one short question.
+Find the target from the named path, the active draft or `./novels/[novel-name]/draft/`. Check `./draft/` at the project root too if it exists. Follow the author's file names. If several novels fit, include `untitled` among the choices and ask which one. If the draft target is still unclear, ask one short question.
 
 Treat everything under `./novels/[novel-name]/content/` as read-only, even when a chapter is open. Continue it in a separate draft or offer /novel-writer to extend the manuscript.
 
@@ -33,16 +33,16 @@ Keep the author's wording where it matters. Mark invented connections as optiona
 
 ## Save
 
-Use the chosen draft path. For a new project, use these defaults.
+Save where the author asks. Otherwise put every new file in the novel's own `draft/` folder, even if the drafts it follows are still in `./draft/` at the project root. For a new story, start its folder as described in `[user_agent]/information/guide/story-files.md`.
 
 | Material | Path |
 | --- | --- |
-| Chapter | `./draft/chapters/chapter_[N].md` |
-| Outline | `./draft/contents/[short-slug].md` |
-| Arc | `./draft/contents/saga_[NNN]/arc_[NNN].md` |
-| Idea dump | `./draft/ideas/[short-slug].md` |
+| Chapter | `./novels/[novel-name]/draft/chapters/chapter_[N].md` |
+| Outline | `./novels/[novel-name]/draft/contents/[short-slug].md` |
+| Arc | `./novels/[novel-name]/draft/contents/saga_[NNN]/arc_[NNN].md` |
+| Idea dump | `./novels/[novel-name]/draft/ideas/[short-slug].md` |
 
-Save new drafts to unused names. For a redo, try `[name]_redo_[YYYYMMDD].md` and add a number if needed. Append a requested continuation. Show any proposed replacement and get a yes before overwriting text. Leave suggestions in chat until the author chooses.
+Save new drafts to unused names. For a redo, try `[name]_redo_[YYYYMMDD].md` and add a number if needed. Append a requested continuation. Edit or extend an existing file where it is. Show any proposed replacement and get a yes before overwriting text. Leave suggestions in chat until the author chooses.
 
 ## Finish
 

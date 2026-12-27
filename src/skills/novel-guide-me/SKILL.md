@@ -20,11 +20,11 @@ Prefer Story Lookup (`novel-writer`) for focused reads. Use `list_novels` to dis
 
 Read `[user_agent]/information/guide/workflow.md`. For a blank page or a stalled chapter, try `[user_agent]/information/guide/getting-started.md`.
 
-Check for a working title and genre in `./novels/[novel-name]/specification/premise.md` and related drafts in `./draft/`. Find the Spec covering the requested chapters in `./novels/[novel-name]/specification/`, including numbered batches from the same date. Compare the checklist with chapters on disk. Treat a file marked `empty: true` or with no prose as unwritten. Flag missing or unwritten chapters with checked boxes. Check written chapters for Journal events by chapter number. If a written chapter has no events or its box is unchecked, offer **Record** in /novel-writer to bring the records up to date without touching the text.
+Check for a working title and genre in `./novels/[novel-name]/specification/premise.md` and related drafts in `./novels/[novel-name]/draft/`. Check `./draft/` at the project root too if it exists. Find the Spec covering the requested chapters in `./novels/[novel-name]/specification/`, including numbered batches from the same date. Compare the checklist with chapters on disk. Treat a file marked `empty: true` or with no prose as unwritten. Flag missing or unwritten chapters with checked boxes. Check written chapters for Journal events by chapter number. If a written chapter has no events or its box is unchecked, offer **Record** in /novel-writer to bring the records up to date without touching the text.
 
 Use the workflow guide to recommend the next step that fits the evidence. For example, “Chapters 1 and 2 are written. Chapter 3 is still a draft, and the Spec covers it. Shall I use /novel-writer to expand it?”
 
-For manual drafting, explain that chapter drafts go in `./draft/chapters/`. Prefer `chapter_00001.md` and recognize existing names like `ch1.md` or `[1-5].md`. Keep arc material in `./draft/contents/`. Show how to leave a cue for /novel-writer when useful.
+For manual drafting, explain that chapter drafts go in `./novels/[novel-name]/draft/chapters/`. Prefer `chapter_00001.md` and recognize existing names like `ch1.md` or `[1-5].md`. Keep arc material in `draft/contents/` beside it. Show how to leave a cue for /novel-writer when useful.
 
 - `@#@ FILL @#@ The sisters bargain for passage. @#@ END FILL @#@` expands a beat into prose.
 - `@#@ DESCRIBE @#@ The ferry grounds on the reef. @#@ END DESCRIBE @#@` adds sensory detail to the action.
