@@ -1,6 +1,8 @@
 # Story files
 
-Work in `./novels/[novel-name]/`. If more than one novel fits, ask which one. Check for an existing novel before creating a folder. For a new story without a title, use `untitled`. If taken, try `untitled-2`, `untitled-3` and so on. Keep source drafts in `./draft/` at the project root.
+Work in `./novels/[novel-name]/`. If more than one novel fits, ask which one. Check for an existing novel before creating a folder. For a new story without a title, use `untitled`. If taken, try `untitled-2`, `untitled-3` and so on. Keep source drafts in the novel's own `draft/` folder.
+
+Some projects have older drafts in `./draft/` at the project root. Read them too, but save every new draft in the novel's folder, even one that follows an older draft. If it's unclear which novel an older draft belongs to, or both folders have a draft of the same chapter, ask. To move older drafts, offer /novel-update-alignment.
 
 Open the linked template before adding an entry. Write in the novel's own files. Replace bracketed examples and remove the guidance before saving. Create only the files needed. Preserve existing detail, headings and field names. Show proposed changes to the author's writing and get a yes before replacing it.
 
@@ -22,7 +24,7 @@ Omit optional fields until they are settled. In a required text field, write `[T
 | [knowledge/strategies.md](../../templates/knowledge/strategies.md) | Each technique or ability needs `Used by`, `What it does` and `Limit or cost` lines. Separate possible uses from actual uses. |
 | [knowledge/writing-style.md](../../templates/knowledge/writing-style.md) | The author's voice, pacing, promises to readers, taboos, limits and examples. |
 | `knowledge/journal/` | Changes that actually occur on the page. Use the three files below. |
-| `./draft/contents/` at the project root | Outlines for future chapters, arcs and sagas. Read these when planning. |
+| `draft/` | The author's rough work. Keep chapters in `chapters/`, outlines for future chapters, arcs and sagas in `contents/`, loose ideas in `ideas/` and single scenes in `scenes/`. Read these when planning. |
 | `content/` | Written chapters. Keep existing numbering and search inside saga, arc and other subfolders. |
 | [Comics Spec](../../templates/comics/spec.md) in `comics/` | Adaptation or original story, page checklist, continuity, beats, lettering, layout and prompts. Tick each page when its picture exists. |
 | `comics/sheets/` | Group sheets under `characters/`, `npc/`, `objects/` and `settings/`. Keep the prompts and finished sheet together, such as `characters/ines_sheet.md` and `characters/ines_sheet.png`. |

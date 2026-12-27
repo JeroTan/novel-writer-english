@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { brotliDecompressSync } from 'node:zlib';
 import { hashes } from '../src/installer/hashes-1.6.0.js';
 
 test('the package, both lockfile versions and the newest changelog release agree', () => {
@@ -14,6 +15,15 @@ test('the package, both lockfile versions and the newest changelog release agree
   assert.equal(lock.version, version, 'package-lock.json version');
   assert.equal(lock.packages[''].version, version, 'package-lock.json root package version');
   assert.equal(release[1], version, 'Newest release in CHANGELOG.md');
+});
+
+test('the Installer knows the files of every earlier 2.x release', () => {
+  const read = (file: string) => fs.readFileSync(new URL('../../' + file, import.meta.url));
+  const { version } = JSON.parse(read('package.json').toString());
+  const releases = Array.from(read('CHANGELOG.md').toString().matchAll(/^## \[([2-9]\.[^\]]+)\]/gm), ([, release]) => release)
+    .filter(release => release !== version);
+  const recorded = JSON.parse(brotliDecompressSync(read('test/fixtures/installs-2.x.json.br')).toString());
+  assert.deepEqual(Object.keys(recorded).sort(), releases.sort(), 'Run node test/generate-upgrade.mjs');
 });
 
 test('the version history maps every 1.6.0 command and skill to a current skill, guide or retirement', () => {

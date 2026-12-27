@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-27
+
+### Changed
+
+- Each novel keeps its drafts in its own folder, such as `novels/untitled/draft/`. Two novels no longer share one `draft/` folder, and the drafts move along when you name the novel.
+- Drafts in the old `draft/` folder still work. Ask `novel-update-alignment` to move them. It shows the list, waits for your yes and keeps a backup.
+
+### Fixed
+
+- Updating from 2.0.0 replaces workflow files you never edited without asking. It still asks about files you changed.
+
 ## [2.0.0] - 2026-12-26
 
 ### Changed

@@ -33,4 +33,4 @@ Suggest one step that fits and continue if the author agrees. For existing writi
 
 ## Find the files
 
-Keep drafts under `draft/` at the project root. Each novel lives in `novels/[novel-name]/`. Look in `specification/` for the Premise and Specs, `content/` for chapters and `knowledge/journal/` for events. See the [story files guide](src/information/guide/story-files.md) for the full layout, title changes and Journal entries.
+Each novel lives in `novels/[novel-name]/`. Look in `draft/` for rough work, `specification/` for the Premise and Specs, `content/` for chapters and `knowledge/journal/` for events. See the [story files guide](src/information/guide/story-files.md) for the full layout, title changes and Journal entries.

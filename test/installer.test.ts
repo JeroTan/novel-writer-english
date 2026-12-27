@@ -1039,9 +1039,10 @@ const backupDir = '.novel-writer-backup';
 const allTools = Object.keys(settings).join(',');
 
 // Complete published installs, captured by test/generate-upgrade.mjs.
-const installs: Record<string, Record<string, string>> = JSON.parse(brotliDecompressSync(
-  fs.readFileSync(new URL('../../test/fixtures/installs-1.x.json.br', import.meta.url))
+const readInstalls = (line: string): Record<string, Record<string, string>> => JSON.parse(brotliDecompressSync(
+  fs.readFileSync(new URL(`../../test/fixtures/installs-${line}.json.br`, import.meta.url))
 ).toString());
+const installs = readInstalls('1.x');
 
 const shipped = installs['1.6.0'];
 const retiredCount = Object.keys(shipped).filter(file => {
@@ -1088,6 +1089,33 @@ for (const version of ['1.4.0', '1.4.1', '1.5.0', '1.5.1', '1.6.0']) {
     for (const file of retired) {
       assert.equal(fs.readFileSync(path.join(saved, file), 'utf8'), files[file], file);
     }
+  });
+}
+
+for (const [version, files] of Object.entries(readInstalls('2.x'))) {
+  test(`updating ${version} replaces untouched files without asking and still protects edits`, t => {
+    const clean = makeProject(t);
+    install(clean, allTools, undefined, 'no');
+    const root = installOld(t, files);
+    const output = install(root, allTools, undefined, 'no');
+    assert.doesNotMatch(output, /Kept |older/);
+    assert.deepEqual(projectFiles(root), projectFiles(clean));
+    for (const file of projectFiles(clean)) {
+      assert.deepEqual(fs.readFileSync(path.join(root, file)), fs.readFileSync(path.join(clean, file)), file);
+    }
+    assert.ok(!fs.existsSync(path.join(root, backupDir)));
+
+    const edited = installOld(t, files);
+    customise(edited, customFiles);
+    assert.match(install(edited, allTools, undefined, 'no'), new RegExp(`Kept ${customFiles.length} existing files`));
+    for (const file of customFiles) assert.equal(fs.readFileSync(path.join(edited, file), 'utf8'), 'My changes', file);
+  });
+
+  test(`updating one tool from ${version} never calls the other tools’ current files old`, t => {
+    const root = installOld(t, files);
+    const other = '.agents/skills/novel-writer/SKILL.md';
+    assert.doesNotMatch(install(root, 'claude', undefined, 'no'), /older/);
+    assert.equal(fs.readFileSync(path.join(root, other), 'utf8'), files[other]);
   });
 }
 

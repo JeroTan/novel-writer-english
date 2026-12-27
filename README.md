@@ -64,9 +64,9 @@ my-novel/
 ├── NOVEL_WORKFLOW.md                  # A short guide to the skills
 ├── AGENTS.md                          # Your own notes for the AI tool, empty at first
 ├── .claude/                           # The skills. The folder name depends on your AI tool.
-├── draft/                             # Your rough chapters, outlines and ideas
 └── novels/
     └── late-checkout/                 # Named after your title, or "untitled" for now
+        ├── draft/                     # Your rough chapters, outlines and ideas
         ├── specification/
         │   ├── premise.md             # Title, logline, core premise, theme and notes
         │   └── spec-2026-12-27.md     # The plan and checklist for a batch of chapters

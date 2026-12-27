@@ -20,8 +20,9 @@ Use `novel-brainstorm` anytime to test an idea or review the whole book. It save
 
 ## Find your work
 
-Keep rough drafts in `draft/` at the project root. Each book has its own folder under `novels/`.
+Each book has its own folder under `novels/`. It’s called `untitled` until you choose a title.
 
+- `draft/` holds your rough chapters, outlines and ideas.
 - `specification/` holds the Premise in `premise.md` and your dated Specs.
 - `content/` holds your chapters. `knowledge/` holds settled facts, and `knowledge/journal/` records what happened in each chapter.
 - `assets/` holds cover art and illustrations. `comics/` holds comic plans, reference sheets and pages.

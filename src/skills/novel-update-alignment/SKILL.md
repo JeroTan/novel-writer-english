@@ -1,12 +1,12 @@
 ---
 name: novel-update-alignment
-description: "Convert one 1.x novel to 2.0 or check its files against current templates. Use when the author asks to upgrade a novel, resume a conversion or fix a file format. Not for installing tools, planning new chapters or editing prose."
-argument-hint: "[Optional: novel, file or range, convert, check or resume]"
+description: "Convert one 1.x novel to 2.0, check its files against current templates or move older drafts into its folder. Use when the author asks to upgrade a novel, move drafts, resume a conversion or fix a file format. Not for installing tools, planning new chapters or editing prose."
+argument-hint: "[Optional: novel, file or range, convert, check, move drafts or resume]"
 ---
 
 # Update a novel’s files
 
-Show what needs to change. After one yes, keep the originals in a dated backup and apply only the changes shown. Never edit, rename or move chapters.
+Show what needs to change. After one yes, keep the originals in a dated backup and apply only the changes shown. Never edit, rename or move chapters. Move older drafts without changing their text.
 
 ## Read
 
@@ -24,7 +24,7 @@ Compare each target with its template and the skill that writes it. Check only t
 - Check paths, links, required headings and fields. Match checklist entries to sections and ticks to written chapters or existing pictures. For chapters and drafts, report discrepancies only.
 - Parse JSON and check keys, nesting, types and values. Check Journal events against the text. Use `validate_story_files` for Knowledge and the Journal when available. Preserve malformed files and flag any values that cannot be recovered safely.
 
-Report each file as current, missing or needing a change. Give the exact discrepancy and smallest fix. Keep custom sections, details, IDs and extra data. Leave optional files absent unless needed. For a check alone, go to Finish without writing. For repairs, go to Save. Never convert a current novel just because an older file remains.
+Report each file as current, missing or needing a change. Give the exact discrepancy and smallest fix. Keep custom sections, details, IDs and extra data. Leave optional files absent unless needed. If `./draft/` exists at the project root, include Move older drafts. For a check alone, go to Finish without writing. For repairs, go to Save. Never convert a current novel just because an older file remains.
 
 ### Convert 1.x files
 
@@ -32,7 +32,7 @@ Inventory these sources and any existing destinations. Paths below are relative 
 
 - Read `specification.md`, `creative-plan.md` and `tasks.md` where present. Each can be a full document or a short index beside `specification/`, `creative-plan/` or `tasks/`. In each split folder, read `_main.md` first, then every listed file in order. Check for unlisted files and broken links. Keep unique details from indexes and parts. Distinguish current Premise and Specs from old parts in the same folder.
 - Search `content/` recursively, including saga and arc folders. Match chapter numbers and headings to actual prose, including reviewed chapters. A file such as `chapter_00001.md` can have a separate `.notes.md` file. Notes, summaries alone and empty stubs do not count as written chapters.
-- Leave drafts and scenes in place. Check relevant links to `./draft/`, `./draft/chapters/`, `./draft/contents/` (including saga and arc drafts), `./draft/ideas/`, `./draft/scenes/` and any custom draft path. A draft alone does not count as a written chapter.
+- For drafts and scenes in `./draft/`, follow Move older drafts. Check links to any custom draft path and leave those files in place. A draft alone does not count as a written chapter.
 
 #### Premise and Knowledge
 
@@ -76,13 +76,22 @@ Use the time of recording for `timestamp`. If the time in the story is unknown, 
 | `sheets/object/` | `comics/sheets/objects/` |
 | `sheets/place/` | `comics/sheets/settings/` |
 
+### Move older drafts
+
+Some projects have drafts in `./draft/` at the project root. Move them into the novel's own `draft/` folder.
+
+1. List every file under `./draft/`, including custom folders and hidden files. Match each one to a novel by its links, names, chapters and text. If the project has just one novel, propose moving them all. With several, ask about any you can't place and leave those where they are.
+2. Keep the same path inside the novel, so `./draft/chapters/ch1.md` becomes `draft/chapters/ch1.md`. If that path is taken, ask for another name. Never merge or overwrite drafts.
+3. Keep every draft byte for byte. Update links to it in the Premise, Specs and other files. If a link inside a draft would break, report it and leave the text alone.
+4. Go to Save.
+
 ## Save
 
 1. Reuse matching Specs and merge existing entries without duplicates. Ask briefly which version is right when sources conflict. Leave unknowns open. Put anything without a clear home in Premise notes with its source, linking to the preserved original for long or unreadable material.
 2. Show the source and destination paths, exact proposed changes, files to retire, gaps and backup location. Stop before writing if a collision, unsafe link or missing source could lose work. Wait for one yes to the whole plan. If nothing needs changing, write nothing.
 3. Create a fresh `.novel-writer-backup/<timestamp>/` at the project root. In its `conversion.md`, record the novel, scope, path map including new paths, approval and status `in progress`. Keep complete proposed outputs beside `originals/`. Copy originals, including split files and existing targets, under `originals/` with project-relative paths. Verify each copy byte for byte before changing any live file.
 4. Check that inputs and destinations still match the preview. Apply the prepared files individually using a temporary sibling and rename. Reopen them, parse JSON and verify links, chapter coverage, item totals and page counts. Repeat the template and Story Lookup checks.
-5. Only after verification remove the listed, unchanged, superseded files from the novel. Keep shared material and any source still needed outside the requested scope. Remove only the old folders those steps emptied, starting with the deepest. Keep any folder that still holds anything, including hidden files. Set the status in `conversion.md` to `complete`.
+5. Only after verification remove the listed, unchanged, superseded files from the novel and the moved drafts from `./draft/`. Keep shared material and any source still needed outside the requested scope. Remove only the old folders those steps emptied, starting with the deepest. Keep any folder that still holds anything, including hidden files. Set the status in `conversion.md` to `complete`.
 
 ### Resume
 

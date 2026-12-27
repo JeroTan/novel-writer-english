@@ -7,6 +7,7 @@ import { SRC_DIR } from './package.js';
 import { checkDestination, requireWritable } from './write-file.js';
 import { TOOLS, type ToolKey } from './tools.js';
 import { hashes } from './hashes-1.6.0.js';
+import { hashes as currentHashes } from './hashes-2.x.js';
 
 // From the 1.x installers at 10a919f through 6d836f2. Codex added a
 // description prefix starting at d348fef. Never infer old names from current files.
@@ -18,7 +19,10 @@ const legacy: LegacyDescriptions = JSON.parse(
 type LegacyTool = Exclude<ToolKey, 'antigravity'>;
 type Listings = Map<string, Set<string>>;
 type RecognisedFiles = Map<string, Buffer>;
-const shipped = new Map(Object.entries(hashes).map(([file, hash]) => [path.normalize(file), hash]));
+const byPath = (files: Record<string, string[]>) => new Map(Object.entries(files).map(([file, hash]) => [path.normalize(file), hash]));
+const shipped = byPath(hashes);
+// Kept apart from 1.x so cleanup never treats a 2.x file as retired.
+const current = byPath(currentHashes);
 
 const oldCommand: Record<LegacyTool, (name: string) => string> = {
   claude: name => `commands/${name}.md`,
@@ -87,10 +91,14 @@ function readDescription(file: string, bytes: Buffer) {
   }
 }
 
-export function wasShipped(file: string, bytes: Buffer) {
+function wasShipped(file: string, bytes: Buffer, releases = shipped) {
   // Latin-1 preserves every byte, including invalid UTF-8 in an edited file.
   const lf = bytes.toString('latin1').replaceAll('\r\n', '\n');
-  return shipped.get(file)?.includes(createHash('sha256').update(lf, 'latin1').digest('hex'));
+  return releases.get(file)?.includes(createHash('sha256').update(lf, 'latin1').digest('hex'));
+}
+
+export function isUnedited(file: string, bytes: Buffer) {
+  return wasShipped(file, bytes) || wasShipped(file, bytes, current);
 }
 
 export function oldFiles(selectedTools: ToolKey[], destinations: string[]) {
