@@ -14,7 +14,7 @@ function capture(version) {
       shell: process.platform === 'win32',
       env: {
         ...process.env,
-        NOVEL_WRITER_TOOLS: 'claude,codex,gemini,opencode' + (version === '1.6.0' ? ',antigravity' : ''),
+        NOVEL_WRITER_TOOLS: 'claude,codex,gemini,opencode' + (version < '1.6.0' ? '' : ',antigravity'),
         NOVEL_WRITER_MCP: 'no',
       },
     });
@@ -39,19 +39,36 @@ function capture(version) {
   }
 }
 
-const installs = {};
-for (const version of ['1.4.0', '1.4.1', '1.5.0', '1.5.1', '1.6.0']) installs[version] = capture(version);
-fs.writeFileSync('test/fixtures/installs-1.x.json.br', brotliCompressSync(Buffer.from(JSON.stringify(installs))));
+function save(line, versions) {
+  const installs = Object.fromEntries(versions.map(version => [version, capture(version)]));
+  fs.writeFileSync(`test/fixtures/installs-${line}.json.br`, brotliCompressSync(Buffer.from(JSON.stringify(installs))));
+  return installs;
+}
+
+// Record every shipped variant of each path.
+function writeHashes(line, note, files, installs) {
+  const entries = files.map(file => {
+    const variants = new Set();
+    for (const files of Object.values(installs)) {
+      if (file in files) variants.add(createHash('sha256').update(files[file].replaceAll('\r\n', '\n')).digest('hex'));
+    }
+    return `  ${JSON.stringify(file)}: ${JSON.stringify([...variants])},`;
+  });
+  fs.writeFileSync(`src/installer/hashes-${line}.ts`,
+    `// SHA-256 after CRLF to LF, ${note}. Regenerate with node test/generate-upgrade.mjs\n` +
+    'export const hashes: Record<string, string[]> = {\n' + entries.join('\n') + '\n};\n');
+}
 
 // Layouts before 1.6.0 have separate description checks for nested commands
-// and skills. Record every shipped variant of each path shared with 1.6.0.
-const entries = Object.keys(installs['1.6.0']).map(file => {
-  const variants = new Set();
-  for (const files of Object.values(installs)) {
-    if (file in files) variants.add(createHash('sha256').update(files[file].replaceAll('\r\n', '\n')).digest('hex'));
-  }
-  return `  ${JSON.stringify(file)}: ${JSON.stringify([...variants])},`;
-});
-fs.writeFileSync('src/installer/hashes-1.6.0.ts',
-  '// SHA-256 after CRLF to LF, including 1.4.0, 1.4.1, 1.5.0 and 1.5.1. Regenerate with node test/generate-upgrade.mjs\n' +
-  'export const hashes: Record<string, string[]> = {\n' + entries.join('\n') + '\n};\n');
+// and skills. Only record paths shared with 1.6.0.
+const old = save('1.x', ['1.4.0', '1.4.1', '1.5.0', '1.5.1', '1.6.0']);
+writeHashes('1.6.0', 'including 1.4.0, 1.4.1, 1.5.0 and 1.5.1', Object.keys(old['1.6.0']), old);
+
+// Every 2.x release in the changelog before the version in package.json.
+const { version: next } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const releases = Array.from(fs.readFileSync('CHANGELOG.md', 'utf8').matchAll(/^## \[([2-9]\.[^\]]+)\]/gm), ([, version]) => version)
+  .filter(version => version !== next);
+const current = save('2.x', releases);
+// AGENTS.md and CLAUDE.md belong to the author from the first install.
+const files = new Set(Object.values(current).flatMap(Object.keys).filter(file => !['AGENTS.md', 'CLAUDE.md'].includes(file)));
+writeHashes('2.x', 'for ' + releases.join(', '), [...files].sort(), current);

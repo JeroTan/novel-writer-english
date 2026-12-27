@@ -24,7 +24,8 @@ Stay on ESLint 9 and `eslint-visitor-keys` 4 for now. Newer versions don't suppo
 
 ## Release a version
 
-1. Merge the changes into `main`.
-2. Publish a GitHub release. Its tag is `v` and the version in `package.json`, for example `v2.0.0`.
+1. Set the new version in `package.json`, `package-lock.json` and `CHANGELOG.md`. Then run `node test/generate-upgrade.mjs`. It records the previous release, so an update can replace files the author never edited.
+2. Merge the changes into `main`.
+3. Publish a GitHub release. Its tag is `v` and the version in `package.json`, for example `v2.0.0`.
 
 GitHub then checks the tag, runs the tests and publishes the package to npm.

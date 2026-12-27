@@ -576,3 +576,22 @@ For prompts from before 1.6.0, drop any `utility-` prefix and add `novel-` to fi
 | `punctuation-emotional-effect` | `information/writing/punctuation.md` |
 | `scene-structure` | `information/writing/scene-structure.md` |
 | `strategic-reversal` | `information/writing/reversal-techniques.md` |
+
+## v2.0.1 — 2026-12-27
+
+### Writing
+
+- Drafts now live inside each novel, such as `novels/untitled/draft/`. The folders inside stay the same, with `chapters/`, `contents/`, `ideas/` and `scenes/`. When you name the novel, its drafts move with it.
+- Novel Skills still read an older `draft/` folder at the project root. New drafts go in the novel’s folder.
+
+### Moving older drafts
+
+1. Run `npx novel-writer-english@latest` in the project folder and restart your AI Tool.
+2. Enter `/novel-update-alignment move my drafts` (use `$` in Codex CLI if `/` is not working).
+3. Check the list and say yes. If you have several novels, it asks about any draft it can’t place. The originals are saved in `.novel-writer-backup/` first, and the text stays exactly as you wrote it.
+
+You can also move the files yourself. For example, move `draft/chapters/` to `novels/untitled/draft/chapters/`.
+
+### Updating
+
+- The Installer recognizes files from 2.0.0 that you never edited and replaces them without asking.

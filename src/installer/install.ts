@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkDestination, checkWrite, replaceFile, requireWritable, snapshot, type Write } from './write-file.js';
 import { prepareMcpConfig, resetMcpCache } from './mcp-config.js';
-import { oldFiles, checkCleanup, checkLinks, moveOldFiles, wasShipped } from './cleanup.js';
+import { oldFiles, checkCleanup, checkLinks, moveOldFiles, isUnedited } from './cleanup.js';
 import { packageVersion } from './package.js';
 import { findStories } from './story-folders.js';
 import { installationPlan, uniqueWrites } from './plan.js';
@@ -89,7 +89,7 @@ export async function install(selectedTools: ToolKey[], options: InstallOptions)
       const { filePath, content } = file;
       const previous = snapshot(filePath, checkDestination(root, filePath, false));
       if (Buffer.isBuffer(previous) && previous.equals(Buffer.from(content))) continue;
-      if (previous !== undefined && (typeof previous === 'string' || !wasShipped(filePath, previous))) {
+      if (previous !== undefined && (typeof previous === 'string' || !isUnedited(filePath, previous))) {
         const action = policy ?? await askConflict(filePath);
         if (action === 'skip-all' || action === 'overwrite-all') policy = action;
         if (action === 'skip' || action === 'skip-all') {
