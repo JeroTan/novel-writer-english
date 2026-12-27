@@ -1,183 +1,203 @@
 # Novel Writer English
 
-Novel Writer English helps you keep track of a story without handing the writing over to AI. You can test a plot twist, catch a continuity slip or cut generic filler from a scene. You decide how much help to take, down to writing every word yourself.
+> Free, open-source, 4-step methodology for writing novels with your AI assistant.
+> English translation and re-architecture of [novel-writer-skills](https://github.com/wordflowlab/novel-writer-skills) by wordflowlab.
 
-[Install](#install) · [Start writing](#start-writing) · [Pictures and comics](#pictures-and-comics) · [Update](#update) · [Story Lookup](#story-lookup)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/novel-writer-english.svg)](https://www.npmjs.com/package/novel-writer-english)
 
-## Install
+## What is this?
 
-You need [Node.js](https://nodejs.org/) **22.12.0 or newer** and at least one AI Tool from the [table below](#start-writing). If you already have a project, see [Update](#update).
+Novel Writer English turns a normal AI chat into a step-by-step novel writing assistant. It doesn't write the whole novel in one go. It guides you through 4 steps: sort your ideas, plan your chapters, write them and edit them.
+
+You decide how much help you want. You can even write every word yourself and let it keep track of the story.
+
+It works in Claude Code, Codex CLI, Antigravity, OpenCode and Gemini CLI.
+
+## Features
+
+- **Start with anything:** Dump your ideas in any order. It sorts them into characters, locations, world rules and more, and asks when 2 things contradict.
+- **Your words stay yours:** It shows every change to your writing first and waits for your yes.
+- **Brainstorm anytime:** Find plot holes, weak motivations and missing backstory. It saves only the ideas you choose.
+- **A journal of your story:** It records what happens to your characters, locations and plot threads in each chapter. Ask "Who had the key in chapter 3?" and get an answer.
+- **Writing guides:** It has guides for 6 genres, dialogue, pacing, names and the habits that make a chapter sound like AI.
+- **Pictures and comics:** Make covers, character sheets, illustrations and comic pages in manga, manhwa, anime or your own style.
+- **Story Lookup:** Your AI tool reads only the parts of the story it needs. This is optional and never changes your files.
+
+## Quick Start
+
+You need [Node.js](https://nodejs.org/) 22.12.0 or newer and at least 1 of the AI tools above.
 
 1. Create a folder for your writing. Open a terminal in it. On Windows, right-click the folder and choose **Open in Terminal**.
 2. Run `node --version`. If the command is missing or the version is too old, install Node.js and reopen the terminal.
-3. Run the Installer in that folder.
+3. Run this in the folder.
 
    ```sh
    npx novel-writer-english@latest
    ```
 
-4. If npm asks to install the package, confirm. Use the arrow keys to move, **Space** to select or clear a tool and **Enter** to continue. Leave only the tools you use selected. Gemini CLI starts unchecked.
-5. Press **Enter** for Yes to add [Story Lookup](#story-lookup), or choose No to have the Novel Skills read your files directly.
-6. Open the same folder in your AI Tool. Restart it to load the Novel Skills. You can open `NOVEL_WORKFLOW.md` in the folder for a short guide.
+4. If npm asks to install the package, confirm. Leave only the AI tools you use ticked, then press **Enter**. Press **Space** to tick or untick one. Gemini CLI starts unticked.
+5. Press **Enter** again to add Story Lookup, or choose No to skip it.
+6. Open the same folder in your AI tool and restart it.
+7. Type `/novel-specify` and tell it what you have in mind. In Codex CLI, it's the same (use `$` if `/` is not working).
 
-## Start writing
+Here is how a first chat can go:
 
-Ask for what you need in your AI Tool’s chat, or type a Novel Skill followed by your request. Use the same prefix for all 17 Novel Skills.
-
-| AI Tool | Start a book | Ask for help |
-| --- | --- | --- |
-| Claude Code, Antigravity, OpenCode, Gemini CLI | `/novel-specify` | `/novel-guide-me` |
-| Codex CLI | `$novel-specify` | `$novel-guide-me` |
-
-### Four steps from notes to an edited chapter
-
-1. **`novel-specify`** takes whatever you have, in any order. It saves a short **Premise** for the book and puts settled facts, including your writing preferences, in **Knowledge**. It shows what went where and asks about contradictions. Settle on a working title and genre when you’re ready to plan.
-2. **`novel-plan`** reads your drafts first. Choose one chapter, a few chapters or a whole arc. You get one dated plan, called a **Spec**, with a section and a checkbox for each chapter.
-3. **`novel-writer`** writes as much as you ask for. It updates Knowledge, ticks the chapter’s box and records what happened to people, places and plot threads in the **Journal**. If you wrote the chapter yourself, [use Record](#record-a-chapter-you-wrote).
-4. **`novel-editor`** shows the original wording and each suggested change. Approve, skip or discuss them by number. Confirm the final selection to apply those edits and bring Knowledge and the Journal up to date.
-
-When a Novel Skill suggests the next step, you can say yes to continue. Repeat the last two steps as you write. Plan another batch whenever you’re ready.
-
-> **You** — `/novel-specify` Mara runs the night desk at a hotel. She finds her own signature in the guest book, dated tomorrow. Keep the narration dry.
+> **You:** `/novel-specify` Mara runs the night desk at a hotel. She finds her own signature in the guest book, dated tomorrow. Keep the narration dry.
 >
-> **Novel Writer** — I saved Mara’s job in her profile, the guest book discovery in the Premise and the dry tone in your writing style. Do you have more notes?
+> **Novel Writer:** I saved Mara's job in her profile, the guest book in the premise and the dry tone in your writing style. Do you have more notes?
 >
-> **You** — Call it *Late Checkout*. It’s a mystery. Plan chapters 1 and 2. Keep the signature out of sight until the end of chapter 1.
+> **You:** Call it *Late Checkout*. It's a mystery. Plan chapters 1 and 2.
 
-### Record a chapter you wrote
+Not sure what to do next? Type `/novel-guide-me`.
 
-Save your finished chapter in the novel’s `content/` folder, for example `content/chapter_00001.md`. Ask `novel-writer` to **Record chapter 1**. It updates the Journal, Knowledge and any matching checklist without changing your text. You can do this even if you never planned the chapter.
+### Update
 
-### Explore an idea or get help
+Run the same command again in your project folder, then restart your AI tool. If you changed one of its files, it asks before replacing it and keeps a copy. Your chapters and drafts stay as they are. See the [release notes](https://github.com/JeroTan/novel-writer-english/releases) for what changed.
 
-- **`novel-brainstorm`** is optional at every step. Ask “Why would Mara hide the signature from her manager?” or request a whole-book review. You can leave questions open. It saves ideas only with your permission.
-- **`novel-guide-me`** answers questions like “What should I do next?” or “When did Mara stop trusting the manager?” Ask for the chapter or file behind an answer.
-- **`novel-drafter`** saves rough material, including your words unchanged. Use **`novel-scene-maker`** for a single scene or **`novel-authentic-voice`** to work on a passage or a character’s speech.
+## Sample project structure
 
-## Pictures and comics
+You can open and edit all of these files yourself. They appear as you need them.
 
-Ask `novel-guide-me` to save a chapter illustration prompt or draw a scene. Prompts and pictures go together in `assets/illustrations/`. For a cover, use `novel-cover-art`.
-
-Name the look you want, or choose between **manga**, **manhwa** and **anime**. Each has its own guide to line, faces, shading and layout.
-
-Use `novel-sheets` for reference pictures of characters, extras, creatures, objects or places. It draws each view on its own, redraws it as an editable SVG and places the result on a white canvas with typed labels. To correct one view later, only that view changes. A full sheet uses several pictures from your image allowance, so it tells you the number first.
-
-1. **`novel-comics-plan`** adapts scenes or starts an original comic. Comic chapters can split or combine novel chapters. One comics Spec holds the page checklist, layout, dialogue and prompts.
-2. **`novel-comics-generate`** draws unchecked pages from their prompts and reference sheets. It checks each picture before ticking the page.
-3. **`novel-comics-revise`** revises a page or sheet. A new picture such as `page_001_v2.png` sits beside the original.
-
-If your AI Tool can’t draw, you can copy the prompts into an image tool. You can also ask for prompts alone.
-
-## Where your writing goes
-
-You can open and edit these files yourself. Keep rough chapters in `draft/chapters/` and outlines in `draft/contents/` at the project root. Each book gets a folder under `novels/` named after its title, so *Late Checkout* lives in `novels/late-checkout/`. Without a title yet, it starts in `novels/untitled/`. Naming the book renames that folder. To change a title later, confirm once and the Premise, folder, links and any existing `meta.json` change together.
-
-These paths are relative to `novels/[novel-name]/`. Files appear as you need them.
-
-| Path | What you’ll find |
-| --- | --- |
-| `specification/premise.md` | The book’s title, logline, central conflict, theme, genre and notes |
-| `specification/spec-YYYY-MM-DD.md` | One batch of chapters. Further batches that day use `-2`, `-3` and so on before `.md` |
-| `content/` | Manuscript chapters, including any arc or saga folders |
-| `knowledge/` | Characters, voices, locations, world rules, glossary and writing style |
-| `knowledge/strategies.md` | What a character can do and what it costs or where it stops working |
-| `knowledge/journal/` | Events by chapter in `character-journal.json`, `location-journal.json` and `plot-journal.json` |
-| `assets/` | Cover art and prompts, with chapter art in `illustrations/` |
-| `comics/` | Dated Specs, `sheets/` and pages such as `chapter_0001/page_001.png` |
-| `meta.json` | Publication details such as your pen name, description and tags |
-
-Use `novel-meta` to prepare a listing. Use `novel-uploader-guidelines` to check files or prepare an export for publication. It includes a Cloudflare R2 guide and asks separately before uploading.
-
-## Update
-
-Save your work, then run the Installer again in your project folder and select every AI Tool you want to update.
-
-```sh
-npx novel-writer-english@latest
+```text
+my-novel/
+├── NOVEL_WORKFLOW.md                  # A short guide to the skills
+├── AGENTS.md                          # Your own notes for the AI tool, empty at first
+├── .claude/                           # The skills. The folder name depends on your AI tool.
+├── draft/                             # Your rough chapters, outlines and ideas
+└── novels/
+    └── late-checkout/                 # Named after your title, or "untitled" for now
+        ├── specification/
+        │   ├── premise.md             # Title, logline, core premise, theme and notes
+        │   └── spec-2026-12-27.md     # The plan and checklist for a batch of chapters
+        ├── knowledge/
+        │   ├── character-profiles.md
+        │   ├── character-voices.md
+        │   ├── locations.md
+        │   ├── world-setting.md
+        │   ├── glossary.md
+        │   ├── strategies.md          # What characters can do and what it costs them
+        │   ├── writing-style.md
+        │   └── journal/               # What happened to whom, where and when
+        │       ├── character-journal.json
+        │       ├── location-journal.json
+        │       └── plot-journal.json
+        ├── content/
+        │   └── chapter_00001.md       # Your finished chapters
+        ├── comics/
+        │   ├── spec-2026-12-27.md     # The pages and their prompts
+        │   ├── sheets/                # Character, object and setting sheets
+        │   └── chapter_0001/
+        │       └── page_001.png
+        ├── assets/
+        │   ├── cover_art.png
+        │   └── illustrations/
+        └── meta.json                  # Pen name, description and tags for publishing
 ```
 
-- **Workflow files.** Files you never edited update without asking. For a file you changed, choose **Skip** to keep it or **Overwrite** to save a copy and replace it.
-- **Tidy up.** If any workflow files are no longer used, the Installer lists them. Press **Enter** for Yes to move them out of the way.
-- **Story Lookup.** Choose Yes to refresh its settings. Your own options, such as timeouts, stay. No leaves the settings and cache alone.
-- **Your writing.** Your chapters, drafts, `AGENTS.md` and `CLAUDE.md` stay as they are. If a template changed, ask `novel-update-alignment` to check a novel. It shows every change before making it.
+## Available skills
 
-Restart your AI Tool when the Installer finishes. Check the [release notes](https://github.com/JeroTan/novel-writer-english/releases) for anything else a new version needs.
+There are 17 skills. Type a name, or just ask for what you need.
 
-Copies are kept in a dated folder under `.novel-writer-backup/` with their original paths. The folder may be hidden. Compare a copy with your current file before restoring it. You can often copy just your edits into the new file.
+### The 4 steps
 
-## Story Lookup
-
-Story Lookup is an optional, read-only connection named `novel-writer` in your AI Tool’s Model Context Protocol (MCP) settings. Ask “What is Mara carrying?” or “What happened in chapter 3?” With several books, include the exact novel folder name. The Journal can mark past events with `flashback: true` so they appear in searches without changing a character’s present possessions, location or relationships.
-
-If you move the project, rerun the Installer in the new folder, select Story Lookup and restart the AI Tool. This refreshes the saved path and resets the project’s lookup cache. If a file format causes trouble, ask `novel-update-alignment` to check that file.
-
-<details>
-<summary>What Story Lookup can read</summary>
-
-| Tool | Purpose |
+| Skill | What it does |
 | --- | --- |
-| `list_novels` | List folders under `novels/`. |
-| `list_chapters` | List chapters at any depth in `content/` and count the written ones. |
-| `list_of_characters` | List characters and whether they have Journal events. |
-| `search_character` | Find characters by name, alias, role or profile text. |
-| `list_of_settings` | List places and their significance. |
-| `search_settings` | Search location details. |
-| `list_of_glossary` | Find terms by text or category. |
-| `list_of_strategies` | Find tactics, who uses them and their limits. |
-| `search_journal` | Find events by name, chapter, kind or text. |
-| `character_states` | Check current possessions, location, condition and relationships. |
-| `validate_story_files` | Check profiles, locations, glossary, Strategies and the three Journal files. |
+| `/novel-specify` | Sorts your ideas and notes into a premise, characters, locations and world rules. |
+| `/novel-plan` | Plans your next chapters with a checklist. It reads your drafts first. |
+| `/novel-writer` | Writes a chapter, or records one you wrote without changing your text. |
+| `/novel-editor` | Suggests exact edits to a chapter. You approve, skip or discuss each one. |
 
-</details>
+### Help at any step
 
-## Where the Installer puts files
+| Skill | What it does |
+| --- | --- |
+| `/novel-guide-me` | Answers questions about your story and what to do next. It can also illustrate a scene. |
+| `/novel-brainstorm` | Talks through ideas, asks hard questions or reviews the whole book. |
+| `/novel-drafter` | Makes a rough draft, or saves your own words exactly as they are. |
+| `/novel-scene-maker` | Drafts one scene, like a fight, a flashback or a quiet aftermath. |
+| `/novel-authentic-voice` | Makes a passage sound more natural, or works out how a character speaks. |
 
-Each tool folder contains `skills/`, `information/` and `templates/`. These folders may be hidden. Each Novel Skill has its own folder containing `SKILL.md`. Codex CLI and Antigravity share one copy. OpenCode and Gemini CLI also get command files for starting the same Novel Skills by name. The Installer also creates an empty `AGENTS.md` and, for Claude Code, a `CLAUDE.md` that points to it, unless you already have them.
+### Pictures and comics
 
-| AI Tool | Tool folder | Optional Story Lookup settings |
-| --- | --- | --- |
-| Claude Code | `.claude/` | `.mcp.json` |
-| Codex CLI | `.agents/` | `.codex/config.toml` |
-| Antigravity | `.agents/` | `.agents/mcp_config.json` |
-| OpenCode | `.opencode/` | `opencode.json` |
-| Gemini CLI | `.gemini/` | `.gemini/settings.json` |
+| Skill | What it does |
+| --- | --- |
+| `/novel-cover-art` | Designs your book cover. |
+| `/novel-sheets` | Makes reference sheets for characters, creatures, objects and places. |
+| `/novel-comics-plan` | Plans comic pages with a prompt for each one. |
+| `/novel-comics-generate` | Draws the pages you planned. |
+| `/novel-comics-revise` | Fixes a page or sheet and keeps the earlier picture. |
 
-## Unattended installation
+### Publishing and file checks
 
-Set these environment variables before running `npx --yes novel-writer-english@latest` to skip the npm confirmation and answer the Installer’s questions without a terminal.
+| Skill | What it does |
+| --- | --- |
+| `/novel-meta` | Prepares your description, pen name, genre and tags. |
+| `/novel-uploader-guidelines` | Checks that your novel is ready to publish and prepares the files. |
+| `/novel-update-alignment` | Checks your novel's files and updates them to the current format. |
 
-| Variable | Values | Default without a terminal |
-|---|---|---|
-| `NOVEL_WRITER_TOOLS` | Comma-separated list of `claude`, `codex`, `antigravity`, `opencode`, `gemini` | Required |
-| `NOVEL_WRITER_MCP` | `yes` to add Story Lookup or `no` to leave settings and cache alone | `yes` |
-| `NOVEL_WRITER_CONFLICTS` | `skip` or `overwrite` for files you edited, including any selected for cleanup | `skip` |
-| `NOVEL_WRITER_CLEANUP` | `yes` to move files that are no longer used to `.novel-writer-backup/<timestamp>/` or `no` to keep them in place | `no` |
+## How it flows
 
-Workflow files you never edited update even with `skip`. To also move files you edited that are no longer used, set cleanup to `yes` and conflicts to `overwrite`. This also replaces other edited workflow files after saving each one in the backup folder.
+```mermaid
+---
+config:
+  look: handDrawn
+  handDrawnSeed: 7
+  theme: base
+  themeVariables:
+    fontFamily: "Comic Neue, Comic Sans MS, Chalkboard SE, Segoe Print, cursive"
+    fontSize: 16px
+    lineColor: "#111111"
+    primaryTextColor: "#111111"
+    edgeLabelBackground: "#f3f1ea"
+  themeCSS: ".label-container path:first-child { transform: translate(8px, 3px); stroke-width: 7px !important; } .cluster path:first-child { stroke-width: 12px !important; } .flowchart-link { stroke-width: 2.5px !important; }"
+  flowchart:
+    curve: basis
+    wrappingWidth: 280
+    nodeSpacing: 45
+    rankSpacing: 60
+---
+flowchart TD
+    subgraph PAGE[" "]
+        BRAIN@{ shape: cloud, label: "<b>/novel-brainstorm</b><br/>Explores ideas<br/>at any step" }
+        IDEA@{ shape: cloud, label: "Your ideas,<br/>notes and drafts" }
+        GUIDE(["<b>/novel-guide-me</b><br/>Answers questions<br/>at any step"])
+        S("<b>1. /novel-specify</b><br/>Sorts your ideas")
 
-## Development
+        BRAIN ~~~ S
+        IDEA --> S
+        GUIDE ~~~ S
+        S --> P("<b>2. /novel-plan</b><br/>Plans your next chapters")
+        P --> W("<b>3. /novel-writer</b><br/>Writes a chapter, or records yours")
+        W --> E("<b>4. /novel-editor</b><br/>Suggests edits for you to approve")
+        E -->|"next chapter"| W
+        E --> DONE@{ shape: bang, label: "<b>Done</b>" }
+        DONE -->|"more chapters"| P
 
-Use Node.js 22.12.0 or newer and npm. On macOS and Linux, the interactive prompt tests also need Python 3.9 or newer.
+        DONE -.-> META(["<b>/novel-meta</b><br/>Gets it ready to publish"])
+        DONE -.-> ART(["<b>/novel-cover-art</b><br/>Makes the cover"])
+        DONE -.-> COMIC(["<b>/novel-comics-plan</b><br/>Turns it into a comic"])
+        META ~~~ SPACE[" "]
+    end
 
-From the repository root, run these commands after cloning.
-
-```bash
-npm ci
-npm run check
+    style PAGE fill:#f3f1ea,stroke:none
+    style SPACE fill:none,stroke:none
+    classDef green fill:#8cc63f,stroke:#111,stroke-width:3px,color:#111
+    classDef orange fill:#fba535,stroke:#111,stroke-width:3px,color:#111
+    classDef purple fill:#c08fd1,stroke:#111,stroke-width:3px,color:#111
+    classDef blue fill:#3fb4e8,stroke:#111,stroke-width:3px,color:#111
+    classDef yellow fill:#f5dc3a,stroke:#111,stroke-width:3px,color:#111
+    classDef red fill:#f77a50,stroke:#111,stroke-width:3px,color:#111
+    class IDEA,ART yellow
+    class S,GUIDE green
+    class P,META orange
+    class W purple
+    class E,BRAIN blue
+    class DONE,COMIC red
 ```
 
-`npm run check` runs ESLint, checks types, runs the tests, then packs and installs the package in a temporary project and calls Story Lookup. It needs npm registry access. Use `npm test` for the quicker test suite.
-
-`npm run build` compiles the Installer, Story Lookup and tests into `dist/`. Both `npm test` and `npm pack` rebuild automatically.
-
-The Node.js 22.12.0 minimum requires ESLint 9 and the `eslint-visitor-keys` 4 override for TypeScript linting. ESLint 10 and visitor keys 5 require at least 22.13.0 on Node 22. [ESLint 9 reached end of life on August 6, 2026](https://eslint.org/version-support/).
-
-To release a version, merge the changes into `main` and publish a GitHub release tagged with `v` followed by the version in `package.json` (for example, `v2.0.0`). The workflow verifies the tag and commit, runs the full checks and publishes the package to npm.
+More details: [author's guide](docs/guide.md) · [version history](version_history.md) · [contributing to the code](CONTRIBUTING.md)
 
 ## Attribution
 
-This project is a translation and re-architecture of the original work by [wordflowlab](https://github.com/wordflowlab). The original [novel-writer-skills](https://github.com/wordflowlab/novel-writer-skills) repository provided the foundational methodology, skill architecture, and command templates that this project builds upon.
-
-## License
-
-MIT
+Thank you to [wordflowlab](https://github.com/wordflowlab) and wutongci, who made the original [novel-writer-skills](https://github.com/wordflowlab/novel-writer-skills) and shared it under the MIT license.
